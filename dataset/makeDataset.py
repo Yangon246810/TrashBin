@@ -1,4 +1,5 @@
 import cv2
+import os
 
 def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
     capture = cv2.VideoCapture(cap_num)
@@ -24,4 +25,10 @@ def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
         capture.release()
 
 if __name__ == "__main__":
-    collect_imgs(0,"./imgs")
+    # collect_imgs(0,"./imgs")
+    """
+    # 清空文件夹
+    os.chdir("./imgs")
+    os.system("rm *")    
+    """
+
