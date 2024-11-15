@@ -72,7 +72,7 @@ def show_vidio(window, cap_num,video_path):
                         video.release()
                         play = False
                         break
-                    if standby == False:
+                    if myClassifier.standby == False:
                         video.release()
                         break
         else:
@@ -97,7 +97,7 @@ def show_vidio(window, cap_num,video_path):
                         video.release()
                         play = False
                         break
-                    if standby == True:
+                    if myClassifier.standby == True:
                         video.release()
                         break
 
