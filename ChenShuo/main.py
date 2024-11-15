@@ -1,7 +1,7 @@
 from threading import Timer
 import time
 import cv2
-import myClassifier
+import myClassifier as myClassifier
 from myClassifier import standby, processing_id, processed_datas
 
 play = True
