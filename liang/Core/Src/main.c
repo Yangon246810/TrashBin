@@ -99,9 +99,9 @@ int main(void)
   MX_TIM4_Init();
   MX_USART1_UART_Init();
   MX_TIM5_Init();
-  MX_USART6_UART_Init();
   MX_TIM9_Init();
   MX_USART2_UART_Init();
+	Delay_Init();
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
@@ -120,8 +120,6 @@ int main(void)
 	__HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 	HAL_UART_Receive_DMA(&huart2,usart2_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
-	HAL_UART_Receive_DMA(&huart6,usart6_buffer,20);
-	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);	
 	OLED_Init();
 	OLED_Clear();
 	data_init();

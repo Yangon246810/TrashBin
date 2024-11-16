@@ -10,6 +10,7 @@
 #include "dutsbin.h"
 #include <stdbool.h>
 #include "dutsbin.h"
+#include "laser.h"
 //引脚选择
 //超声波：
 //A0-----TIM5_CH1,echo
@@ -58,14 +59,15 @@ void task_run(void)
 	{
 			motor_stop1();
 			
-		HAL_UART_Transmit(&huart1, (uint8_t *)"motor_stop1\n",sizeof("motor_stop1\n"), HAL_MAX_DELAY);
+		//HAL_UART_Transmit(&huart1, (uint8_t *)"motor_stop1\n",sizeof("motor_stop1\n"), HAL_MAX_DELAY);
 		if(usart1_buffer[0]=='w')				//有警告
 		{
 
 			warnning=1;
+			
 			motor_setspeed2(900);
 		}
-		else														//没有警告，进入正常模式
+		else if(usart1_buffer[0]!='w')															//没有警告，进入正常模式
 		{
 			cnt1=0;state=0;
 			__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
@@ -91,8 +93,7 @@ void task_run(void)
 		if(isQueueEmpty(&rabbish)==true)	//队列为空，退出正常模式
 		{
 			working=0;
-			HAL_UART_Transmit(&huart1, (uint8_t *)"1", 1, HAL_MAX_DELAY);
-			HAL_UART_Transmit(&huart1, (uint8_t *)"break normal\n",sizeof("break normal\n"), HAL_MAX_DELAY);
+			//HAL_UART_Transmit(&huart1, (uint8_t *)"break normal\n",sizeof("break normal\n"), HAL_MAX_DELAY);
 		}
 	}
 		
@@ -129,7 +130,7 @@ void task_sound(void)
 void task_uart(void)
 {
 
-	Vofa_data(distance1,1, 2, 6,0, 0);
+	//Vofa_data(distance1,1, 2, 6,0, 0);
 }
 
 void task_oled(void)
@@ -143,7 +144,7 @@ void task_vision(void)
 	if(state==1)
 		{
 			motor_setspeed1(500);
-			HAL_UART_Transmit(&huart1, (uint8_t *)"motor_setspeed1\n",sizeof("motor_setspeed1\n"), HAL_MAX_DELAY);
+			//HAL_UART_Transmit(&huart1, (uint8_t *)"motor_setspeed1\n",sizeof("motor_setspeed1\n"), HAL_MAX_DELAY);
 			HAL_TIM_Base_Stop_IT(&htim4);  // 停止定时器并禁用定时器中断
 			state=0;
 		}
@@ -152,6 +153,7 @@ void task_vision(void)
 
 void task_laser(void)
 {
+	//HAL_UART_Transmit(&huart1, (uint8_t *)"in laser\n",sizeof("in laser\n"), HAL_MAX_DELAY);
 	
 	
 }

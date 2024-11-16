@@ -51,5 +51,5 @@ void motor_setangle(angle)
 	
 	
 	
-	HAL_UART_Transmit(&huart1, (uint8_t *)"f", 2, HAL_MAX_DELAY);
+	
 }

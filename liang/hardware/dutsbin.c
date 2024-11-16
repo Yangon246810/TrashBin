@@ -100,19 +100,13 @@ void normal()
 void warning()
 {
 	//HAL_UART_Transmit(&huart1,(uint8_t *)"in warnning\n",sizeof("in warnning\n"), HAL_MAX_DELAY);
-	switch(usart1_buffer[0])//回传
-	{
-		case '1':HAL_UART_Transmit(&huart1, (uint8_t *)"1", 1, HAL_MAX_DELAY);break;										//有害垃圾
-		case '2':HAL_UART_Transmit(&huart1, (uint8_t *)"2", 1, HAL_MAX_DELAY);break;										//厨余垃圾
-		case '3':HAL_UART_Transmit(&huart1, (uint8_t *)"3", 1, HAL_MAX_DELAY);break;										//其他垃圾
-		case '4':HAL_UART_Transmit(&huart1, (uint8_t *)"4", 1, HAL_MAX_DELAY);break;										//可回收垃圾
-		case 'e':HAL_UART_Transmit(&huart1, (uint8_t *)"e", 1, HAL_MAX_DELAY);usart1_buffer[0]=0;break;										//错误,存放的上一个垃圾编号应该出队并清零
-		default:break;
-	}
 	
 	if(usart1_buffer[0]!=0)																																							
 	{enqueue(&rabbish, usart1_buffer[0]);usart1_buffer[0]=0;}					//队列有数据，入队并清空
 	
+	if(garbage=='w')
+	{garbage='0';return;}
+		
 	if(garbage=='0'||garbage=='w')																			//处理完垃圾再处理下一个垃圾
 	{dequeue(&rabbish, &garbage);}
 	else if(garbage=='1'||garbage=='2'||garbage=='3'||garbage=='4')
@@ -136,8 +130,8 @@ void warning()
 	*/
 	if(laser_distence<123)										//假设小于这个值
 	{
-		
-		HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);
+		if(garbage!='w'&&garbage!='0')
+		{HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);}
 		garbage='0';													//已经处理完这个垃圾
 		HAL_TIM_Base_Stop_IT(&htim9);					//延时等这个垃圾掉下去
 		HAL_Delay(500);

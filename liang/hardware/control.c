@@ -34,6 +34,7 @@ task_sound_period,
 task_uart_period,  
 tsak_oled_period,
 	task_vision_period,
+	task_laser_period,
 };
 /***************************************************************************
  * 一些全局的定义
@@ -124,5 +125,5 @@ void Vofa_data(float data1, float data2, float data3, float data4, float data5, 
     tempData[27] = 0x7f;
 
     // 通过 UART 发送数据
-    HAL_UART_Transmit(&huart6, tempData, sizeof(tempData), HAL_MAX_DELAY);
+    HAL_UART_Transmit(&huart2, tempData, sizeof(tempData), HAL_MAX_DELAY);
 }

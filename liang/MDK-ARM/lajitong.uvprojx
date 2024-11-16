@@ -570,16 +570,6 @@
               <FilePath>..\hardware\motor.h</FilePath>
             </File>
             <File>
-              <FileName>Delay.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\hardware\Delay.c</FilePath>
-            </File>
-            <File>
-              <FileName>Delay.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\hardware\Delay.h</FilePath>
-            </File>
-            <File>
               <FileName>OLED.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\hardware\OLED.c</FilePath>
@@ -628,6 +618,16 @@
               <FileName>dutsbin.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\hardware\dutsbin.h</FilePath>
+            </File>
+            <File>
+              <FileName>laser.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\hardware\laser.c</FilePath>
+            </File>
+            <File>
+              <FileName>laser.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\hardware\laser.h</FilePath>
             </File>
           </Files>
         </Group>
