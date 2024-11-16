@@ -6,15 +6,13 @@
 
 void Servo_SetAngle1(float Angle)
 {
-	
-		
+			
 		__HAL_TIM_SET_COMPARE(&htim4,TIM_CHANNEL_1,Angle / 180 * 2000 + 500);
 }
 
 
 void Servo_SetAngle2(float Angle)
 {
-	
-		
+			
 		__HAL_TIM_SET_COMPARE(&htim4,TIM_CHANNEL_2,Angle / 180 * 2000 + 500);
 }

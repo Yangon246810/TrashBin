@@ -5,6 +5,7 @@
 void motor_setspeed1(uint16_t speed);
 void motor_setspeed2(uint16_t speed);
 void motor_setspeed3(uint16_t speed);
-
+void motor_stop1(void);
+void motor_stop2(void);
 
 #endif

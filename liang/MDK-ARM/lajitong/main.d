@@ -39,3 +39,5 @@ lajitong\main.o: ../hardware/task.h
 lajitong\main.o: ../hardware/oled.h
 lajitong\main.o: ../hardware/sound.h
 lajitong\main.o: ../hardware/control.h
+lajitong\main.o: ../hardware/dutsbin.h
+lajitong\main.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h

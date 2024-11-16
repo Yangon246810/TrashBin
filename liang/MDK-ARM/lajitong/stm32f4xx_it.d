@@ -35,3 +35,5 @@ lajitong\stm32f4xx_it.o: ../Core/Inc/stm32f4xx_it.h
 lajitong\stm32f4xx_it.o: ../Core/Inc/usart.h
 lajitong\stm32f4xx_it.o: ../hardware/sound.h
 lajitong\stm32f4xx_it.o: ../hardware/oled.h
+lajitong\stm32f4xx_it.o: ../hardware/dutsbin.h
+lajitong\stm32f4xx_it.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h

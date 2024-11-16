@@ -19,10 +19,11 @@ void (*TaskList[TASKS_MAX])(void)=
 { //这里名字是函数名
        task_run,
        task_motor,
-			 task_sound,
+	   task_sound,
        task_uart,
-		task_oled,
-	task_vision,
+	   task_oled,
+	   task_vision,
+	   task_laser,
 };
 
 uint16_t TimeList[TASKS_MAX]={    //要规划线程时间的话在 period.h 中先写个宏定义
@@ -123,5 +124,5 @@ void Vofa_data(float data1, float data2, float data3, float data4, float data5, 
     tempData[27] = 0x7f;
 
     // 通过 UART 发送数据
-    HAL_UART_Transmit(&huart1, tempData, sizeof(tempData), HAL_MAX_DELAY);
+    HAL_UART_Transmit(&huart6, tempData, sizeof(tempData), HAL_MAX_DELAY);
 }

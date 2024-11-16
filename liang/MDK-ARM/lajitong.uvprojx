@@ -353,7 +353,7 @@
             <NoWarn>0</NoWarn>
             <uSurpInc>0</uSurpInc>
             <useXO>0</useXO>
-            <ClangAsOpt>1</ClangAsOpt>
+            <ClangAsOpt>4</ClangAsOpt>
             <VariousControls>
               <MiscControls></MiscControls>
               <Define></Define>
@@ -618,6 +618,16 @@
               <FileName>low_fliter.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\hardware\low_fliter.h</FilePath>
+            </File>
+            <File>
+              <FileName>dutsbin.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\hardware\dutsbin.c</FilePath>
+            </File>
+            <File>
+              <FileName>dutsbin.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\hardware\dutsbin.h</FilePath>
             </File>
           </Files>
         </Group>

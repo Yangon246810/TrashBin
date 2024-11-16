@@ -32,6 +32,7 @@
 "lajitong\oled.o"
 "lajitong\control.o"
 "lajitong\low_fliter.o"
+"lajitong\dutsbin.o"
 --strict --scatter "lajitong\lajitong.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

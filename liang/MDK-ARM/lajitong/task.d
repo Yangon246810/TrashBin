@@ -39,3 +39,5 @@ lajitong\task.o: ../Core/Inc/usart.h
 lajitong\task.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
 lajitong\task.o: ..\hardware\control.h
 lajitong\task.o: ../Core/Inc/tim.h
+lajitong\task.o: ..\hardware\dutsbin.h
+lajitong\task.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h

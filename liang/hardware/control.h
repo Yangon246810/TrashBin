@@ -22,14 +22,15 @@ void Vofa_data(float data1, float data2, float data3, float data4, float data5, 
 ***************************************************************************/
 typedef enum
 {
-    TASK_RUN,
+		TASK_RUN,
 		TASK_MOTOR,
 		TASK_SOUND,
 		TASK_UART,
 		TASK_OLED,
 		TASK_VISION,
+		TASK_LASER,
 
-    TASKS_MAX
+		TASKS_MAX
 }TASK_LIST;
 
 

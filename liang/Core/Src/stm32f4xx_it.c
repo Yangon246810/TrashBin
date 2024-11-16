@@ -26,6 +26,8 @@
 #include "sound.h"
 #include "stm32f4xx_hal_tim.h"
 #include "oled.h"
+#include "dutsbin.h"
+#include <stdbool.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -59,6 +61,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
+extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim5;
 extern TIM_HandleTypeDef htim9;
 extern DMA_HandleTypeDef hdma_usart1_tx;
@@ -255,6 +258,20 @@ void TIM1_BRK_TIM9_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles TIM4 global interrupt.
+  */
+void TIM4_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM4_IRQn 0 */
+
+  /* USER CODE END TIM4_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim4);
+  /* USER CODE BEGIN TIM4_IRQn 1 */
+
+  /* USER CODE END TIM4_IRQn 1 */
+}
+
+/**
   * @brief This function handles USART1 global interrupt.
   */
 void USART1_IRQHandler(void)
@@ -265,7 +282,20 @@ void USART1_IRQHandler(void)
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart1);//清除中断标志位
 			 HAL_UART_DMAStop(&huart1);//停止DMA
 			  len1=20-__HAL_DMA_GET_COUNTER(huart1.hdmarx);//求数据长度
-			 HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//发送收到的数据
+				
+				switch(usart1_buffer[0])//回传
+				{
+					case '1':HAL_UART_Transmit(&huart1, (uint8_t *)"1", 1, HAL_MAX_DELAY);enqueue(&rabbish, usart1_buffer[0]);break;										//有害垃圾
+					case '2':HAL_UART_Transmit(&huart1, (uint8_t *)"2", 1, HAL_MAX_DELAY);enqueue(&rabbish, usart1_buffer[0]);break;										//厨余垃圾
+					case '3':HAL_UART_Transmit(&huart1, (uint8_t *)"3", 1, HAL_MAX_DELAY);enqueue(&rabbish, usart1_buffer[0]);break;										//其他垃圾
+					case '4':HAL_UART_Transmit(&huart1, (uint8_t *)"4", 1, HAL_MAX_DELAY);enqueue(&rabbish, usart1_buffer[0]);break;										//可回收垃圾
+					case 'w':HAL_UART_Transmit(&huart1, (uint8_t *)"w", 1, HAL_MAX_DELAY);break;
+					case 'e':HAL_UART_Transmit(&huart1, (uint8_t *)"e", 1, HAL_MAX_DELAY);usart1_buffer[0]=0;break;										//错误,存放的上一个垃圾编号应该出队并清零
+					default:usart1_buffer[0]=0;break;
+				}
+	
+			
+			// HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//发送收到的数据
        HAL_UART_Receive_DMA(&huart1,usart1_buffer,20); //重新开启，继续接收
     }
   /* USER CODE END USART1_IRQn 0 */

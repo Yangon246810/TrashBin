@@ -7,7 +7,9 @@
 #include <stdio.h>
 #include "control.h"
 #include "tim.h"
-
+#include "dutsbin.h"
+#include <stdbool.h>
+#include "dutsbin.h"
 //引脚选择
 //超声波：
 //A0-----TIM5_CH1,echo
@@ -35,31 +37,76 @@
 //B9-----SCL
 //继电器触发
 //B2----IN
-uint16_t distance1 =0;
-uint16_t distance2 =0;
-uint16_t distance3 =0;
-uint16_t distance4 =0;
+//收到信号，第一个电机停止，一段时间之后再运行
+
+uint16_t distance1 = 0;
+uint16_t distance2 = 0;
+uint16_t distance3 = 0;
+uint16_t distance4 = 0;
+
+uint16_t laser_distence=0;
+uint16_t FirstMotorRunFlag=1;				//上电后电机先运行
+uint16_t cnt1=0;
+uint16_t state=0;
+uint16_t working=0;
 
 void task_run(void)
 {
-	
-//	HAL_UART_Transmit(&huart1, (uint8_t *)"timeout\n", 8, HAL_MAX_DELAY);
-//	HAL_Delay(10);
-//	HAL_UART_Transmit(&huart1, (uint8_t *)"iny\n", 4, HAL_MAX_DELAY);
-//	HAL_Delay(10);
-	
-//	HAL_UART_Transmit_DMA(&huart1,(uint8_t *)"we",3);//发送收到的数据
-//	OLED_ShowNum(2,2,distance,3);
 
+	
+	if(usart1_buffer[0]!=0&&warnning!=1)//收到数据
+	{
+			motor_stop1();
+			
+		HAL_UART_Transmit(&huart1, (uint8_t *)"motor_stop1\n",sizeof("motor_stop1\n"), HAL_MAX_DELAY);
+		if(usart1_buffer[0]=='w')				//有警告
+		{
+
+			warnning=1;
+			motor_setspeed2(900);
+		}
+		else														//没有警告，进入正常模式
+		{
+			cnt1=0;state=0;
+			__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
+			HAL_TIM_Base_Start_IT(&htim4);  //开始计时
+			working=1;
+			
+		}
+		usart1_buffer[0]=0;
+	}
+	
+	if(warnning==1)								//进入警告模式
+	{
+		
+		 motor_stop1();							//传送带1一直停止
+		 warning();
+		 if(isQueueEmpty(&rabbish)==true)	//队列为空，退出警告模式
+		{warnning=0;}
+	}
+	else if(working==1)
+	{
+		
+		normal();									//进入正常模式
+		if(isQueueEmpty(&rabbish)==true)	//队列为空，退出正常模式
+		{
+			working=0;
+			HAL_UART_Transmit(&huart1, (uint8_t *)"1", 1, HAL_MAX_DELAY);
+			HAL_UART_Transmit(&huart1, (uint8_t *)"break normal\n",sizeof("break normal\n"), HAL_MAX_DELAY);
+		}
+	}
+		
 }
 
 
 void task_motor(void)
 {
-	
-	motor_setspeed1(500);
-	motor_setspeed2(500);
-	motor_setspeed3(500);
+//	if(state==1)
+//	{
+//		motor_setspeed1(500);
+//		motor_setspeed2(500);
+//		motor_setspeed3(500);
+//	}
 	
 }
 
@@ -87,26 +134,44 @@ void task_uart(void)
 
 void task_oled(void)
 {
-	
+	//检测到满载：tim9停止计时，所有工作停止，压缩机运动，运动完成后再继续工作
 
 }
 
 void task_vision(void)
 {
-	
+	if(state==1)
+		{
+			motor_setspeed1(500);
+			HAL_UART_Transmit(&huart1, (uint8_t *)"motor_setspeed1\n",sizeof("motor_setspeed1\n"), HAL_MAX_DELAY);
+			HAL_TIM_Base_Stop_IT(&htim4);  // 停止定时器并禁用定时器中断
+			state=0;
+		}
 
+}
+
+void task_laser(void)
+{
+	
+	
 }
 
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
 	
-	
 	 if(TIM9 == htim->Instance)
-		{TaskRemarks();
-		__HAL_TIM_CLEAR_IT(htim, TIM_IT_UPDATE);
-	
+		{
+			TaskRemarks();			
 		
+		__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
 		}
-		
+		if(TIM4 == htim->Instance)
+		{
+			
+			cnt1++;
+			if(cnt1>250)											//9秒后电机运行
+			{state=1;cnt1=0;}
+			__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
+		}
 }

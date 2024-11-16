@@ -29,6 +29,7 @@
 #include "oled.h"
 #include "sound.h"
 #include "control.h"
+#include "dutsbin.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -104,11 +105,12 @@ int main(void)
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
-	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_4);
+	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim3,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim3,TIM_CHANNEL_2);
 	// 清除定时器初始化过程中的更新中断标志，避免定时器一启动就中断
-	__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);	
+	__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
+	
 	HAL_TIM_Base_Start_IT(&htim9);
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_1); // 启动输入捕获中断
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_2); // 启动输入捕获中断
@@ -123,6 +125,7 @@ int main(void)
 	OLED_Init();
 	OLED_Clear();
 	data_init();
+	initQueue(&rabbish);
   /* USER CODE END 2 */
 
   /* Infinite loop */
