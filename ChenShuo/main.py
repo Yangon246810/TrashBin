@@ -1,11 +1,11 @@
-from threading import Timer
+from threading import Timer,Thread
 import time
 import cv2
-import myClassifier as myClassifier
-from myClassifier import standby, processing_id, processed_datas
+from ChenShuo.myClassifier import *
 
 play = True
 
+# 窗口模块，存储显示的窗口的大小
 class Window:
     def __init__(self,x,y,w,h):
         self.x = x
@@ -13,6 +13,7 @@ class Window:
         self.w = w
         self.h = h
 
+# 显示模块，处理延迟显示来用的
 class Displayer:
     def __init__(self,interval=1000):
         self.show_id = 0
@@ -40,7 +41,6 @@ class Displayer:
         return frame
 
 
-
 def show_vidio(window, cap_num,video_path):
     """
     .   @brief 循环显示视频
@@ -53,7 +53,7 @@ def show_vidio(window, cap_num,video_path):
     cv2.resizeWindow("video",window.w,window.h)
     global play
     while play:
-        if myClassifier.standby == True:
+        if standby == True:
             video = cv2.VideoCapture(video_path)
             fps = video.get(cv2.CAP_PROP_FPS)
             if not video.isOpened():
@@ -72,7 +72,7 @@ def show_vidio(window, cap_num,video_path):
                         video.release()
                         play = False
                         break
-                    if myClassifier.standby == False:
+                    if standby == False:
                         video.release()
                         break
         else:
@@ -97,13 +97,19 @@ def show_vidio(window, cap_num,video_path):
                         video.release()
                         play = False
                         break
-                    if myClassifier.standby == True:
+                    if standby == True:
                         video.release()
                         break
-
+    cv2.destroyAllWindows()
 
 if __name__ == "__main__":
     # 创建第一个窗口
     win1 = Window(0,0,1920,1080)
-    show_vidio(win1,0,"test.mp4")
-    cv2.destroyAllWindows()
+    thread_show_video_and_result = Thread(target=show_vidio,args=(win1,0,"test.mp4"))
+    # thread_serial = Thread(target=send_data,args=())
+    # thread_get_data = Thread(target=get_raw_datas,args=())
+    # thread_filter = Thread(target=filt_raw_datas, args=())
+
+    thread_show_video_and_result.start()
+    thread_show_video_and_result.join()
+
