@@ -45,7 +45,7 @@ void motor_stop3(void)
 	
 }
 
-void motor_setangle(angle)
+void motor_setangle(double angle)
 {
 	
 	

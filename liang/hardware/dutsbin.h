@@ -20,7 +20,7 @@ extern char garbage;
 void initQueue(Queue* q);
 bool isQueueEmpty(Queue* q);
 bool enqueue(Queue* q, char garbage);
-void normal();
-void warning();
+void normal(void);
+void warning(void);
 
 #endif

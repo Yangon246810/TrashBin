@@ -69,7 +69,7 @@ bool dequeue(Queue* q, char* garbage) {
 }
 
 //usart1_buffer[0]不为空时调用这个函数
-void normal()
+void normal(void)
 {
 	//HAL_UART_Transmit(&huart1,(uint8_t *)"in normal\n",sizeof("in normal\n"), HAL_MAX_DELAY);
 	
@@ -97,7 +97,7 @@ void normal()
 }
 
 
-void warning()
+void warning(void)
 {
 	//HAL_UART_Transmit(&huart1,(uint8_t *)"in warnning\n",sizeof("in warnning\n"), HAL_MAX_DELAY);
 	

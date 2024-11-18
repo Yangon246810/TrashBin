@@ -131,6 +131,8 @@ void task_uart(void)
 {
 
 	//Vofa_data(distance1,1, 2, 6,0, 0);
+	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
+	
 }
 
 void task_oled(void)

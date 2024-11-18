@@ -1,192 +1,173 @@
 #include "main.h"
-#include "stm32f4xx.h"
 #include "laser.h"
+#include "atk_ms53l0m.h"
+#include "vl53l0x_i2c_platform.h"
+#include "usart.h"
+#include "delay.h"
+#include <stdio.h>
+#include <string.h>
 
-uint8_t count=0;
-/**
- * @brief       IIC接口延时函数，用于控制IIC读写速度
- * @param       无
- * @retval      无
- */
-static inline void atk_ms53l0m_iic_delay(void)
+//SCL---PB11
+//SDA---PB10
+//改引脚到atk_ms53l0_iic.h
+
+#define DEMO_DEV_IIC_ADDDR          (ATK_MS53L0M_IIC_ADDR)                          /* IIC通讯地址 */
+#define DEMO_DEVICE_MODE            VL53L0X_DEVICEMODE_SINGLE_RANGING               /* 单次测量模式 */
+#define DEMO_CHECK_SIGMA_LIMIT      VL53L0X_CHECKENABLE_SIGMA_FINAL_RANGE           /* 使能SIGMA范围检查 */
+#define DEMO_CHECK_SIGNAL_LIMIT     VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE     /* 使能信号速率范围检查 */
+#define DEMO_DEV_PERIODI            VL53L0X_VCSEL_PERIOD_PRE_RANGE                  /* 标识预范围容器周期 */
+#define DEMO_DEV_PERIODII           VL53L0X_VCSEL_PERIOD_FINAL_RANGE                /* 标识最终范围容器周期 */
+
+/* VL53L0X各精度模式参数 */
+/* 0：默认;1:高精度;2:长距离;3:高速 */
+mode_data demo_data[ALL_VL53L0_MODE] =
 {
-    Delay_us(2);
-}
+    { (FixPoint1616_t)(0.25 * 65536),(FixPoint1616_t)(18 * 65536),33000,14,10  },   /* 一般模式 */
+    { (FixPoint1616_t)(0.25 * 65536),(FixPoint1616_t)(18 * 65536),200000,14,10 },   /* 高精度 */
+    { (FixPoint1616_t)(0.1 * 65536),(FixPoint1616_t)(60 * 65536),33000,18,14   },   /* 长距离 */
+    { (FixPoint1616_t)(0.25 * 65536),(FixPoint1616_t)(32 * 65536),20000,14,10  },   /* 高速 */
 
-void Delay_Init(void) 
-{
-    /* 启用 DWT（数据观察器和跟踪单元） */
-    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk; // 使能 DWT
-    DWT->CYCCNT = 0;                               // 重置计数器
-    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;           // 使能 CYCCNT
-}
+};
 
-void Delay_us(uint32_t us) 
-{
-    uint32_t clk_cycle_start = DWT->CYCCNT; // 获取当前计数值
+/* VL53L0X设备结构体 */
+static VL53L0X_Dev_t demo_dev = {
+    .I2cDevAddr = ATK_MS53L0M_IIC_ADDR,                                             /* 上电默认IIC通讯地址 */
+    .comms_type = 1,
+    .comms_speed_khz = 400,
+};
 
-    // 计算延时周期数
-    uint32_t clk_cycle_delay = us * (SystemCoreClock / 1000000);
-
-    // 等待指定周期数过去
-    while ((DWT->CYCCNT - clk_cycle_start) < clk_cycle_delay) {
-        // 等待
-			
-    }
-}
-
-/**
- * @brief       产生IIC起始信号
- * @param       无
- * @retval      无
- */
-void atk_ms53l0m_iic_start(void)
-{
-    ATK_MS53L0M_IIC_SDA(1);
-    ATK_MS53L0M_IIC_SCL(1);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SDA(0);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(0);
-    atk_ms53l0m_iic_delay();
-}
-
-/**
- * @brief       产生IIC停止信号
- * @param       无
- * @retval      无
- */
-void atk_ms53l0m_iic_stop(void)
-{
-    ATK_MS53L0M_IIC_SDA(0);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(1);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SDA(1);
-    atk_ms53l0m_iic_delay();
-}
+///**
+// * @brief       显示设备地址
+// * @param       无
+// * @retval      无
+// */
+//static void demo_show_id(uint16_t id)
+//{
+//    char buf[23];
+//    
+//    sprintf(buf, "ATK-MS53L0M ID: 0x%04x", id);
+//    
+//    printf("%s\r\n", buf);
+//    lcd_show_string(10, 96, 176, 16, 16, buf, BLUE);
+//}
 
 /**
- * @brief       等待IIC应答信号
- * @param       无
- * @retval      0: 应答信号接收成功
- *              1: 应答信号接收失败
+ * @brief       检测设备
+ * @param       dev     : 设备
+ *              iic_addr: 设备IIC通讯地址
+ * @retval      0: 设备无误
+ *              1: 设备有误
  */
-uint8_t atk_ms53l0m_iic_wait_ack(void)
+static void demo_detect_device(VL53L0X_DEV dev, uint8_t iic_addr)
 {
-    uint8_t waittime = 0;
-    uint8_t rack = 0;
+    uint16_t module_id = 0;
     
-    ATK_MS53L0M_IIC_SDA(1);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(1);
-    atk_ms53l0m_iic_delay();
-    
-    while (ATK_MS53L0M_IIC_READ_SDA())
+    /* 获取设备模块ID */
+    VL53L0X_RdWord(dev, VL53L0X_REG_IDENTIFICATION_MODEL_ID, &module_id);
+    if (module_id != ATK_MS53L0M_MODULE_ID)
     {
-        waittime++;
-        
-        if (waittime > 250)
+        HAL_UART_Transmit(&huart1, (uint8_t *)"get id failed\n",sizeof("get id failed\n"), HAL_MAX_DELAY);
+        while (1)
         {
-            atk_ms53l0m_iic_stop();
-            rack = 1;
-            break;
+            
+            delay_ms(200);
         }
     }
     
-    ATK_MS53L0M_IIC_SCL(0);
-    atk_ms53l0m_iic_delay();
-    
-    return rack;
-}
-
-/**
- * @brief       产生ACK应答信号
- * @param       无
- * @retval      无
- */
-void atk_ms53l0m_iic_ack(void)
-{
-    ATK_MS53L0M_IIC_SDA(0);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(1);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(0);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SDA(1);
-    atk_ms53l0m_iic_delay();
-}
-
-/**
- * @brief       不产生ACK应答信号
- * @param       无
- * @retval      无
- */
-void atk_ms53l0m_iic_nack(void)
-{
-    ATK_MS53L0M_IIC_SDA(1);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(1);
-    atk_ms53l0m_iic_delay();
-    ATK_MS53L0M_IIC_SCL(0);
-    atk_ms53l0m_iic_delay();
-}
-
-
-/**
- * @brief       IIC发送一个字节
- * @param       dat: 要发送的数据
- * @retval      无
- */
-void atk_ms53l0m_iic_send_byte(uint8_t dat)
-{
-    uint8_t t;
-    
-    for (t=0; t<8; t++)
+    /* 设置设备IIC通讯地址 */
+    if (iic_addr != dev->I2cDevAddr)
     {
-        ATK_MS53L0M_IIC_SDA((dat & 0x80) >> 7);
-        atk_ms53l0m_iic_delay();
-        ATK_MS53L0M_IIC_SCL(1);
-        atk_ms53l0m_iic_delay();
-        ATK_MS53L0M_IIC_SCL(0);
-        dat <<= 1;
+        VL53L0X_SetDeviceAddress(dev, iic_addr << 1);
+        dev->I2cDevAddr = iic_addr;
     }
-    ATK_MS53L0M_IIC_SDA(1);
+    
+    /* 设备一次性初始化 */
+    VL53L0X_DataInit(dev);
+    
 }
 
 /**
- * @brief       IIC接收一个字节
- * @param       ack: ack=1时，发送ack; ack=0时，发送nack
- * @retval      接收到的数据
+ * @brief       配置设备
+ * @param       dev: 设备
+ * @retval      0: 配置成功
+ *              1: 配置失败
  */
-uint8_t atk_ms53l0m_iic_read_byte(uint8_t ack)
+static uint8_t demo_config_device(VL53L0X_DEV dev, uint8_t wmode)
 {
-    uint8_t i;
-    uint8_t dat = 0;
+    VL53L0X_Error status = VL53L0X_ERROR_NONE;
+    uint8_t vhvsettings;
+    uint8_t phasecal;
+    uint32_t refspadcount;
+    uint8_t isaperturespads;
     
-    for (i = 0; i < 8; i++ )
+    /* 设备基础初始化 */
+    status = VL53L0X_StaticInit(dev);
+    
+    /* 参考校准 */
+    status = VL53L0X_PerformRefCalibration(dev, &vhvsettings, &phasecal);
+    
+    /* 参考Spad管理 */
+    status = VL53L0X_PerformRefSpadManagement(dev, &refspadcount, &isaperturespads);
+    
+    /* 设置设备模式 */
+    status = VL53L0X_SetDeviceMode(dev, DEMO_DEVICE_MODE);
+    
+    /* 设置SIGMA检查范围 */
+    status = VL53L0X_SetLimitCheckEnable(dev, DEMO_CHECK_SIGMA_LIMIT, 1);
+    
+    /* 设置信号速率检查范围 */
+    status = VL53L0X_SetLimitCheckEnable(dev, DEMO_CHECK_SIGNAL_LIMIT, 1);
+    
+    /* 设定SIGMA范围 */
+    status=VL53L0X_SetLimitCheckValue(dev, DEMO_CHECK_SIGMA_LIMIT, demo_data[wmode].sigmaLimit);
+    
+    /* 设定信号速率范围 */
+    status=VL53L0X_SetLimitCheckValue(dev, DEMO_CHECK_SIGNAL_LIMIT, demo_data[wmode].signalLimit);
+    
+    /* 设定完整测距最长时间 */
+    status=VL53L0X_SetMeasurementTimingBudgetMicroSeconds(dev, demo_data[wmode].timingBudget);
+    
+    /* 设定VCSEL脉冲周期 */
+    status=VL53L0X_SetVcselPulsePeriod(dev, DEMO_DEV_PERIODI, demo_data[wmode].preRangeVcselPeriod);
+    
+    /* 设定VCSEL脉冲周期范围 */
+    status = VL53L0X_SetVcselPulsePeriod(dev, DEMO_DEV_PERIODII, demo_data[wmode].finalRangeVcselPeriod);
+    
+    return status;
+}
+
+/**
+ * @brief       例程演示入口函数
+ * @param       无
+ * @retval      无
+ */
+void demo_run(void)
+{
+    uint8_t laser_distence = 0;
+	  char buffer[10]; // 用于存储转换后的字符串
+    VL53L0X_Error Status = VL53L0X_ERROR_NONE;          /* 工作状态 */
+    VL53L0X_RangingMeasurementData_t vl53l0x_data;
+    
+    atk_ms53l0m_init();                                 /* 模块初始化 */
+    demo_detect_device(&demo_dev, DEMO_DEV_IIC_ADDDR);  /* 检测设备 */
+    demo_config_device(&demo_dev, 2);                   /* 配置设备 */
+    
+    //printf("ATK-MS53L0M Config Succedded!\r\n");
+    
+    while (1)
     {
-        dat <<= 1;
-        ATK_MS53L0M_IIC_SCL(1);
-        atk_ms53l0m_iic_delay();
+        Status = VL53L0X_PerformSingleRangingMeasurement(&demo_dev, &vl53l0x_data);
         
-        if (ATK_MS53L0M_IIC_READ_SDA())
+        if(Status == VL53L0X_ERROR_NONE)
         {
-            dat++;
+            laser_distence = vl53l0x_data.RangeMilliMeter;
+            //printf("Distance: %d mm\r\n", data);
+						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
+					  sprintf(buffer, "%d", laser_distence);
+						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
+						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
         }
         
-        ATK_MS53L0M_IIC_SCL(0);
-        atk_ms53l0m_iic_delay();
+        delay_ms(300);
     }
-    
-    if (ack == 0)
-    {
-        atk_ms53l0m_iic_nack();
-    }
-    else
-    {
-        atk_ms53l0m_iic_ack();
-    }
-
-    return dat;
 }

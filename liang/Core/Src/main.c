@@ -30,6 +30,9 @@
 #include "sound.h"
 #include "control.h"
 #include "dutsbin.h"
+#include "motor.h"
+#include "laser.h"
+#include "delay.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -101,7 +104,7 @@ int main(void)
   MX_TIM5_Init();
   MX_TIM9_Init();
   MX_USART2_UART_Init();
-	Delay_Init();
+	delay_init(72);
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
@@ -124,6 +127,9 @@ int main(void)
 	OLED_Clear();
 	data_init();
 	initQueue(&rabbish);
+	motor_setspeed1(500);
+	motor_setspeed2(500);
+	motor_setspeed3(500);
   /* USER CODE END 2 */
 
   /* Infinite loop */
