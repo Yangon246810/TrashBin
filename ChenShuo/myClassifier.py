@@ -1,3 +1,4 @@
+import os
 import time
 import serial
 from collections import Counter
@@ -33,7 +34,7 @@ recyclable = 4
 
 
 # 给线程跑的过滤函数
-def filter(min_num,pro_limit,unconfidence_limit):
+def filt_raw_datas(min_num,pro_limit,unconfidence_limit):
     unconfidence = 0
     raw_data_num = 0
     while run:
@@ -111,7 +112,11 @@ def get_raw_datas():
                 standby = True
 
 def serial_init(port,baudrate,timeout):
-    ser = serial.Serial(port,baudrate)
+    try:
+        ser = serial.Serial(port,baudrate)
+    except serial.SerialException:
+        print("找不到串口或串口无权限")
+        exit()
     ser.timeout = timeout
     if ser.is_open:
         print("打开串口成功。")
@@ -120,27 +125,20 @@ def serial_init(port,baudrate,timeout):
         print("串口打开失败")
         exit()
 
-def send_error(ser, timeout=100):
+def send_warning_or_error(signal,ser, timeout=1.5):
     time1 = time.time()
     while True:
         back = ser.read(1)
-        ser.write(error.encode('ascii'))
+        ser.write(signal.encode('ascii'))
         time2 = time.time()
-        if back.decode('ascii') == error:
-            break
-        elif (time2 - time1) >= timeout:
-            break
+        decode_back = back.decode('ascii')
+        # 测试输出
+        print(decode_back)
 
-def send_warning(ser, timeout=1500):
-    time1 = time.time()
-    while True:
-        back = ser.read(1)
-        ser.write(error.encode('ascii'))
-        time2 = time.time()
-        if back.decode('ascii') == warning:
-            break
+        if decode_back == signal:
+            return True
         elif (time2 - time1) >= timeout:
-            break
+            return False
 
 # 给线程跑的串口函数
 def send_data(port, baudrate, timeout):
@@ -170,12 +168,15 @@ def send_data(port, baudrate, timeout):
         if back == '':
             continue
         elif back != data:
-            send_error(ser)
+            send_warning_or_error(error,ser)
             continue
         elif back == data:
             processed_data_num+=1
         # 如果上一帧是只有一个垃圾，下一帧出现了多个垃圾，才会触发warning警报
         warning_flag = True if len(results[-1]) > 1 else False
         if last_warning_flag == False and warning_flag == True:
-            send_warning(ser)
+            send_warning_or_error(warning,ser)
         last_warning_flag = warning_flag
+
+if __name__ == "__main__":
+    pass
