@@ -104,7 +104,7 @@ int main(void)
   MX_TIM5_Init();
   MX_TIM9_Init();
   MX_USART2_UART_Init();
-	delay_init(72);
+	mydelay_init(72);
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
@@ -126,6 +126,7 @@ int main(void)
 	OLED_Init();
 	OLED_Clear();
 	data_init();
+	laser_init();
 	initQueue(&rabbish);
 	motor_setspeed1(500);
 	motor_setspeed2(500);

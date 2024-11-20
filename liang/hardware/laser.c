@@ -6,8 +6,8 @@
 #include "delay.h"
 #include <stdio.h>
 #include <string.h>
-
-//SCL---PB11
+#include "task.h"
+//SCL---PB13
 //SDA---PB10
 //改引脚到atk_ms53l0_iic.h
 
@@ -17,6 +17,10 @@
 #define DEMO_CHECK_SIGNAL_LIMIT     VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE     /* 使能信号速率范围检查 */
 #define DEMO_DEV_PERIODI            VL53L0X_VCSEL_PERIOD_PRE_RANGE                  /* 标识预范围容器周期 */
 #define DEMO_DEV_PERIODII           VL53L0X_VCSEL_PERIOD_FINAL_RANGE                /* 标识最终范围容器周期 */
+
+VL53L0X_Error Status = VL53L0X_ERROR_NONE;          /* 工作状态 */
+VL53L0X_RangingMeasurementData_t vl53l0x_data;
+char buffer[10]; // 用于存储转换后的字符串
 
 /* VL53L0X各精度模式参数 */
 /* 0：默认;1:高精度;2:长距离;3:高速 */
@@ -50,7 +54,7 @@ static VL53L0X_Dev_t demo_dev = {
 //    printf("%s\r\n", buf);
 //    lcd_show_string(10, 96, 176, 16, 16, buf, BLUE);
 //}
-
+uint16_t module_id = 0;
 /**
  * @brief       检测设备
  * @param       dev     : 设备
@@ -60,13 +64,14 @@ static VL53L0X_Dev_t demo_dev = {
  */
 static void demo_detect_device(VL53L0X_DEV dev, uint8_t iic_addr)
 {
-    uint16_t module_id = 0;
+    
     
     /* 获取设备模块ID */
     VL53L0X_RdWord(dev, VL53L0X_REG_IDENTIFICATION_MODEL_ID, &module_id);
+		//HAL_UART_Transmit(&huart1, (uint8_t *)module_id,sizeof(module_id), HAL_MAX_DELAY);
     if (module_id != ATK_MS53L0M_MODULE_ID)
     {
-        HAL_UART_Transmit(&huart1, (uint8_t *)"get id failed\n",sizeof("get id failed\n"), HAL_MAX_DELAY);
+//        HAL_UART_Transmit(&huart1, (uint8_t *)"get id failed\n",sizeof("get id failed\n"), HAL_MAX_DELAY);
         while (1)
         {
             
@@ -136,38 +141,38 @@ static uint8_t demo_config_device(VL53L0X_DEV dev, uint8_t wmode)
     return status;
 }
 
+
+
 /**
  * @brief       例程演示入口函数
  * @param       无
  * @retval      无
  */
-void demo_run(void)
+void laser_run(void)
 {
-    uint8_t laser_distence = 0;
-	  char buffer[10]; // 用于存储转换后的字符串
-    VL53L0X_Error Status = VL53L0X_ERROR_NONE;          /* 工作状态 */
-    VL53L0X_RangingMeasurementData_t vl53l0x_data;
-    
-    atk_ms53l0m_init();                                 /* 模块初始化 */
-    demo_detect_device(&demo_dev, DEMO_DEV_IIC_ADDDR);  /* 检测设备 */
-    demo_config_device(&demo_dev, 2);                   /* 配置设备 */
-    
+  
     //printf("ATK-MS53L0M Config Succedded!\r\n");
-    
-    while (1)
-    {
+
         Status = VL53L0X_PerformSingleRangingMeasurement(&demo_dev, &vl53l0x_data);
         
         if(Status == VL53L0X_ERROR_NONE)
         {
             laser_distence = vl53l0x_data.RangeMilliMeter;
             //printf("Distance: %d mm\r\n", data);
-						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
-					  sprintf(buffer, "%d", laser_distence);
-						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
-						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
+//						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
+//					  sprintf(buffer, "%d", laser_distence);
+//						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
+//						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
         }
         
         delay_ms(300);
-    }
+    
+}
+
+void laser_init()
+{	
+    
+    atk_ms53l0m_init();                                 /* 模块初始化 */
+    demo_detect_device(&demo_dev, DEMO_DEV_IIC_ADDDR);  /* 检测设备 */
+    demo_config_device(&demo_dev, 2);                   /* 配置设备 */
 }

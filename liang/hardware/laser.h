@@ -32,6 +32,6 @@
 ////void Delay_Init(void);
 ////void Delay_us(uint32_t us); 
 
-void demo_run(void);
-
+void laser_run(void);
+void laser_init();
 #endif

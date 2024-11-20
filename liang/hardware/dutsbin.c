@@ -71,14 +71,14 @@ bool dequeue(Queue* q, char* garbage) {
 //usart1_buffer[0]不为空时调用这个函数
 void normal(void)
 {
-	//HAL_UART_Transmit(&huart1,(uint8_t *)"in normal\n",sizeof("in normal\n"), HAL_MAX_DELAY);
+	HAL_UART_Transmit(&huart1,(uint8_t *)"in normal\n",sizeof("in normal\n"), HAL_MAX_DELAY);
 	
 	
 	
 	if(garbage=='0'||garbage=='w')								//处理完垃圾再处理下一个垃圾
 	{dequeue(&rabbish, &garbage);}
 
-	HAL_Delay(3000);
+	//HAL_Delay(3000);
 	/*
 	
 	  电机转到指定角度
@@ -119,7 +119,7 @@ void warning(void)
 		
 		HAL_TIM_Base_Stop_IT(&htim9);									//延时等电机转过去
 		HAL_Delay(100);
-		HAL_TIM_Base_Stop_IT(&htim9);
+		HAL_TIM_Base_Start_IT(&htim9);
 		motor_setspeed2(900);													//电机转过去后再运行传送带2
 	}
 	/*

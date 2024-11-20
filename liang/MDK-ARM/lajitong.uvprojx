@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F401xC</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../hardware;..\ATK_MS53L0M;..\SYSTEM;..\SYSTEM\sys;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\inc;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\src;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\platform\inc;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\platform\src</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../hardware;..\ATK_MS53L0M;..\SYSTEM;..\SYSTEM\sys;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\inc;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\src;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\platform\inc;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\platform\src;..\SYSTEM\delay</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -810,5 +810,14 @@
     </components>
     <files/>
   </RTE>
+
+  <LayerInfo>
+    <Layers>
+      <Layer>
+        <LayName>lajitong</LayName>
+        <LayPrjMark>1</LayPrjMark>
+      </Layer>
+    </Layers>
+  </LayerInfo>
 
 </Project>

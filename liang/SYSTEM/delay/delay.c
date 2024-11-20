@@ -133,7 +133,7 @@ void SysTick_Handler(void)
  * @param     sysclk: 系统时钟频率, 即CPU频率(rcc_c_ck), 168MHz
  * @retval    无
  */  
-void delay_init(uint16_t sysclk)
+void mydelay_init(uint16_t sysclk)
 {
 #if SYS_SUPPORT_OS                                      /* 如果需要支持OS */
     uint32_t reload;

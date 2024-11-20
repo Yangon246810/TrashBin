@@ -131,7 +131,7 @@ void task_uart(void)
 {
 
 	//Vofa_data(distance1,1, 2, 6,0, 0);
-	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
+//	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
 
@@ -156,7 +156,9 @@ void task_vision(void)
 void task_laser(void)
 {
 	//HAL_UART_Transmit(&huart1, (uint8_t *)"in laser\n",sizeof("in laser\n"), HAL_MAX_DELAY);
-	
+	HAL_TIM_Base_Stop_IT(&htim9);	
+	laser_run();
+	HAL_TIM_Base_Start_IT(&htim9);
 	
 }
 

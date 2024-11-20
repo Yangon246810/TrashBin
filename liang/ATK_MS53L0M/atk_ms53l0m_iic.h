@@ -25,7 +25,7 @@
 
 /* Òý½Å¶¨Òå */
 #define ATK_MS53L0M_IIC_SCL_GPIO_PORT            GPIOB
-#define ATK_MS53L0M_IIC_SCL_GPIO_PIN             GPIO_PIN_11
+#define ATK_MS53L0M_IIC_SCL_GPIO_PIN             GPIO_PIN_13
 #define ATK_MS53L0M_IIC_SCL_GPIO_CLK_ENABLE()    do{ __HAL_RCC_GPIOB_CLK_ENABLE(); }while(0)
 #define ATK_MS53L0M_IIC_SDA_GPIO_PORT            GPIOB
 #define ATK_MS53L0M_IIC_SDA_GPIO_PIN             GPIO_PIN_10
