@@ -1,29 +1,38 @@
+# 多线程
 from threading import Timer,Thread
-from multiprocessing import Process
-import cv2
-import os
-import time
-import serial
+# 多进程
 import multiprocessing
+# 图像处理
+import cv2
+# 操作系统和文件处理
+import os
+# 时间戳
+import time
+# 串口
+import serial
+# c类型数据，创建共享数据的时候要传就是了
 import ctypes
+# 收集器，计列表频数可用
 from collections import Counter
 
-# 运行标志
+# 运行标志，如果置False就全部程序暂停
 run = multiprocessing.Value(ctypes.c_int, 1, lock=True)
-# 待机模式
-standby = True
-# 待机函数判断位
-standby_num = 0
+# 待机模式，如果置True则播垃圾分类视频，如果置False则播摄像头的内容和检测结果
+standby = multiprocessing.Value(ctypes.c_int, 1, lock=True)
 # 存放视频流的每一帧的检测结果，是一个[[{}]]类型的数据结构，诸如[[{x:100,y:200,c:1},{x:200,y:200,c:2}],[{x:100,y:200,c:1},{x:200,y:200,c:2}]]
+# TODO：改成Manager里面的共享列表，记得套锁
 results = []
 # 存放没有滤波过的每一个检测结果的数据，是一个{[{}]}类型的数据类型，诸如{0:[{"c":2,"x":200,"y":100},{"c":2,"x":205,"y":110}]}
+# TODO：改成Manager里面的共享列表，记得套锁
 raw_datas = {}
-# 存放已经处理的数据，串口发送成功一次指针前移一次
+# 存放已经处理的数据，作为串口发送的列表，串口发送成功一次索引前移一位
+# TODO: 和上面的一样要改成共享数据，考虑改成字典来写？
 processed_datas = []
 # 正在处理的（还没滚下桶中）垃圾序号，每处理完递增一次
+# TODO: 和上面的一样要改成共享数据
 processing_id = 0
 
-# 信号对应解码
+# 串口通信的信号对应解码
 # 错误
 error = 'e'
 # 警报
@@ -38,12 +47,83 @@ kitchen = 2
 other = 3
 recyclable = 4
 
+# 此起是跑模型和处理检测结果获得raw_datas的函数和其子函数，放进一个进程跑
 
-# 给线程跑的过滤函数
+# TODO:还不快点去炼丹！！！
+def run_model():
+    """
+    .   @brief 帧的目标检测
+    .   @param 模型
+    .   @param 图片
+    .   @return 检测结果，一个形如[{}]的数据结构，诸如[{x:100,y:200,c:1},{x:200,y:200,c:2}]
+    """
+    # result是一个字典数组
+    result = [{}]
+    return result
+
+def get_raw_datas():
+    """
+    .   @brief 处理帧的检测结果，增加results，处理得出的数据至raw_datas
+    """
+    # 待机模式判断位，计次，检测不到数据检测结果就置1
+    standby_num = 0
+    global standby
+    # 目前已检测到的垃圾数
+    data_num = 0
+    while run.value:
+        # result是一个字典数组
+        result = run_model()
+        # 如果检测到了垃圾
+        if len(result) != 0:
+            # 取消待机模式
+            standby.value = 0
+            # 待机模式计数清零
+            standby_num = 0
+            # 给这一帧的所有结果重排序
+            result.sort(reverse=False,key = lambda object:object["y"])
+            # 添加这一帧的结果到results里
+            results.append(result)
+            # 刚开始处理的时候，之前的垃圾数为0
+            if data_num == 0:
+                # 对于每个object字典
+                for object in result:
+                    raw_datas[data_num] = [object]
+                    data_num+=1
+            else:
+                # last_result是上一帧的检测的结果
+                last_result = results[-2]
+                for object in result:
+                    # 以上一帧的结果里面的最后一个的y坐标最小一个来和这一帧的所有检测到的垃圾比较，
+                    # 作为判断是否为新垃圾的条件，未过滤数据里面存一组新的数据作为新垃圾
+                    if last_result[-1]["y"] > object["y"]:
+                        data_num+=1
+                        raw_datas[data_num] = []
+                # 把本帧的垃圾检测结果添加到raw_datas里
+                for i in range(len(result)):
+                    # 比如有四个？-4 0，-3 1，-2 2，-1 3
+                    raw_datas[-len(result)+i].append(result[i])
+        # 没检测到垃圾
+        else:
+            # 待机模式计数+1
+            standby_num+=1
+            # 超过一定的值就置待机模式
+            if standby_num >= 1000:
+                standby.value = 1
+
+# 此起是处理raw_datas获得processed_datas的过滤器函数，放进一个进程跑
+
 def filt_raw_datas(min_num,pro_limit,unconfidence_limit):
+    """
+    .   @brief 滤波器，处理raw_datas转换成processed_datas
+    .   @param 能够滤波的最小数目，如果取消这一限制直接设0就好
+    .   @param 占比的限制，如果这一次的滤波结果小于这个值会导致不可信度增加
+    .   @param 不可信度的最大值，需要大于min_num
+    """
+    # 不可信度
     unconfidence = 0
+    # 正在处理的raw_data的索引
     raw_data_num = 0
-    while run:
+    while run.value:
         # 越界判断 比如只有2个数据，但raw_data_num也是2，直接continue，如果raw_datas多了一项，变成3个，就可以跳出这个循环
         if len(raw_datas) <= raw_data_num:
             continue
@@ -56,7 +136,7 @@ def filt_raw_datas(min_num,pro_limit,unconfidence_limit):
         classes = [p["c"] for p in processing]
         counter = Counter(classes)
         # c是类别，n是出现次数
-        c,n = (counter.most_common(1))[0]
+        c,n = counter.most_common(1)[0]
         if n/float(len(processing)) <= pro_limit:
             # 不可信度++
             unconfidence+=1
@@ -70,54 +150,16 @@ def filt_raw_datas(min_num,pro_limit,unconfidence_limit):
             processed_datas[raw_data_num] = c
             raw_data_num+=1
 
-def run_model():
-    result = [{}]
-    # result是一个字典数组
-    return result
-
-# 给线程跑的提供raw_datas的函数
-def get_raw_datas():
-    global standby_num, standby
-    # 目前已检测到的垃圾数
-    data_num = 0
-    while run:
-        # result是一个字典数组
-        result = run_model()
-        # 如果检测到了垃圾
-        if len(result) != 0:
-            # 取消待机模式
-            standby = False
-            # 待机模式计数清零
-            standby_num = 0
-            # 给这一帧的所有结果重排序
-            result.sort(reverse=False,key = lambda object:object.y)
-            # 添加这一帧的结果到results里
-            results.append(result)
-            # 刚开始处理的时候，之前的垃圾数为0
-            if data_num == 0:
-                # 对于每个object字典
-                for object in result:
-                    raw_datas[data_num] = [object]
-                    data_num+=1
-            else:
-                # last_result是上一帧的检测的结果
-                last_result = results[-1]
-                for object in result:
-                    # 以上一帧的结果里面的最后一个的y坐标最小一个来和这一帧的所有检测到的垃圾比较，
-                    # 作为判断是否为新垃圾的条件，未过滤数据里面存一组新的数据作为新垃圾
-                    if last_result[-1]["y"] > object["y"]:
-                        data_num+=1
-                        raw_datas[data_num] = []
-                # 把本帧的垃圾检测结果添加到raw_datas里
-                for i in range(len(result)):
-                    # 比如有四个？-4 0，-3 1，-2 2，-1 3
-                    raw_datas[-len(result)+i].append(result[i])
-        else:
-            standby_num+=1
-            if standby_num >= 1000:
-                standby = True
+# 此起是跑串口收发的函数及其子函数，放进一个进程跑
 
 def serial_init(port,baudrate,timeout):
+    """
+    .   @brief 串口初始化
+    .   @param 端口号
+    .   @param 波特率
+    .   @param 超时时间
+    .   @return 可用的串口
+    """
     try:
         ser = serial.Serial(port,baudrate)
     except serial.SerialException:
@@ -131,7 +173,14 @@ def serial_init(port,baudrate,timeout):
         print("串口打开失败")
         exit()
 
-def send_warning_or_error(signal,ser, run,timeout=1.5):
+def send_warning_or_error(signal,ser,timeout=1.5):
+    """
+    .   @brief 发送报警或错误信号
+    .   @param 要发送的信号，在上面的通信里面选一个变量填
+    .   @param 串口
+    .   @param 超时时间
+    .   @return 可用的串口
+    """
     time1 = time.time()
     while True:
         back = ser.read(1)
@@ -140,21 +189,25 @@ def send_warning_or_error(signal,ser, run,timeout=1.5):
         decode_back = back.decode('ascii')
         # 测试输出
         print(decode_back)
-
         if decode_back == signal:
             return True
         elif (time2 - time1) >= timeout:
             return False
 
-# 给线程跑的串口函数
+# TODO：记得添加一个自动检索串口和自动更改权限的函数
 def send_data(port, baudrate, timeout):
+    """
+    .   @brief 整个流程的串口收发
+    .   @param 端口号
+    .   @param 波特率
+    .   @param 超时时间
+    """
     # 初始化一个串口
     ser = serial_init(port, baudrate, timeout)
     # 正在发送串口的垃圾数
     processed_data_num = 0
     last_warning_flag = False
-    global processing_id
-    global run
+    global processing_id,run
     while run.value == 1:
         print(f"serial run == {run.value}")
         # 延时
@@ -188,6 +241,8 @@ def send_data(port, baudrate, timeout):
             send_warning_or_error(warning,ser)
         last_warning_flag = warning_flag
 
+# 此起是跑显示的函数及其相关类，放进一个进程跑
+
 # 窗口模块，存储显示的窗口的大小
 class Window:
     def __init__(self,x,y,w,h):
@@ -198,18 +253,21 @@ class Window:
 
 # 显示模块，处理延迟显示来用的
 class Displayer:
-    def __init__(self,interval=1000):
+    def __init__(self,interval=500,location = (0,0)):
         self.show_id = 0
         self.interval = interval
         self.num = 1
         self.last_processing_id = 0
         self.class_map = {1:"有害垃圾",2:"厨余垃圾",3:"其他垃圾",4:"可回收垃圾"}
         self.state = "处理中"
+        self.location = location
 
+    # 回调函数，在一定时间后执行得到延缓显示的效果
     def callback(self):
         self.show_id += 1
         self.state = "处理中"
 
+    # 更新，存入这一帧运行时的处理成功索引，如果有变需要延缓显示
     def search_update(self,this_processing_id):
         if this_processing_id != self.last_processing_id:
             self.state = "成功"
@@ -217,16 +275,18 @@ class Displayer:
             t.start()
         self.last_processing_id = this_processing_id
 
+    # 显示
     def get_text(self,frame):
+        # 如果已经所有都处理完毕，可以直接跳过判断，不显示
         if self.show_id < len(processed_datas):
-            frame = cv2.putText(frame, f"{self.show_id} {self.class_map[processed_datas[self.show_id]]} {self.num} {self.state}", (0, 0), cv2.FONT_HERSHEY_SIMPLEX, 0.75,
+            frame = cv2.putText(frame, f"{self.show_id} {self.class_map[processed_datas[self.show_id]]} {self.num} {self.state}", self.location, cv2.FONT_HERSHEY_SIMPLEX, 0.75,
                             (0, 0, 255), 2)
         return frame
 
 
 def show_vidio(window, cap_num,video_path):
     """
-    .   @brief 循环显示视频
+    .   @brief 循环显示视频，待机模式下显示垃圾分类宣传片，工作模式下显示分类状态
     .   @param 窗口对象
     .   @param 摄像头编号
     .   @param 视频文件地址
@@ -237,7 +297,7 @@ def show_vidio(window, cap_num,video_path):
     global run
     print(f"video run == {run.value}")
     while run.value == 1:
-        if standby == True:
+        if standby.value == 1:
             video = cv2.VideoCapture(video_path)
             fps = video.get(cv2.CAP_PROP_FPS)
             if not video.isOpened():
@@ -262,7 +322,7 @@ def show_vidio(window, cap_num,video_path):
                     #     video.release()
                     #     run = False
                     #     break
-                    if standby == False:
+                    if standby.value == 0:
                         video.release()
                         break
         else:
@@ -275,12 +335,12 @@ def show_vidio(window, cap_num,video_path):
             else:
                 while True:
                     ret, frame = video.read()
-                    frame = cv2.resize(frame, (window.w, window.h))
-                    displayer.search_update(processing_id)
-                    displayer.get_text(frame)
                     if not ret:
                         print("读取帧失败，摄像头异常。")
                         break
+                    frame = cv2.resize(frame, (window.w, window.h))
+                    displayer.search_update(processing_id)
+                    displayer.get_text(frame)
                     cv2.imshow("video", frame)
                     wait = int(1 / fps * 1000)
                     cv2.waitKey(wait)
@@ -292,7 +352,7 @@ def show_vidio(window, cap_num,video_path):
                     #     video.release()
                     #     run = False
                     #     break
-                    if standby == True:
+                    if standby.value == 1:
                         video.release()
                         break
     cv2.destroyAllWindows()
