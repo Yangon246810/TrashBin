@@ -1,8 +1,15 @@
+from threading import Timer,Thread
+from multiprocessing import Process
+import cv2
 import os
 import time
 import serial
+import multiprocessing
+import ctypes
 from collections import Counter
 
+# 运行标志
+run = multiprocessing.Value(ctypes.c_int, 1, lock=True)
 # 待机模式
 standby = True
 # 待机函数判断位
@@ -15,8 +22,7 @@ raw_datas = {}
 processed_datas = []
 # 正在处理的（还没滚下桶中）垃圾序号，每处理完递增一次
 processing_id = 0
-# 运行标志
-run = True
+
 # 信号对应解码
 # 错误
 error = 'e'
@@ -99,7 +105,7 @@ def get_raw_datas():
                 for object in result:
                     # 以上一帧的结果里面的最后一个的y坐标最小一个来和这一帧的所有检测到的垃圾比较，
                     # 作为判断是否为新垃圾的条件，未过滤数据里面存一组新的数据作为新垃圾
-                    if last_result[-1].y > object.y:
+                    if last_result[-1]["y"] > object["y"]:
                         data_num+=1
                         raw_datas[data_num] = []
                 # 把本帧的垃圾检测结果添加到raw_datas里
@@ -125,7 +131,7 @@ def serial_init(port,baudrate,timeout):
         print("串口打开失败")
         exit()
 
-def send_warning_or_error(signal,ser, timeout=1.5):
+def send_warning_or_error(signal,ser, run,timeout=1.5):
     time1 = time.time()
     while True:
         back = ser.read(1)
@@ -147,13 +153,17 @@ def send_data(port, baudrate, timeout):
     # 正在发送串口的垃圾数
     processed_data_num = 0
     last_warning_flag = False
-    global processing_id,run
-    while run:
+    global processing_id
+    global run
+    while run.value == 1:
+        print(f"serial run == {run.value}")
         # 延时
-
+        time.sleep(0.01)
         # 如果收到一个stop信号
         if ser.read(1).decode("ascii") == stop:
-            run = False
+            print("receive stop")
+            run.value = 0
+            print(f"video run == {run.value}")
             break
         # 如果收到一个finish信号
         if ser.read(1).decode("ascii") == finish:
@@ -178,5 +188,111 @@ def send_data(port, baudrate, timeout):
             send_warning_or_error(warning,ser)
         last_warning_flag = warning_flag
 
-if __name__ == "__main__":
-    pass
+# 窗口模块，存储显示的窗口的大小
+class Window:
+    def __init__(self,x,y,w,h):
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+
+# 显示模块，处理延迟显示来用的
+class Displayer:
+    def __init__(self,interval=1000):
+        self.show_id = 0
+        self.interval = interval
+        self.num = 1
+        self.last_processing_id = 0
+        self.class_map = {1:"有害垃圾",2:"厨余垃圾",3:"其他垃圾",4:"可回收垃圾"}
+        self.state = "处理中"
+
+    def callback(self):
+        self.show_id += 1
+        self.state = "处理中"
+
+    def search_update(self,this_processing_id):
+        if this_processing_id != self.last_processing_id:
+            self.state = "成功"
+            t = Timer(self.interval,self.callback)
+            t.start()
+        self.last_processing_id = this_processing_id
+
+    def get_text(self,frame):
+        if self.show_id < len(processed_datas):
+            frame = cv2.putText(frame, f"{self.show_id} {self.class_map[processed_datas[self.show_id]]} {self.num} {self.state}", (0, 0), cv2.FONT_HERSHEY_SIMPLEX, 0.75,
+                            (0, 0, 255), 2)
+        return frame
+
+
+def show_vidio(window, cap_num,video_path):
+    """
+    .   @brief 循环显示视频
+    .   @param 窗口对象
+    .   @param 摄像头编号
+    .   @param 视频文件地址
+    """
+    cv2.namedWindow("video",cv2.WINDOW_NORMAL)
+    cv2.moveWindow('video', window.x, window.y)
+    cv2.resizeWindow("video",window.w,window.h)
+    global run
+    print(f"video run == {run.value}")
+    while run.value == 1:
+        if standby == True:
+            video = cv2.VideoCapture(video_path)
+            fps = video.get(cv2.CAP_PROP_FPS)
+            if not video.isOpened():
+                print("打开视频失败。")
+                exit()
+            else:
+                while True:
+                    ret,frame = video.read()
+                    frame = cv2.resize(frame,(window.w,window.h))
+                    if not ret:
+                        print("读取帧失败，本轮视频播放结束。")
+                        break
+                    cv2.imshow("video",frame)
+                    wait = int(1/fps*1000)
+                    print(f"video run == {run.value}")
+                    cv2.waitKey(wait)
+                    if run.value == 0:
+                        video.release()
+                        break
+                    # 按q暂停，方便电脑调试使用，实际项目不需要此
+                    # if cv2.waitKey(wait) == ord("q"):
+                    #     video.release()
+                    #     run = False
+                    #     break
+                    if standby == False:
+                        video.release()
+                        break
+        else:
+            video = cv2.VideoCapture(cap_num)
+            fps = video.get(cv2.CAP_PROP_FPS)
+            displayer = Displayer()
+            if not video.isOpened():
+                print("打开视频失败。")
+                exit()
+            else:
+                while True:
+                    ret, frame = video.read()
+                    frame = cv2.resize(frame, (window.w, window.h))
+                    displayer.search_update(processing_id)
+                    displayer.get_text(frame)
+                    if not ret:
+                        print("读取帧失败，摄像头异常。")
+                        break
+                    cv2.imshow("video", frame)
+                    wait = int(1 / fps * 1000)
+                    cv2.waitKey(wait)
+                    if run.value == 0:
+                        video.release()
+                        break
+                    # 同上
+                    # if cv2.waitKey(wait) == ord("q"):
+                    #     video.release()
+                    #     run = False
+                    #     break
+                    if standby == True:
+                        video.release()
+                        break
+    cv2.destroyAllWindows()

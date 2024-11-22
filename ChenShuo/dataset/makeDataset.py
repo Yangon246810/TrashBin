@@ -3,6 +3,8 @@ import os
 
 def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
     capture = cv2.VideoCapture(cap_num)
+    if not os.path.exists(filename):
+        os.makedirs(filename)
     if fps == 0:
         fps = capture.get(cv2.CAP_PROP_FPS)
     if not capture.isOpened():
@@ -25,7 +27,7 @@ def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
         capture.release()
 
 if __name__ == "__main__":
-    # collect_imgs(0,"./imgs")
+    collect_imgs(2,"./imgs2",fps=2)
     """
     # 清空文件夹
     os.chdir("./imgs")
