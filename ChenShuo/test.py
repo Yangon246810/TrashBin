@@ -1,4 +1,4 @@
-from myClassifier import *
+from main import *
 
 def test_send_warning_or_error(signal):
     ser = serial_init("/dev/ttyUSB0", 115200, 0.5)
