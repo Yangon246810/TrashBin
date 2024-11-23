@@ -1,4 +1,7 @@
 *.mp4
 *.jpg
+
 img*
 label*
+
+/dataset
