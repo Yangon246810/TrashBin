@@ -4,6 +4,7 @@
 #include "oled.h"
 #include "usart.h"
 #include "control.h"
+#include "low_fliter.h"
 //A0-----TIM5_CH1,echo
 //A1-----TIM5_CH2,echo
 //A2-----TIM5_CH3,echo
@@ -34,6 +35,8 @@ uint32_t high_time;   //高电平时间
 
 uint16_t msHcCount = 0;
 uint16_t channel =1;
+
+filter_t sound_filter = {0};
 
 
 uint16_t Hcsr04GetLength_1(void )

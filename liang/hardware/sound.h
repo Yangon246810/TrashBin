@@ -1,7 +1,7 @@
 #ifndef __sound_H__
 #define __sound_H__
 #include "main.h"
-
+#include "low_fliter.h"
 extern uint16_t msHcCount;
 
 void OpenTimerForHc(void);
@@ -16,5 +16,6 @@ uint16_t Hcsr04GetLength_1(void );
 float Hcsr04GetLength_2(void );
 float Hcsr04GetLength_3(void );
 float Hcsr04GetLength_4(void );
+extern filter_t sound_filter;
 
 #endif

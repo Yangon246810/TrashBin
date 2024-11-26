@@ -41,9 +41,9 @@ void Kalman_Init()
     kfp.Last_P = 0.02;
     kfp.Now_P = 0;
     kfp.out = 0;
-    kfp.Kg = 100;
+    kfp.Kg = 1;
     kfp.Q = 7e-5;
-    kfp.R = 3e-4;
+    kfp.R = 1e-3;
 }
 
 /**

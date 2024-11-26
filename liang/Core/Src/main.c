@@ -33,6 +33,8 @@
 #include "motor.h"
 #include "laser.h"
 #include "delay.h"
+#include "low_fliter.h"
+#include "period.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -104,7 +106,7 @@ int main(void)
   MX_TIM5_Init();
   MX_TIM9_Init();
   MX_USART2_UART_Init();
-	mydelay_init(72);
+  MX_USART6_UART_Init();
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
@@ -123,11 +125,15 @@ int main(void)
 	__HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 	HAL_UART_Receive_DMA(&huart2,usart2_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
+	HAL_UART_Receive_DMA(&huart6,usart6_buffer,20);
+	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
 	OLED_Init();
 	OLED_Clear();
 	data_init();
-	laser_init();
+	Kalman_Init();
+//	laser_init();
 	initQueue(&rabbish);
+	Low_Filter_Init(&sound_filter, 1000 / task_sound_period,50);
 	motor_setspeed1(500);
 	motor_setspeed2(500);
 	motor_setspeed3(500);
