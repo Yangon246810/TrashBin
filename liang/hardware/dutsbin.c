@@ -13,9 +13,7 @@
 //需要一个数组存放收到的数据
 //
 
-int warnning=0;
-char garbage='0';
-Queue rabbish;
+
 // 初始化队列
 void initQueue(Queue* q) {
     q->front = 0;

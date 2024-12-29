@@ -2,7 +2,7 @@
 #define __dutsbin_H__
 #include "main.h"
 #include <stdbool.h>
-extern int warnning;
+//extern int warnning;
 
 #define MAX_SIZE 100  // 队列的最大容量
 
@@ -15,8 +15,8 @@ typedef struct
     int size;             // 队列当前大小
 } Queue;
 
-extern Queue rabbish;
-extern char garbage;
+//extern Queue rabbish;
+//extern char garbage;
 void initQueue(Queue* q);
 bool isQueueEmpty(Queue* q);
 bool enqueue(Queue* q, char garbage);

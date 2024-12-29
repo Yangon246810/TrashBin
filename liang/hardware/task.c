@@ -51,6 +51,9 @@ uint16_t state=0;
 uint16_t working=0;
 float distance_Real;
 float distance[5];
+int warnning=0;
+char garbage='0';
+Queue rabbish;
 
 void task_run(void)
 {
