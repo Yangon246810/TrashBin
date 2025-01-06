@@ -1,6 +1,6 @@
 idx,name,
 0,battery,电池
-1,drug,药和药包装
+1,medicine,药
 2,plastic,塑料瓶
 3,metal,金属瓶
 4,potato,土豆
@@ -10,5 +10,7 @@ idx,name,
 8,cobblestone,鹅卵石
 9,cup,纸杯
 10,ceramic,瓷片
+11,drug_package,药瓶
+12,carton,药盒
 11,drug_package,药瓶
 12,carton,药盒
