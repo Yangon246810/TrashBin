@@ -1,7 +1,10 @@
 *.mp4
 *.jpg
+*.txt
+*.json
 
 img*
 label*
 
 /dataset
+.idea
