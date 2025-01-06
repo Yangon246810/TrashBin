@@ -1,7 +1,7 @@
 import cv2
 import os
 
-def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
+def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0,isWrite=True):
     capture = cv2.VideoCapture(cap_num)
     if not os.path.exists(filename):
         os.makedirs(filename)
@@ -19,7 +19,8 @@ def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
             cv2.imshow("video",frame)
             if filename[-1]!='/':
                 filename+='/'
-            cv2.imwrite(filename+str(img_num)+suffix,frame)
+            if isWrite:
+                cv2.imwrite(filename+str(img_num)+suffix,frame)
             img_num+=1
             wait = int(1/fps*1000)
             if cv2.waitKey(wait) == ord("q"):
@@ -27,7 +28,7 @@ def collect_imgs(cap_num,filename,suffix='.jpg',img_num = 0,fps=0):
         capture.release()
 
 if __name__ == "__main__":
-    collect_imgs(2,"./imgs2",fps=2)
+    collect_imgs(2,"./imgs3",fps=4)
     """
     # 清空文件夹
     os.chdir("./imgs")
