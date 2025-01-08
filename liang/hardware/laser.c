@@ -11,6 +11,7 @@
 //SDA---PB10
 //改引脚到atk_ms53l0_iic.h
 
+
 #define DEMO_DEV_IIC_ADDDR          (ATK_MS53L0M_IIC_ADDR)                          /* IIC通讯地址 */
 #define DEMO_DEVICE_MODE            VL53L0X_DEVICEMODE_SINGLE_RANGING               /* 单次测量模式 */
 #define DEMO_CHECK_SIGMA_LIMIT      VL53L0X_CHECKENABLE_SIGMA_FINAL_RANGE           /* 使能SIGMA范围检查 */
@@ -159,10 +160,10 @@ void laser_run(void)
         {
             laser_distence = vl53l0x_data.RangeMilliMeter;
             //printf("Distance: %d mm\r\n", data);
-//						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
-//					  sprintf(buffer, "%d", laser_distence);
-//						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
-//						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
+						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
+					  sprintf(buffer, "%d", laser_distence);
+						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
+						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
         }
         
         delay_ms(300);

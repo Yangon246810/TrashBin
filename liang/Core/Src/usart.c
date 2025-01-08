@@ -23,7 +23,7 @@
 /* USER CODE BEGIN 0 */
 uint8_t usart1_buffer[20];
 uint8_t usart2_buffer[20];
-uint8_t usart6_buffer[50];
+uint8_t usart6_buffer[20];
 uint8_t len1;
 uint8_t len2;
 uint8_t len6;

@@ -48,7 +48,5 @@ lajitong\laser.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
 lajitong\laser.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_i2c_platform.h
 lajitong\laser.o: D:\C51\ARM\ARMCC\Bin\..\include\stdarg.h
 lajitong\laser.o: ../Core/Inc/usart.h
-lajitong\laser.o: ..\hardware\delay.h
+lajitong\laser.o: ../SYSTEM/delay/delay.h
 lajitong\laser.o: ..\hardware\task.h
-lajitong\laser.o: ..\hardware\dutsbin.h
-lajitong\laser.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h

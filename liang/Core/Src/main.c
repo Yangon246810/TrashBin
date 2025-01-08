@@ -35,6 +35,7 @@
 #include "delay.h"
 #include "low_fliter.h"
 #include "period.h"
+#include "init.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -103,11 +104,11 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_USART1_UART_Init();
-	MX_USART2_UART_Init();
-  MX_USART6_UART_Init();
   MX_TIM5_Init();
   MX_TIM9_Init();
-  
+  MX_USART2_UART_Init();
+  MX_USART6_UART_Init();
+  MX_TIM10_Init();
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
@@ -118,23 +119,33 @@ int main(void)
 	__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
 	
 	HAL_TIM_Base_Start_IT(&htim9);
+//	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_1); // 启动输入捕获中断
+//	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_2); // 启动输入捕获中断
+//	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_3); // 启动输入捕获中断
+//	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_4); // 启动输入捕获中断
 	HAL_UART_Receive_DMA(&huart1,usart1_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 	HAL_UART_Receive_DMA(&huart2,usart2_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
-	HAL_UART_Receive_DMA(&huart6,usart6_buffer,50);
+	HAL_UART_Receive_DMA(&huart6,usart6_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
+	#if(USE_OLED)
 	OLED_Init();
 	OLED_Clear();
+	#endif
 	data_init();
 	Kalman_Init();
-	motor_enable();
-//	laser_init();
-	initQueue(&rabbish);
+	
+	#if(USE_LASER)
+	laser_init();
+	#endif
+	
+	initQueue(&rubbish);
 	Low_Filter_Init(&sound_filter, 1000 / task_sound_period,50);
 	motor_setspeed1(500);
 	motor_setspeed2(500);
 	motor_setspeed3(500);
+	motor_enable();
   /* USER CODE END 2 */
 
   /* Infinite loop */

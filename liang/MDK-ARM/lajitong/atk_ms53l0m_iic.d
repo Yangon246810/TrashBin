@@ -33,5 +33,4 @@ lajitong\atk_ms53l0m_iic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_ti
 lajitong\atk_ms53l0m_iic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 lajitong\atk_ms53l0m_iic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 lajitong\atk_ms53l0m_iic.o: ../Drivers/CMSIS/Include/core_cm4.h
-lajitong\atk_ms53l0m_iic.o: ../hardware/delay.h
-lajitong\atk_ms53l0m_iic.o: ../Core/Inc/main.h
+lajitong\atk_ms53l0m_iic.o: ../SYSTEM/delay/delay.h

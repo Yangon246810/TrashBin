@@ -7,12 +7,8 @@ lajitong\vl53l0x_i2c_platform.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/v
 lajitong\vl53l0x_i2c_platform.o: D:\C51\ARM\ARMCC\Bin\..\include\stdint.h
 lajitong\vl53l0x_i2c_platform.o: D:\C51\ARM\ARMCC\Bin\..\include\stddef.h
 lajitong\vl53l0x_i2c_platform.o: D:\C51\ARM\ARMCC\Bin\..\include\stdarg.h
-lajitong\vl53l0x_i2c_platform.o: ../hardware/delay.h
-lajitong\vl53l0x_i2c_platform.o: ../Core/Inc/main.h
-lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
-lajitong\vl53l0x_i2c_platform.o: ../Core/Inc/stm32f4xx_hal_conf.h
-lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
-lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h
+lajitong\vl53l0x_i2c_platform.o: ../SYSTEM/delay/delay.h
+lajitong\vl53l0x_i2c_platform.o: ../SYSTEM/sys/mysys.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f401xc.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Include/core_cm4.h
@@ -22,6 +18,10 @@ lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
+lajitong\vl53l0x_i2c_platform.o: ../Core/Inc/stm32f4xx_hal_conf.h
+lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
+lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h
+lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
@@ -38,8 +38,7 @@ lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-lajitong\vl53l0x_i2c_platform.o: ../ATK_MS53L0M/atk_ms53l0m_iic.h
-lajitong\vl53l0x_i2c_platform.o: ../SYSTEM/sys/mysys.h
 lajitong\vl53l0x_i2c_platform.o: ../Drivers/CMSIS/Include/core_cm4.h
+lajitong\vl53l0x_i2c_platform.o: ../ATK_MS53L0M/atk_ms53l0m_iic.h
 lajitong\vl53l0x_i2c_platform.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_platform_log.h
 lajitong\vl53l0x_i2c_platform.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h

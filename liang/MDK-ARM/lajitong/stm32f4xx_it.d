@@ -38,4 +38,3 @@ lajitong\stm32f4xx_it.o: ../hardware/low_fliter.h
 lajitong\stm32f4xx_it.o: ../hardware/oled.h
 lajitong\stm32f4xx_it.o: ../hardware/dutsbin.h
 lajitong\stm32f4xx_it.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h
-lajitong\stm32f4xx_it.o: ../hardware/task.h

@@ -2,9 +2,13 @@
 #define __dutsbin_H__
 #include "main.h"
 #include <stdbool.h>
-//extern int warnning;
+extern int warnning;
 
-#define MAX_SIZE 100  // 队列的最大容量
+#define MAX_SIZE 		100  			// 队列的最大容量
+#define Recyclable 	0				// 可回收垃圾
+#define Hazardous  	90				// 有害垃圾
+#define Food  		 	180				// 有害垃圾
+#define Other			 	270				// 有害垃圾
 
 // 队列结构体
 typedef struct
@@ -15,8 +19,8 @@ typedef struct
     int size;             // 队列当前大小
 } Queue;
 
-//extern Queue rabbish;
-//extern char garbage;
+extern Queue rubbish;
+extern char garbage;
 void initQueue(Queue* q);
 bool isQueueEmpty(Queue* q);
 bool enqueue(Queue* q, char garbage);

@@ -7,12 +7,14 @@
 //A5-----TIM2_CH1
 //A6-----TIM3_CH1
 //A7-----TIM3_CH2
-					
+//B7-----TIM4_CH1
+//B6-----TIM4_CH2					
 
 void motor_setspeed1(uint16_t speed)
 {
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_1);
 	__HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,speed);
+
 }
 
 void motor_setspeed2(uint16_t speed)
@@ -63,7 +65,7 @@ void motor_enable()
 	
 }
 
-//1.8度，4细分，800个脉冲转一圈
+//1.8度，4细分，800个脉冲转一圈,选择均为绝对位置模式
 void motor_setangle(double angle)
 {
 	if(angle==0)

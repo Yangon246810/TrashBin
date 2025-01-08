@@ -32,4 +32,6 @@ lajitong\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 lajitong\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 lajitong\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 lajitong\oled.o: ..\hardware\OLED_Font.h
-lajitong\oled.o: ..\hardware\delay.h
+lajitong\oled.o: ../SYSTEM/delay/delay.h
+lajitong\oled.o: ../SYSTEM/sys/mysys.h
+lajitong\oled.o: ../Drivers/CMSIS/Include/core_cm4.h

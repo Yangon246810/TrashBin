@@ -23,6 +23,8 @@ void Vofa_data(float data1, float data2, float data3, float data4, float data5, 
 typedef enum
 {
 		TASK_RUN,
+		TASK_NORMAL,
+		TASK_WARNING,
 		TASK_MOTOR,
 		TASK_SOUND,
 		TASK_UART,

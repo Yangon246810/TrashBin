@@ -33,6 +33,7 @@
 "lajitong\low_fliter.o"
 "lajitong\dutsbin.o"
 "lajitong\laser.o"
+"lajitong\init.o"
 "lajitong\atk_ms53l0m.o"
 "lajitong\atk_ms53l0m_iic.o"
 "lajitong\vl53l0x_api.o"

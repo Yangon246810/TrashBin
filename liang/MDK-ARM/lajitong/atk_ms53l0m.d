@@ -45,5 +45,4 @@ lajitong\atk_ms53l0m.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
 lajitong\atk_ms53l0m.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
 lajitong\atk_ms53l0m.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_i2c_platform.h
 lajitong\atk_ms53l0m.o: D:\C51\ARM\ARMCC\Bin\..\include\stdarg.h
-lajitong\atk_ms53l0m.o: ../hardware/delay.h
-lajitong\atk_ms53l0m.o: ../Core/Inc/main.h
+lajitong\atk_ms53l0m.o: ../SYSTEM/delay/delay.h

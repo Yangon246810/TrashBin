@@ -43,3 +43,5 @@ lajitong\task.o: ../Core/Inc/tim.h
 lajitong\task.o: ..\hardware\dutsbin.h
 lajitong\task.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h
 lajitong\task.o: ..\hardware\laser.h
+lajitong\task.o: ..\hardware\init.h
+lajitong\task.o: ..\hardware\period.h
