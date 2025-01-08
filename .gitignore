@@ -2,9 +2,13 @@
 *.jpg
 *.txt
 *.json
+*.png
+*.jpeg
 
 img*
 label*
+
+!ÊÓÆµ/À¬»ø·ÖÀà.mp4
 
 /dataset
 ChenShuo/dataset
