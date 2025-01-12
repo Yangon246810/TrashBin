@@ -13,6 +13,7 @@
 #include "laser.h"
 #include "init.h"
 #include "period.h"
+#include "delay.h"
 //引脚选择
 //超声波：
 //A0-----TIM5_CH1,echo
@@ -51,12 +52,13 @@
 //收到信号，第一个电机停止，一段时间之后再运行
 #define   putter_period					10	//单位为秒
 
-uint16_t distance1 = 0;
-uint16_t distance2 = 0;
-uint16_t distance3 = 0;
-uint16_t distance4 = 0;
+float distance1 = 0;
+float distance2 = 0;
+float distance3 = 0;
+float distance4 = 0;
 
 uint16_t laser_distence=0;					//激光传感器检测的距离
+uint16_t min_laser_distence=200;
 uint16_t FirstMotorRunFlag=1;				//上电后电机先运行
 uint16_t cnt1=0;										//电机停止计数的
 uint16_t state=0;										//电机停止标志位
@@ -79,7 +81,7 @@ void task_run(void)																										//串口1收到信号只是将信号入队，对接
 
 				warnning=1;																										//进入警告模式，电机1一直停止
 				
-				motor_setspeed2(900);																					//电机2速度变慢
+				motor_setspeed2(900,59999);																					//电机2速度变慢
 			}
 			else if(usart1_buffer[0]!='w')																	//没有警告，进入正常模式
 			{
@@ -104,10 +106,11 @@ void task_normal(void)
 	else if(working==1)																									//工作，进入正常模式
 	{
 		
-			normal();																													//进入正常模式
-			if(isQueueEmpty(&rubbish)==true)																	//队列为空，才退出正常模式
+			normal();																												//进入正常模式
+			if(garbage=='0')																								//(队列为空，才退出正常模式)应该是队列为空，并且发f后才退出，否则不会发f，并且开始超声波探测
 			{
 				working=0;
+				sound_detect=1;
 				//HAL_UART_Transmit(&huart1, (uint8_t *)"break normal\n",sizeof("break normal\n"), HAL_MAX_DELAY);
 			}
 	}
@@ -125,14 +128,15 @@ void task_waining(void)
 	{return;}
 	else if(warnning==1)																									//进入警告模式
 	{
-			 motor_setspeed2(900);																					//电机2速度变慢
+			 motor_setspeed2(900,59999);																					//电机2速度变慢
 			 motor_stop1();																										//传送带1一直停止
 			 warning();																												//警告模式运行函数
-			 if(isQueueEmpty(&rubbish)==true)																	//队列为空，才退出警告模式
+			 if(garbage=='0'&&isQueueEmpty(&rubbish)==true)																									//队列为空，才退出警告模式，并且开始超声波探测
 			{
 				warnning=0;
-				motor_setspeed1(500);																						//电机1恢复正常
-				motor_setspeed2(500);																						//电机2恢复正常
+				sound_detect=1;
+				motor_setspeed1(500,19999);																						//电机1恢复正常
+				motor_setspeed2(500,19999);																						//电机2恢复正常
 			}
 	}
 	
@@ -153,6 +157,18 @@ void task_motor(void)
 //	HAL_GPIO_WritePin(GPIOB,GPIO_PIN_2,1);
 //	HAL_GPIO_WritePin(GPIOB,GPIO_PIN_1,0);
 	
+//	motor_setangle(270);
+//	 motor_buttom_test();
+//	
+//	HAL_TIM_Base_Stop_IT(&htim9);																				//延时等电机转过去
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"indelay\n",sizeof("indelay\n"), HAL_MAX_DELAY);
+//	int i=21474847;
+//	i=i*3;
+//	while(i)
+//	{i--;}
+////	HAL_Delay(5000);
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"outdelay\n",sizeof("outdelay\n"), HAL_MAX_DELAY);
+//	HAL_TIM_Base_Start_IT(&htim9);
 	
 }
 
@@ -163,30 +179,33 @@ void task_sound(void)
 {
 	if(full==1)
 	{return;}
-	distance1 = Hcsr04GetLength_1();
-	distance1 = Low_Filter_Out(&sound_filter, distance1);
-	distance1 =KalmanFilter(&kfp, distance1);
-	for(int i=0;i<4;i++)
-    {
-        distance[i] = distance[i+1];
-        
-    }
-    distance[4] = (float)distance1;
-    
+	if(sound_detect==1)
+	{		
+			distance1 = Hcsr04GetLength_1();
+			distance1 = Low_Filter_Out(&sound_filter, distance1);
+			distance1 =KalmanFilter(&kfp, distance1);
+			for(int i=0;i<4;i++)
+				{
+						distance[i] = distance[i+1];
+						
+				}
+				distance[4] = (float)distance1;
+				
 
-   distance_Real = (0.1*distance[0] + 0.1*distance[1] + 0.1*distance[2] + 0.25*distance[3] + 0.45*distance[4]);
-    	
-		#if(USE_SOUND)
-		if(distance_Real<MAX_SOUND_DISTANCE)														//进入满载模式,其它所有任务停止
-		{full=1;putter_count=0;}
-		#endif
+			 distance_Real = (0.1*distance[0] + 0.1*distance[1] + 0.1*distance[2] + 0.25*distance[3] + 0.45*distance[4]);
+					
+				#if(USE_SOUND)
+				if(distance_Real<MAX_SOUND_DISTANCE)														//进入满载模式,其它所有任务停止
+				{full=1;putter_count=0;}
+				#endif
+	}
 }
 
 void task_uart(void)
 {
 	if(full==1)
 	{return;}
-		Vofa_data(distance_Real,1, 2, 6,0, 0);
+		Vofa_data(distance_Real,laser_distence, min_laser_distence, 6,0, 0);
 //	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -226,18 +245,19 @@ void task_oled(void)
 
 }
 
-//这里重新启动电机1
+//这里重新启动电机1，并且接收关机信号
 void task_vision(void)
 {
 	if(full==1)
 	{return;}
 	if(state==1)
 		{
-			motor_setspeed1(500);
+			motor_setspeed1(500,19999);
 			//HAL_UART_Transmit(&huart1, (uint8_t *)"motor_setspeed1\n",sizeof("motor_setspeed1\n"), HAL_MAX_DELAY);
 			HAL_TIM_Base_Stop_IT(&htim4);  // 停止定时器并禁用定时器中断
 			state=0;
 		}
+		
 	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)//关机信号
 	{
 		
@@ -254,6 +274,8 @@ void task_laser(void)
 	#if(USE_LASER)
 	HAL_TIM_Base_Stop_IT(&htim9);	
 	laser_run();
+	if(laser_distence<min_laser_distence)
+	{min_laser_distence=laser_distence;}
 	HAL_TIM_Base_Start_IT(&htim9);
 	#endif
 }

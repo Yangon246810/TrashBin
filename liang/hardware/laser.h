@@ -2,7 +2,7 @@
 #define __laser_H__
 #include "main.h"
 
-#define MAX_LASER_DISTENCE			123
+#define MAX_LASER_DISTENCE			144
 //extern uint8_t count;
 
 ///* IO²Ù×÷ */

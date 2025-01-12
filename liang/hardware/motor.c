@@ -9,21 +9,25 @@
 //A7-----TIM3_CH2
 //B7-----TIM4_CH1
 //B6-----TIM4_CH2					
+void motor_setangle(double angle);
 
-void motor_setspeed1(uint16_t speed)
+void motor_setspeed1(uint16_t speed,uint16_t arr)//A5
 {
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_1);
 	__HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,speed);
+	__HAL_TIM_SetAutoreload(&htim2,arr);
 
 }
 
-void motor_setspeed2(uint16_t speed)
+//arr本来是19999
+void motor_setspeed2(uint16_t speed,uint16_t arr)//A6
 {
 	HAL_TIM_PWM_Start(&htim3,TIM_CHANNEL_1);
 	__HAL_TIM_SET_COMPARE(&htim3,TIM_CHANNEL_1,speed);
+	__HAL_TIM_SetAutoreload(&htim3,arr);
 }
 
-void motor_setspeed3(uint16_t speed)
+void motor_setspeed3(uint16_t speed)//A7
 {
 	HAL_TIM_PWM_Start(&htim3,TIM_CHANNEL_2);
 	__HAL_TIM_SET_COMPARE(&htim3,TIM_CHANNEL_2,speed);
@@ -62,7 +66,7 @@ void motor_enable()
 {
 	uint8_t send_data[] = {0x01, 0xF3, 0xAB, 0x01, 0x00, 0x6B};
 	HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
-	
+	motor_setangle(0);
 }
 
 //1.8度，4细分，800个脉冲转一圈,选择均为绝对位置模式
@@ -71,26 +75,57 @@ void motor_setangle(double angle)
 	if(angle==0)
 	{
 	
-	  uint8_t send_data[]={0x01,0xFD,0x01,0x01,0xF4,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x6B};
+	  uint8_t send_data[]={0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 	
 	}
 	else if(angle==90)
 	{
-		 uint8_t send_data[]={0x01,0xFD,0x01,0x01,0xF4,0x00,0x00,0x00,0x00,0xC8,0x01,0x00,0x6B};
+		 uint8_t send_data[]={0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x07,0xB8,0x01,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		
 	}
 	else if(angle==180)
 	{
-		 uint8_t send_data[]={0x01,0xFD,0x01,0x01,0xF4,0x00,0x00,0x00,0x01,0x90,0x01,0x00,0x6B};
+		 uint8_t send_data[]={0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x0F,0x7F,0x01,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		
 	}
 	else if(angle==270)
 	{
-		 uint8_t send_data[]={0x01,0xFD,0x01,0x01,0xF4,0x00,0x00,0x00,0x02,0x58,0x01,0x00,0x6B};
+		 uint8_t send_data[]={0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x17,0x28,0x01,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		
 	}
+}
+
+void motor_buttom_test()
+{
+	static int i=0;
+	if(i==0)
+	{
+		motor_setangle(0);
+		i=90;
+		return;
+	}
+	else if(i==90)
+	{
+		motor_setangle(i);
+		i=180;
+		return;
+	}
+	else if(i==180)
+	{
+		motor_setangle(i);
+		i=270;
+		return;
+	}
+	if(i==270)
+	{
+		motor_setangle(i);
+		i=0;
+		return;
+	}
+	
+	
 }

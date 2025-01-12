@@ -160,10 +160,10 @@ void laser_run(void)
         {
             laser_distence = vl53l0x_data.RangeMilliMeter;
             //printf("Distance: %d mm\r\n", data);
-						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
-					  sprintf(buffer, "%d", laser_distence);
-						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
-						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
+//						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
+//					  sprintf(buffer, "%d", laser_distence);
+//						HAL_UART_Transmit(&huart1, (uint8_t *)buffer, strlen(buffer), HAL_MAX_DELAY);
+//						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
         }
         
         delay_ms(300);
