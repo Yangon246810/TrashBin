@@ -1,0 +1,8 @@
+train: /home/shuo/Desktop/test/trash_classification/ChenShuo/train/dataset/images/train  # train imgs (relative to 'path') 4 imgs
+val: /home/shuo/Desktop/test/trash_classification/ChenShuo/train/dataset/images/val  # val imgs (relative to 'path') 4 imgs
+
+nc: 13
+
+# class names
+names: ['battery','medicine','plastic','metal',
+        'potato','carrot','daikon','brick','cobblestone','cup','ceramic','drug_package','carton']

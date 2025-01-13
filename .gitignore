@@ -6,6 +6,7 @@
 *.jpeg
 
 img*
+image*
 label*
 
 !./ÊÓÆµ/À¬»ø·ÖÀà.mp4
@@ -13,3 +14,6 @@ label*
 /dataset
 ChenShuo/dataset
 .idea
+
+/ChenShuo/train/runs/train/runs
+/ChenShuo/train/yolo11n.pt

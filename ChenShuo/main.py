@@ -14,6 +14,8 @@ import serial
 import ctypes
 # 收集器，计列表频数可用
 from collections import Counter
+import onnxruntime
+import numpy as np
 
 # 串口通信的信号对应解码
 # 错误
@@ -37,7 +39,7 @@ recyclable = 4
 # 此起是跑模型和处理检测结果获得raw_datas的函数和其子函数，放进一个进程跑
 
 # TODO:还不快点去炼丹！！！
-def run_model():
+def run_model(threshold):
     """
     .   @brief 帧的目标检测
     .   @param 模型
@@ -46,7 +48,31 @@ def run_model():
     """
     # result是一个字典数组
     result = [{}]
-    return result
+    ort_session = onnxruntime.InferenceSession('/home/shuo/Desktop/test/trash_classification/ChenShuo/train/model.onnx')
+    cap = cv2.VideoCapture(0)
+    while True:
+        ret,frame = cap.read()
+        if not ret:
+            print("读取帧失败，摄像头异常。")
+            break
+        frame = cv2.resize(frame, (224,224))
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        frame = frame / 255.0
+
+        input_name = ort_session.get_inputs()[0].name
+        output_name = ort_session.get_outputs()[0].name
+        outputs = ort_session.run([output_name], {input_name: frame})
+        for output in outputs[0]:
+            x, y, w, h, confidence, *class_probs = output
+            if confidence >= threshold:
+                y = y + h / 2.0
+                c = np.argmax(class_probs)
+                result.append({"x":x,"y":y,"c":c})
+        results.append(result)
+        if run.value == 0:
+            cap.release()
+            break
+    cv2.destroyAllWindows()
 
 def get_raw_datas():
     """
@@ -373,7 +399,7 @@ if __name__ == "__main__":
     # 待机模式，如果置True则播垃圾分类视频，如果置False则播摄像头的内容和检测结果
     # 只有一个进程get_raw_datas在写值，不需要锁
     standby = multiprocessing.Value(ctypes.c_int, 1, lock=False)
-    with multiprocessing.Manager as manager:
+    with multiprocessing.Manager() as manager:
         # 存放视频流的每一帧的检测结果，是一个[[{}]]类型的数据结构，诸如[[{x:100,y:200,c:1},{x:200,y:200,c:2}],[{x:100,y:200,c:1},{x:200,y:200,c:2}]]
         # 只有一个进程get_raw_datas在写值，不需要锁
         results = manager.list()
