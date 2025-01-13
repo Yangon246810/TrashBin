@@ -3,6 +3,10 @@ import json
 import cv2
 import random
 
+from pygments.lexers.csound import newline
+from scipy.ndimage import label
+
+
 def transformer(input_path,output_path):
     """
     @brief 将json文件转换成txt文件
@@ -72,9 +76,9 @@ def deleter(img_path,label_path):
         if os.path.splitext(img)[0] in labels_without_suffix:
             labels_without_suffix.remove(os.path.splitext(img)[0])
         else:
-            os.remove((img_path if img_path[-1] == '/' else img_path + '/') + img)
+            os.remove(os.path.join(img_path,img))
 
-def finder(input_file,output_file,idx,isShow=True):
+def finder(input_file,output_file,idx,isShow=True,limit=100):
     """
     @brief 传统视觉自动阈值二值化提取白色背景下的数据集
     @param input_path: 输入的图片文件
@@ -82,9 +86,9 @@ def finder(input_file,output_file,idx,isShow=True):
     @param idx: 目标的标签
     @param isShow: 默认True，即人工审核模式，每次回弹出一张图片带目标框，如果符合，按n即可，如果不符合，按q，会弹出搜索到的边缘，一秒后消失，
     若False，自动标注模式，根据已经处理的数据分布的大小来判断下一张图片检测出的目标框是否合理，若过小，直接判空
+    @return
     @note 目前还无法实现图片里多目标的功能，且对透明和白色的物体并不友好
     """
-    limit = 100
     # with cv2.imread(input_file) as img:
     img = cv2.imread(input_file)
     gray_img = cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
@@ -111,12 +115,13 @@ def finder(input_file,output_file,idx,isShow=True):
         cv2.putText(img, str(idx), (x, y), cv2.FONT_ITALIC, 1, (0, 0, 255))
         cv2.imshow('vertifier', img)
         while True:
-            if cv2.waitKey(1) == ord('n'):
+            ret = cv2.waitKey(1)
+            if ret == ord('n'):
                 with open(output_file, 'w') as file:
                     file.write(output_text)
                 cv2.destroyAllWindows()
                 break
-            if cv2.waitKey(1) == ord('q'):
+            if ret == ord('q'):
                 bin_img = cv2.cvtColor(bin_img, cv2.COLOR_GRAY2BGR)
                 cv2.imshow('error', cv2.drawContours(bin_img,coutours,-1,(0,255,255),1))
                 cv2.waitKey(1000)
@@ -125,7 +130,6 @@ def finder(input_file,output_file,idx,isShow=True):
                     file.write(os.path.basename(input_file)+'\n')
                 break
     else:
-        limit = 0.8*limit + (1-0.8)*area
         if area >= limit*0.25:
             with open(output_file, 'w') as file:
                 file.write(output_text)
@@ -133,6 +137,7 @@ def finder(input_file,output_file,idx,isShow=True):
             with open((os.path.dirname(output_file) + '/extra.txt'), 'a') as file:
                 file.write(os.path.basename(input_file) + '\n')
     del img
+    return area
 
 def finder_of_batch_processing(input_path,output_path,idx,isShow=True):
     """
@@ -150,10 +155,13 @@ def finder_of_batch_processing(input_path,output_path,idx,isShow=True):
         raise NotADirectoryError("该路径不是文件夹")
     if not os.path.exists(output_path) or not os.path.isdir(output_path):
         os.makedirs(output_path)
+    limit = 100
     for file in os.listdir(input_path):
-        input_file = (input_path if input_path[-1] == '/' else input_path + '/') + file
-        output_file = (output_path if output_path[-1] == '/' else output_path + '/') + os.path.splitext(file)[0] + '.txt'
-        finder(input_file,output_file,idx,isShow=isShow)
+
+        input_file = os.path.join(input_path,file)
+        output_file = os.path.join(input_path,os.path.splitext(file)[0] + '.txt')
+        area = finder(input_file,output_file,idx,isShow=isShow,limit=limit)
+        limit = 0.8 * limit + (1 - 0.8) * area
 
 def verifier(img_path,label_path):
     """
@@ -176,10 +184,17 @@ def verifier(img_path,label_path):
         h = float(h)
         cv2.rectangle(img,(int(x-w/2),int(y-h/2)),(int(x+w/2),int(y+h/2)),(0, 0, 255))
         cv2.putText(img,str(idx),(int(x),int(y)),cv2.FONT_ITALIC,1,(0, 0, 255))
-
     cv2.imshow('vertifier',img)
-    while(cv2.waitKey(1) != ord('n')):
-        pass
+    while True:
+        ret = cv2.waitKey(1)
+        if ret == ord('n'):
+            cv2.destroyAllWindows()
+            break
+        if ret == ord('q'):
+            with open((os.path.dirname(label_path) + '/extra.txt'), 'a') as file:
+                file.write(os.path.basename(img_path) + '\n')
+            cv2.destroyAllWindows()
+            break
 
 def verifier_of_batch_processing(imgs_path,labels_path):
     """
@@ -196,9 +211,9 @@ def verifier_of_batch_processing(imgs_path,labels_path):
     if not os.path.isdir(labels_path):
         raise NotADirectoryError("该标签文件夹路径不是文件夹")
     for img in os.listdir(imgs_path):
-        img_path = (imgs_path if imgs_path[-1] == '/' else imgs_path + '/') + img
+        img_path = os.path.join(imgs_path, img)
         assert os.path.splitext(img)[0] in [os.path.splitext(label)[0] for label in os.listdir(labels_path)],"没有找到对应标签！"
-        label_path = (labels_path if labels_path[-1] == '/' else labels_path + '/') + os.path.splitext(img)[0] + '.txt'
+        label_path = os.path.join(labels_path, os.path.splitext(img)[0] + '.txt')
         print(os.path.splitext(img)[0])
         verifier(img_path,label_path)
 
@@ -261,10 +276,9 @@ def shuffler(imgs_path, labels_path, output_path):
         pre_img = sorted_imgs[i]
         pre_label = sorted_labels[i]
         assert os.path.splitext(pre_img)[0] == os.path.splitext(pre_label)[0],"两个文件夹里的文件不匹配！"
-        os.rename((imgs_path if imgs_path[-1] == '/' else imgs_path + '/') + pre_img,
-                  (output_path if output_path[-1] == '/' else output_path+'/') + 'imgs/' + str(shuffle_id[i]) +'.jpg')
-        os.rename((labels_path if labels_path[-1] == '/' else labels_path + '/') + pre_label,
-                  (output_path if output_path[-1] == '/' else output_path+'/') + 'labels/' + str(shuffle_id[i]) +'.txt')
+
+        os.rename(os.path.join(imgs_path, pre_img),os.path.join(output_path, 'imgs/' + str(shuffle_id[i]) +'.jpg'))
+        os.rename(os.path.join(labels_path, pre_label),os.path.join(output_path, 'labels/' + str(shuffle_id[i]) +'.txt'))
 
 def center_to_point_rect(x,y,w,h):
     return [x-w/2.0,y-h/2.0],[x+w/2.0,y+h/2.0]
@@ -289,9 +303,9 @@ def fixer(img_path,label_path):
     new_end_y = h
     dst = src[new_start_y:new_end_y,new_start_x:new_end_x]
 
-    cv2.imshow("fixer",dst)
-    cv2.waitKey(1000)
-    cv2.destroyAllWindows()
+    # cv2.imshow("fixer",dst)
+    # cv2.waitKey(1000)
+    # cv2.destroyAllWindows()
     cv2.imwrite(img_path,dst)
 
     with open(label_path,'r') as label:
@@ -311,7 +325,7 @@ def fixer(img_path,label_path):
             point1[0] = point1[0] if point1[0] >= 0 else 0
             point1[1] = point1[1] if point1[1] >= 0 else 0
             x,y,w,h = point_to_center_rect(point1,point2)
-            label.write(f"{idx} {x} {y} {w} {h}")
+            label.write(f"{int(idx)} {x} {y} {w} {h}")
 
 def fixer_of_batch_processing(imgs_path,labels_path):
     """
@@ -326,7 +340,59 @@ def fixer_of_batch_processing(imgs_path,labels_path):
         assert prefix+'.txt' in os.listdir(labels_path),f"找不到图片{prefix}对应的txt文件"
         fixer(os.path.join(imgs_path,img),os.path.join(labels_path,prefix+'.txt'))
 
+def yolo_formater(img_path,label_path):
+    img = cv2.imread(img_path)
+    h = img.shape[0]
+    w = img.shape[1]
+    with open(label_path,'r') as file:
+        lines = file.readlines()
+    with open(label_path, 'w') as file:
+        for line in lines:
+            temp_line = line.rstrip('\n')
+            temp_line = temp_line.split(' ')
+            idx = line[0]
+            yolo_x = float(line[1])/w
+            yolo_y = float(line[2])/h
+            yolo_w = float(line[3])/w
+            yolo_h = float(line[4])/h
+            new_line = f"{idx} {yolo_x} {yolo_y} {yolo_w} {yolo_h}"
+            if temp_line != line:
+                new_line += '\n'
+            file.write(new_line)
+
+def yolo_formater_of_batch_processing(imgs_path,labels_path):
+    assert [os.path.splitext(label)[0] for label in labels_path] == [os.path.splitext(img)[0] for img in imgs_path],"标签和图片不完全匹配！"
+    for img in os.listdir(imgs_path):
+        label = os.path.splitext(img)[0] + '.txt'
+        yolo_formater(os.path.join(imgs_path,img),os.path.join(label,labels_path))
+
+def filter(label_path):
+    with open(label_path, 'r') as file:
+        lines = file.readlines()
+    for line in lines:
+        message = line.split(' ')
+        if message[0] == 'None':
+            lines.remove(line)
+            continue
+        if int(message[0]) < 0 or int(message[0]) > 12:
+            lines.remove(line)
+            continue
+    with open(label_path, 'w') as file:
+        file.writelines(lines)
+
+def filter_of_batch_processing(labels_path):
+    for label_path in os.listdir(labels_path):
+        filter(os.path.join(labels_path,label_path))
+
 # def spliter(imgs_path,labels_path,train_prop=0.9,val_prop=0.1,test_prop=0):
 
 if __name__ == "__main__":
-    pass
+    # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/json",
+    #                                 "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
+    # filter_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
+    # fixer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/images",
+    #             "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
+    # # deleter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/images",
+    # #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
+    # verifier_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/images",
+    #                              "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
