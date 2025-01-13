@@ -3,10 +3,6 @@ import json
 import cv2
 import random
 
-from pygments.lexers.csound import newline
-from scipy.ndimage import label
-
-
 def transformer(input_path,output_path):
     """
     @brief 将json文件转换成txt文件
@@ -157,9 +153,8 @@ def finder_of_batch_processing(input_path,output_path,idx,isShow=True):
         os.makedirs(output_path)
     limit = 100
     for file in os.listdir(input_path):
-
         input_file = os.path.join(input_path,file)
-        output_file = os.path.join(input_path,os.path.splitext(file)[0] + '.txt')
+        output_file = os.path.join(output_path,os.path.splitext(file)[0] + '.txt')
         area = finder(input_file,output_file,idx,isShow=isShow,limit=limit)
         limit = 0.8 * limit + (1 - 0.8) * area
 
@@ -227,18 +222,18 @@ def sorter(output_path,*input_paths):
     if not os.path.exists(output_path):
         os.makedirs(output_path)
     output_imgs = os.path.join(output_path,"imgs")
-    output_labels = os.path.join(output_path,"labels")
+    output_labels = os.path.join(output_path,"new_labels")
     if not "imgs" in os.listdir(output_path):
         os.makedirs(os.path.join(output_path,"imgs"))
-    if not "labels" in os.listdir(output_path):
-        os.makedirs(os.path.join(output_path,"labels"))
+    if not "new_labels" in os.listdir(output_path):
+        os.makedirs(os.path.join(output_path,"new_labels"))
     assert len(os.listdir(output_imgs)) == len(os.listdir(output_labels)),"输出文件夹已有的图片和标签数不一致！"
     last_sum = len(os.listdir(output_imgs))
     i = 0
     for input_path in input_paths:
         assert "imgs" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有图片文件夹"
-        assert "labels" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有标签文件夹"
-        label_path = os.path.join(input_path,"labels")
+        assert "new_labels" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有标签文件夹"
+        label_path = os.path.join(input_path,"new_labels")
         img_path = os.path.join(input_path,"imgs")
         for input in os.listdir(label_path):
             prefix = os.path.splitext(input)[0]
@@ -264,8 +259,8 @@ def shuffler(imgs_path, labels_path, output_path):
         os.makedirs(output_path)
     if not "imgs" in os.listdir(output_path):
         os.makedirs(os.path.join(output_path,"imgs"))
-    if not "labels" in os.listdir(output_path):
-        os.makedirs(os.path.join(output_path,"labels"))
+    if not "new_labels" in os.listdir(output_path):
+        os.makedirs(os.path.join(output_path,"new_labels"))
     sum = len(os.listdir(imgs_path))
     assert sum == len(os.listdir(imgs_path)), "两个文件夹文件数不匹配！"
     shuffle_id = [i for i in range(len(os.listdir(imgs_path)))]
@@ -278,7 +273,7 @@ def shuffler(imgs_path, labels_path, output_path):
         assert os.path.splitext(pre_img)[0] == os.path.splitext(pre_label)[0],"两个文件夹里的文件不匹配！"
 
         os.rename(os.path.join(imgs_path, pre_img),os.path.join(output_path, 'imgs/' + str(shuffle_id[i]) +'.jpg'))
-        os.rename(os.path.join(labels_path, pre_label),os.path.join(output_path, 'labels/' + str(shuffle_id[i]) +'.txt'))
+        os.rename(os.path.join(labels_path, pre_label),os.path.join(output_path, 'new_labels/' + str(shuffle_id[i]) +'.txt'))
 
 def center_to_point_rect(x,y,w,h):
     return [x-w/2.0,y-h/2.0],[x+w/2.0,y+h/2.0]
@@ -286,7 +281,7 @@ def center_to_point_rect(x,y,w,h):
 def point_to_center_rect(point1,point2):
     return (point1[0]+point2[0])/2.0,(point1[1]+point2[1])/2.0,abs(point1[0]-point2[0]),abs(point1[1]-point2[1])
 
-def fixer(img_path,label_path):
+def fixer(img_path,label_path,format="json"):
     """
     @brief 修改标错的数据集
     @param img_path: 输入的图片
@@ -307,27 +302,42 @@ def fixer(img_path,label_path):
     # cv2.waitKey(1000)
     # cv2.destroyAllWindows()
     cv2.imwrite(img_path,dst)
+    if format=="txt":
+        with open(label_path,'r') as label:
+            objects = label.readlines()
+        first = True
+        with open(label_path,'w') as label:
+            for object in objects:
+                if not first:
+                    label.write('\n')
+                else:
+                    first = False
+                object = object.rstrip('\n')
+                idx,x,y,w,h = list(map(float,object.split(' ')))
+                x -= new_start_x
+                y -= new_start_y
+                point1,point2 = center_to_point_rect(x,y,w,h)
+                point1[0] = point1[0] if point1[0] >= 0 else 0
+                point1[1] = point1[1] if point1[1] >= 0 else 0
+                x,y,w,h = point_to_center_rect(point1,point2)
+                label.write(f"{int(idx)} {x} {y} {w} {h}")
+    else:
+        with open(label_path, 'r') as file:
+            data = json.load(file)
+        for i in range(len(data["shapes"])):
+            corner_points = data["shapes"][i]["points"]
+            left_top = corner_points[0]
+            right_bottom = corner_points[1]
+            left_top[0] = max(left_top[0] - new_start_x,0)
+            left_top[1] = max(left_top[1] - new_start_y,0)
+            right_bottom[0] = max(right_bottom[0] - new_start_x,0)
+            right_bottom[1] = max(right_bottom[1] - new_start_y,0)
+            new_corner_points = [left_top,right_bottom]
+            data["shapes"][i]["points"] = new_corner_points
+        with open(label_path, 'w',encoding='utf-8') as file:
+            json.dump(data,file,indent=4, ensure_ascii = False)
 
-    with open(label_path,'r') as label:
-        objects = label.readlines()
-    first = True
-    with open(label_path,'w') as label:
-        for object in objects:
-            if not first:
-                label.write('\n')
-            else:
-                first = False
-            object = object.rstrip('\n')
-            idx,x,y,w,h = list(map(float,object.split(' ')))
-            x += new_start_x
-            y += new_start_y
-            point1,point2 = center_to_point_rect(x,y,w,h)
-            point1[0] = point1[0] if point1[0] >= 0 else 0
-            point1[1] = point1[1] if point1[1] >= 0 else 0
-            x,y,w,h = point_to_center_rect(point1,point2)
-            label.write(f"{int(idx)} {x} {y} {w} {h}")
-
-def fixer_of_batch_processing(imgs_path,labels_path):
+def fixer_of_batch_processing(imgs_path,labels_path,format="json"):
     """
     @brief 批量修改标错的数据集
     @param imgs_path: 输入的图片文件夹
@@ -337,34 +347,44 @@ def fixer_of_batch_processing(imgs_path,labels_path):
     """
     for img in os.listdir(imgs_path):
         prefix = os.path.splitext(img)[0]
-        assert prefix+'.txt' in os.listdir(labels_path),f"找不到图片{prefix}对应的txt文件"
-        fixer(os.path.join(imgs_path,img),os.path.join(labels_path,prefix+'.txt'))
+        if format == "txt":
+            assert prefix+'.txt' in os.listdir(labels_path),f"找不到图片{prefix}对应的txt文件"
+            fixer(os.path.join(imgs_path, img), os.path.join(labels_path, prefix + '.txt'), format)
+        if format == "json":
+            assert prefix + '.json' in os.listdir(labels_path), f"找不到图片{prefix}对应的json文件"
+            fixer(os.path.join(imgs_path,img),os.path.join(labels_path,prefix+'.json'),format)
 
-def yolo_formater(img_path,label_path):
+def yolo_formater(img_path,label_path,new_label_path):
     img = cv2.imread(img_path)
     h = img.shape[0]
     w = img.shape[1]
     with open(label_path,'r') as file:
-        lines = file.readlines()
-    with open(label_path, 'w') as file:
-        for line in lines:
-            temp_line = line.rstrip('\n')
+        objects = file.readlines()
+    first = True
+    with open(new_label_path, 'w') as label:
+        for object in objects:
+            if not first:
+                label.write('\n')
+            else:
+                first = False
+            temp_line = object.rstrip('\n')
             temp_line = temp_line.split(' ')
-            idx = line[0]
-            yolo_x = float(line[1])/w
-            yolo_y = float(line[2])/h
-            yolo_w = float(line[3])/w
-            yolo_h = float(line[4])/h
-            new_line = f"{idx} {yolo_x} {yolo_y} {yolo_w} {yolo_h}"
-            if temp_line != line:
-                new_line += '\n'
-            file.write(new_line)
+            idx = temp_line[0]
+            yolo_x = float(temp_line[1]) / w
+            yolo_y = float(temp_line[2]) / h
+            yolo_w = float(temp_line[3]) / w
+            yolo_h = float(temp_line[4]) / h
+            label.write(f"{int(idx)} {yolo_x} {yolo_y} {yolo_w} {yolo_h}")
 
-def yolo_formater_of_batch_processing(imgs_path,labels_path):
-    assert [os.path.splitext(label)[0] for label in labels_path] == [os.path.splitext(img)[0] for img in imgs_path],"标签和图片不完全匹配！"
+def yolo_formater_of_batch_processing(imgs_path,labels_path,new_labels_path):
+    if not os.path.exists(new_labels_path):
+        os.makedirs(new_labels_path)
+    labels = sorted([os.path.splitext(label)[0] for label in os.listdir(labels_path)])
+    imgs = sorted([os.path.splitext(img)[0] for img in os.listdir(imgs_path)])
+    assert labels == imgs,"标签和图片不完全匹配！"
     for img in os.listdir(imgs_path):
         label = os.path.splitext(img)[0] + '.txt'
-        yolo_formater(os.path.join(imgs_path,img),os.path.join(label,labels_path))
+        yolo_formater(os.path.join(imgs_path,img),os.path.join(labels_path,label),os.path.join(new_labels_path,label))
 
 def filter(label_path):
     with open(label_path, 'r') as file:
@@ -377,22 +397,69 @@ def filter(label_path):
         if int(message[0]) < 0 or int(message[0]) > 12:
             lines.remove(line)
             continue
-    with open(label_path, 'w') as file:
-        file.writelines(lines)
+    if lines:
+        with open(label_path, 'w') as file:
+            file.writelines(lines)
+    else:
+        os.remove(label_path)
 
 def filter_of_batch_processing(labels_path):
     for label_path in os.listdir(labels_path):
         filter(os.path.join(labels_path,label_path))
 
-# def spliter(imgs_path,labels_path,train_prop=0.9,val_prop=0.1,test_prop=0):
+def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
+    labels = sorted([os.path.splitext(label)[0] for label in os.listdir(labels_path)])
+    imgs = sorted([os.path.splitext(img)[0] for img in os.listdir(imgs_path)])
+    assert labels == imgs,"标签和图片不完全匹配！"
+    sum = len(labels)
+    train_num = int(sum*train_prop)
+    val_num = sum-train_num
+
+    if not os.path.exists(output_path):
+        os.makedirs(output_path)
+    output_images_path = os.path.join(output_path,"images")
+    if not os.path.exists(output_images_path):
+        os.makedirs(output_images_path)
+    output_labels_path = os.path.join(output_path,"labels")
+    if not os.path.exists(output_labels_path):
+        os.makedirs(output_labels_path)
+    for path in os.listdir(output_path):
+        train_path = os.path.join(output_path,path,"train")
+        if not os.path.exists(train_path):
+            os.makedirs(train_path)
+        val_path = os.path.join(output_path, path, "val")
+        if not os.path.exists(val_path):
+            os.makedirs(val_path)
+
+    for img in os.listdir(imgs_path)[:train_num]:
+        img_path = os.path.join(imgs_path,img)
+        label_path = os.path.join(labels_path,os.path.splitext(img)[0]+'.txt')
+        os.rename(img_path,os.path.join(output_path,"images","train",img))
+        os.rename(label_path,os.path.join(output_path,"labels","train",os.path.splitext(img)[0]+'.txt'))
+    for img in os.listdir(imgs_path)[train_num:]:
+        img_path = os.path.join(imgs_path, img)
+        label_path = os.path.join(labels_path, os.path.splitext(img)[0] + '.txt')
+        os.rename(img_path,os.path.join(output_path,"images","val",img))
+        os.rename(label_path,os.path.join(output_path,"labels","val",os.path.splitext(img)[0]+'.txt'))
 
 if __name__ == "__main__":
-    # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/json",
-    #                                 "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
-    # filter_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
-    # fixer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/images",
-    #             "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
-    # # deleter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/images",
-    # #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
-    # verifier_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/images",
-    #                              "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs1_dataset/labels")
+    pass
+    spliter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/new_labels","/home/shuo/Desktop/test/trash_classification/ChenShuo/train/dataset",0)
+    # finder_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/imgs",
+    #                            "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/new_labels",8, False)
+    # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/json",
+    #                                 "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
+    # filter_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
+    # fixer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
+    #             "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/json","json")
+    # deleter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
+    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
+    # verifier_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs",
+    #                              "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/new_labels")
+
+    # yolo_formater_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
+    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels",
+    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
+    # shuffler("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/sum/images","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/sum/labels"
+    #          ,"/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集")
+    # sorter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/sum","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/多垃圾/train","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/多垃圾/val")

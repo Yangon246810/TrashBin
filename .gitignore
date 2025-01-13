@@ -4,8 +4,12 @@
 *.json
 
 img*
+image*
 label*
 
 /dataset
 ChenShuo/dataset
 .idea
+
+/ChenShuo/train/runs/train/runs
+/ChenShuo/train/yolo11n.pt
