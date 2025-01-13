@@ -2,6 +2,9 @@
 #define __sound_H__
 #include "main.h"
 #include "low_fliter.h"
+
+#define MAX_SOUND_DISTANCE		50
+
 extern uint16_t msHcCount;
 
 void OpenTimerForHc(void);

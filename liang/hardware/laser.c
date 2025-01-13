@@ -11,6 +11,7 @@
 //SDA---PB10
 //改引脚到atk_ms53l0_iic.h
 
+
 #define DEMO_DEV_IIC_ADDDR          (ATK_MS53L0M_IIC_ADDR)                          /* IIC通讯地址 */
 #define DEMO_DEVICE_MODE            VL53L0X_DEVICEMODE_SINGLE_RANGING               /* 单次测量模式 */
 #define DEMO_CHECK_SIGMA_LIMIT      VL53L0X_CHECKENABLE_SIGMA_FINAL_RANGE           /* 使能SIGMA范围检查 */

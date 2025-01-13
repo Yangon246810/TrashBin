@@ -2,9 +2,7 @@
 #define __laser_H__
 #include "main.h"
 
-
-////C6-----SCL
-////A12----SDA
+#define MAX_LASER_DISTENCE			144
 //extern uint8_t count;
 
 ///* IO²Ù×÷ */
@@ -33,5 +31,5 @@
 ////void Delay_us(uint32_t us); 
 
 void laser_run(void);
-void laser_init();
+void laser_init(void);
 #endif

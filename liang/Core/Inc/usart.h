@@ -41,7 +41,7 @@ extern UART_HandleTypeDef huart6;
 /* USER CODE BEGIN Private defines */
 extern uint8_t usart1_buffer[20];
 extern uint8_t usart2_buffer[20];
-extern uint8_t usart6_buffer[50];
+extern uint8_t usart6_buffer[20];
 extern uint8_t len1;
 extern uint8_t len2;
 extern uint8_t len6;

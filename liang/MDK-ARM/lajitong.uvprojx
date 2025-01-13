@@ -629,6 +629,16 @@
               <FileType>5</FileType>
               <FilePath>..\hardware\laser.h</FilePath>
             </File>
+            <File>
+              <FileName>init.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\hardware\init.c</FilePath>
+            </File>
+            <File>
+              <FileName>init.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\hardware\init.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

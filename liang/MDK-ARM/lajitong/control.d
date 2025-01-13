@@ -35,7 +35,5 @@ lajitong\control.o: ../Core/Inc/tim.h
 lajitong\control.o: ..\hardware\control.h
 lajitong\control.o: ../Core/Inc/usart.h
 lajitong\control.o: ..\hardware\task.h
-lajitong\control.o: ..\hardware\dutsbin.h
-lajitong\control.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h
 lajitong\control.o: ..\hardware\period.h
 lajitong\control.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
