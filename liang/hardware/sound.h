@@ -6,6 +6,7 @@
 #define MAX_SOUND_DISTANCE		50
 
 extern uint16_t msHcCount;
+extern float distance_Real;
 
 void OpenTimerForHc(void);
 void CloseTimerForHc(void);
@@ -14,7 +15,7 @@ extern uint16_t echoflag1;
 extern uint16_t echoflag2;
 extern uint16_t echoflag3;
 extern uint16_t echoflag4;
-
+void sound_distense_get();
 uint16_t Hcsr04GetLength_1(void );
 float Hcsr04GetLength_2(void );
 float Hcsr04GetLength_3(void );

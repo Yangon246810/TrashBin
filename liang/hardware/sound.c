@@ -29,14 +29,22 @@
 #define echo3_get              HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_2)
 #define echo4_get              HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_3)
 
-uint32_t capture_Buf[3] = {0};   //存放计数值
-uint8_t capture_Cnt = 0;    //状态标志位
-uint32_t high_time;   //高电平时间
+float distance1 = 0;																									// 这四个是超声波模块获得的距离，实际上只有第一个有被用到
+float distance2 = 0;	
+float distance3 = 0;	
+float distance4 = 0;	
+
+float distance_Real;																									// 一系列滤波后得到的超声波距离
+float distance[5];																										// 超声波距离平滑滤波数组
+
+uint32_t capture_Buf[3] = {0};   																			// 存放计数值
+uint8_t capture_Cnt = 0;    																					// 状态标志位
+uint32_t high_time;   																								// 高电平时间
 
 uint16_t msHcCount = 0;
-uint16_t channel =1;
+uint16_t channel =1;																									// 通道
 
-filter_t sound_filter = {0};
+filter_t sound_filter = {0};																					// 超声波滤波结构体
 
 
 uint16_t Hcsr04GetLength_1(void )
@@ -153,6 +161,23 @@ uint16_t Hcsr04GetLength_1(void )
 //    return high_time ; 
 //	
 //}
+void sound_distense_get()
+{
+	distance1 = Hcsr04GetLength_1();
+	distance1 = Low_Filter_Out(&sound_filter, distance1);
+	distance1 =KalmanFilter(&kfp, distance1);
+	for(int i=0;i<4;i++)
+		{
+				distance[i] = distance[i+1];
+				
+		}
+		distance[4] = (float)distance1;
+		
+
+	 distance_Real = (0.1*distance[0] + 0.1*distance[1] + 0.1*distance[2] + 0.25*distance[3] + 0.45*distance[4]);
+			
+		
+}
 
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
