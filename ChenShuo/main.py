@@ -36,43 +36,41 @@ kitchen = 2
 other = 3
 recyclable = 4
 
-# 此起是跑模型和处理检测结果获得raw_datas的函数和其子函数，放进一个进程跑
-
-# TODO:还不快点去炼丹！！！
-def run_model(threshold):
+# 此起是跑模型和处理检测结果获得raw_datas的子函数
+def run_model(frame,fps,threshold=0.45):
     """
     .   @brief 帧的目标检测
     .   @param 模型
     .   @param 图片
     .   @return 检测结果，一个形如[{}]的数据结构，诸如[{x:100,y:200,c:1},{x:200,y:200,c:2}]
     """
-    # result是一个字典数组
-    result = [{}]
+    # result是一个字典数组[{}]
+    result = []
     ort_session = onnxruntime.InferenceSession('/home/shuo/Desktop/test/trash_classification/ChenShuo/train/model.onnx')
-    cap = cv2.VideoCapture(0)
-    while True:
-        ret,frame = cap.read()
-        if not ret:
-            print("读取帧失败，摄像头异常。")
-            break
-        frame = cv2.resize(frame, (224,224))
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frame = frame / 255.0
-
-        input_name = ort_session.get_inputs()[0].name
-        output_name = ort_session.get_outputs()[0].name
-        outputs = ort_session.run([output_name], {input_name: frame})
-        for output in outputs[0]:
-            x, y, w, h, confidence, *class_probs = output
-            if confidence >= threshold:
-                y = y + h / 2.0
-                c = np.argmax(class_probs)
-                result.append({"x":x,"y":y,"c":c})
-        results.append(result)
-        if run.value == 0:
-            cap.release()
-            break
-    cv2.destroyAllWindows()
+    input_name = ort_session.get_inputs()[0].name
+    output_name = ort_session.get_outputs()[0].name
+    outputs = ort_session.run([output_name], {input_name: cv2.dnn.blobFromImage(frame, 1 / 255.0, (640, 640), swapRB = True,crop=True)})
+    for output in outputs[0][0].T:
+        x, y, w, h, confidence, *class_probs = output
+        if confidence >= threshold:
+            y = y + h / 2.0
+            c = np.argmax(class_probs)
+            f_c = 0
+            if c == 0 | c == 1 | c == 11 | c == 12:
+                f_c = 1
+            elif c == 4 | c == 5 | c == 6:
+                f_c = 2
+            elif c == 7 | c == 8 | c == 10:
+                f_c = 3
+            elif c == 2 | c == 3 | c == 9:
+                f_c = 4
+            result.append({"x":x,"y":y,"c":f_c})
+            print(f"confidence:{confidence} x:{x},y:{y},c:{f_c}")
+            cv2.rectangle(frame,(int(x-w/2.0),int(y-h/2.0)),(int(x+w/2.0),int(y+h/2.0)),(255,255,255),2)
+            cv2.putText(frame,str(c),(int(x-w/2.0),int(y-h/2.0)),cv2.FONT_HERSHEY_SIMPLEX,1,(255,255,255))
+    cv2.imshow("classification", frame)
+    cv2.waitKey(int(1000.0/fps))
+    return result
 
 def get_raw_datas():
     """
@@ -83,44 +81,58 @@ def get_raw_datas():
     # 目前已检测到的垃圾数
     data_num = 0
     while run.value:
-        # result是一个字典数组
-        result = run_model()
-        # 如果检测到了垃圾
-        if len(result) != 0:
-            # 取消待机模式
-            standby.value = 0
-            # 待机模式计数清零
-            standby_num = 0
-            # 给这一帧的所有结果重排序
-            result.sort(reverse=False,key = lambda trash:trash["y"])
-            # 添加这一帧的结果到results里
-            results.append(result)
-            # 刚开始处理的时候，之前的垃圾数为0
-            if data_num == 0:
-                # 对于每个object字典
-                for trash in result:
-                    raw_datas[data_num] = [trash]
-                    data_num+=1
-            else:
-                # last_result是上一帧的检测的结果
-                last_result = results[-2]
-                for trash in result:
-                    # 以上一帧的结果里面的最后一个的y坐标最小一个来和这一帧的所有检测到的垃圾比较，
-                    # 作为判断是否为新垃圾的条件，未过滤数据里面存一组新的数据作为新垃圾
-                    if last_result[-1]["y"] > trash["y"]:
+        cap = cv2.VideoCapture(0)
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        while cap.isOpened():
+            ret, frame = cap.read()
+            if not ret:
+                print("读取帧失败，摄像头异常。")
+                continue
+            # result是一个字典数组
+            result = run_model(frame,fps,0.1)
+            # 如果检测到了垃圾
+            if len(result) != 0:
+                # 取消待机模式
+                standby.value = 0
+                # 待机模式计数清零
+                standby_num = 0
+                # 给这一帧的所有结果重排序
+                result.sort(reverse=False,key = lambda trash:trash["y"])
+                # 添加这一帧的结果到results里
+                with results_lock:
+                    results.append(result)
+                # 刚开始处理的时候，之前的垃圾数为0
+                if data_num == 0:
+                    # 对于每个object字典
+                    for trash in result:
+                        with raw_datas_lock:
+                            # raw_datas {0:[{"c":2,"x":200,"y":100},{"c":2,"x":205,"y":110}]}
+                            raw_datas[data_num] = [trash]
                         data_num+=1
-                        raw_datas[data_num] = []
-                # 把本帧的垃圾检测结果添加到raw_datas里
-                for i in range(len(result)):
-                    # 比如有四个？-4 0，-3 1，-2 2，-1 3
-                    raw_datas[-len(result)+i].append(result[i])
-        # 没检测到垃圾
-        else:
-            # 待机模式计数+1
-            standby_num+=1
-            # 超过一定的值就置待机模式
-            if standby_num >= 1000:
-                standby.value = 1
+                else:
+                    # last_result是上一帧的检测的结果
+                    with results_lock:
+                        last_result = results[-2]
+                    for trash in result:
+                        # 以上一帧的结果里面的最后一个的y坐标最小一个来和这一帧的所有检测到的垃圾比较，
+                        # 作为判断是否为新垃圾的条件，未过滤数据里面存一组新的数据作为新垃圾
+                        if last_result[-1]["y"] > trash["y"]:
+                            data_num+=1
+                            with raw_datas_lock:
+                                raw_datas[data_num] = []
+                    # 把本帧的垃圾检测结果添加到raw_datas里
+                    for i in range(len(result)):
+                        # 比如有四个？-4 0，-3 1，-2 2，-1 3
+                        with raw_datas_lock:
+                            raw_datas[-len(result)+i].append(result[i])
+            # 没检测到垃圾
+            else:
+                # 待机模式计数+1
+                standby_num+=1
+                # 超过一定的值就置待机模式
+                if standby_num >= 1000:
+                    standby.value = 1
+
 
 # 此起是处理raw_datas获得processed_datas的过滤器函数，放进一个进程跑
 
@@ -137,10 +149,11 @@ def filter_raw_datas(min_num=5, pro_limit=0.4, unconfidence_limit=5):
     raw_data_num = 0
     while run.value:
         # 越界判断 比如只有2个数据，但raw_data_num也是2，直接continue，如果raw_datas多了一项，变成3个，就可以跳出这个循环
-        if len(raw_datas) <= raw_data_num:
-            continue
-        # processing是一个形如[{"c":2,"x":200,"y":100},{"c":2,"x":205,"y":110}]的字典列表
-        processing = raw_datas[raw_data_num]
+        with raw_datas_lock:
+            if len(raw_datas) <= raw_data_num:
+                continue
+            # processing是一个形如[{"c":2,"x":200,"y":100},{"c":2,"x":205,"y":110}]的字典列表
+            processing = raw_datas[raw_data_num]
         # 样本数太低，不好滤波，直接continue
         if len(processing) < min_num:
             continue
@@ -154,12 +167,14 @@ def filter_raw_datas(min_num=5, pro_limit=0.4, unconfidence_limit=5):
             unconfidence+=1
             # 一直不可信：直接放弃滤波赶紧处理出去
             if unconfidence >= unconfidence_limit:
-                processed_datas[raw_data_num] = c
+                with processed_datas_lock:
+                    processed_datas[raw_data_num] = c
                 raw_data_num+=1
             else:
                 continue
         else:
-            processed_datas[raw_data_num] = c
+            with processed_datas_lock:
+                processed_datas[raw_data_num] = c
             raw_data_num+=1
 
 # 此起是跑串口收发的函数及其子函数，放进一个进程跑
@@ -220,14 +235,14 @@ def send_data(port, baudrate, timeout):
     processed_data_num = 0
     last_warning_flag = False
     while run.value == 1:
-        print(f"serial run == {run.value}")
+        # print(f"serial run == {run.value}")
         # 延时
         time.sleep(0.01)
         # 如果收到一个stop信号
         if ser.read(1).decode("ascii") == stop:
             print("receive stop")
             run.value = 0
-            print(f"video run == {run.value}")
+            # print(f"video run == {run.value}")
             break
         # 如果收到一个finish信号
         if ser.read(1).decode("ascii") == finish:
@@ -238,9 +253,10 @@ def send_data(port, baudrate, timeout):
         if ser.read(1).decode("ascii") == unloaded:
             is_fully_loaded.value = 0
         # 越界判断，是否已经把发送列表的数据全部发送，如果是的话，直接continue
-        if len(processed_datas) <= processed_data_num:
-            continue
-        data = processed_datas[processed_data_num]
+        with processed_datas_lock:
+            if len(processed_datas) <= processed_data_num:
+                continue
+            data = processed_datas[processed_data_num]
         ser.write(str(data).encode('ascii'))
         back = ser.read(1)
         back = back.decode('ascii')
@@ -252,7 +268,8 @@ def send_data(port, baudrate, timeout):
         elif back == data:
             processed_data_num+=1
         # 如果上一帧是只有一个垃圾，下一帧出现了多个垃圾，才会触发warning警报
-        warning_flag = True if len(results[-1]) > 1 else False
+        with results_lock:
+            warning_flag = True if len(results[-1]) > 1 else False
         if last_warning_flag == False and warning_flag == True:
             send_warning_or_error(warning,ser)
         last_warning_flag = warning_flag
@@ -301,10 +318,11 @@ class Displayer:
                                 (0, 100), cv2.FONT_HERSHEY_SIMPLEX, 0.75,
                                 (0, 0, 255), 2)
         # 如果已经所有都处理完毕，可以直接跳过判断，不显示
-        if self.show_id < len(processed_datas):
-            if self.state == "成功":
-                frame = cv2.putText(frame, f"{self.show_id} {self.class_map[processed_datas[self.show_id]]} {self.num} {self.state}", (0,0), cv2.FONT_HERSHEY_SIMPLEX, 0.75,
-                            (0, 0, 255), 2)
+        with processed_datas_lock:
+            if self.show_id < len(processed_datas):
+                if self.state == "成功":
+                    frame = cv2.putText(frame, f"{self.show_id} {self.class_map[processed_datas[self.show_id]]} {self.num} {self.state}", (0,0), cv2.FONT_HERSHEY_SIMPLEX, 0.75,
+                                (0, 0, 255), 2)
         return frame
 
 
@@ -318,7 +336,7 @@ def show_vidio(window, cap_num,video_path):
     cv2.namedWindow("video",cv2.WINDOW_NORMAL)
     cv2.moveWindow('video', window.x, window.y)
     cv2.resizeWindow("video",window.w,window.h)
-    print(f"video run == {run.value}")
+    # print(f"video run == {run.value}")
     while run.value == 1:
         if standby.value == 1:
             video = cv2.VideoCapture(video_path)
@@ -334,8 +352,8 @@ def show_vidio(window, cap_num,video_path):
                         print("读取帧失败，本轮视频播放结束。")
                         break
                     cv2.imshow("video",frame)
-                    wait = int(1/fps*1000)
-                    print(f"video run == {run.value}")
+                    wait = int(1000/fps)
+                    # print(f"video run == {run.value}")
                     cv2.waitKey(wait)
                     if run.value == 0:
                         video.release()
@@ -383,7 +401,7 @@ def show_vidio(window, cap_num,video_path):
 if __name__ == "__main__":
     # 创建窗口
     # win = Window(0,0,1920,1080)
-    win = Window(0,0,192,108)
+    win = Window(0,0,960,540)
 
     # 相对路径填相对于这个main.py文件的路径，不要填相对根路径
     # thread_show_video_and_result = Thread(target=show_vidio,args=(win,0,"video.mp4"))
@@ -403,36 +421,38 @@ if __name__ == "__main__":
         # 存放视频流的每一帧的检测结果，是一个[[{}]]类型的数据结构，诸如[[{x:100,y:200,c:1},{x:200,y:200,c:2}],[{x:100,y:200,c:1},{x:200,y:200,c:2}]]
         # 只有一个进程get_raw_datas在写值，不需要锁
         results = manager.list()
+        results_lock = multiprocessing.Lock()
         # 存放没有滤波过的每一个检测结果的数据，是一个{[{}]}类型的数据类型，诸如{0:[{"c":2,"x":200,"y":100},{"c":2,"x":205,"y":110}]}
         # 只有一个进程get_raw_datas在写值，不需要锁
         raw_datas = manager.dict()
+        raw_datas_lock = multiprocessing.Lock()
         # 存放已经处理的数据，作为串口发送的列表，串口发送成功一次索引前移一位
-        # TODO: 考虑改成字典来写？
         # 只有一个进程filt_raw_datas在写值，不需要锁
         processed_datas = manager.list()
-    # 正在处理的（还没滚下桶中）垃圾序号，每处理完（收到一个‘f’）递增一次
-    # 只有一个进程send_data在写值，不需要锁
-    processing_id = multiprocessing.Value(ctypes.c_int, 0, lock=True)
-    # 满载信号，根据收到的'm'和'u'来切换
-    is_fully_loaded = multiprocessing.Value(ctypes.c_int, 0, lock=True)
+        processed_datas_lock = multiprocessing.Lock()
+        # 正在处理的（还没滚下桶中）垃圾序号，每处理完（收到一个‘f’）递增一次
+        # 只有一个进程send_data在写值，不需要锁
+        processing_id = multiprocessing.Value(ctypes.c_int, 0, lock=True)
+        # 满载信号，根据收到的'm'和'u'来切换
+        is_fully_loaded = multiprocessing.Value(ctypes.c_int, 0, lock=True)
 
-    process_get_raw_datas = multiprocessing.Process(target=get_raw_datas,args=())
-    process_filter_raw_datas = multiprocessing.Process(target=filter_raw_datas(), args=())
-    # 相对路径填相对于这个main.py文件的路径，不要填相对根路径
-    process_serial = multiprocessing.Process(target=send_data, args=("/dev/ttyUSB0", 115200, 0.5))
-    process_show_video_and_result = multiprocessing.Process(target=show_vidio, args=(win, 0, "video.mp4"))
+        process_get_raw_datas = multiprocessing.Process(target=get_raw_datas,args=())
+        process_filter_raw_datas = multiprocessing.Process(target=filter_raw_datas, args=())
+        # # 相对路径填相对于这个main.py文件的路径，不要填相对根路径
+        # process_serial = multiprocessing.Process(target=send_data, args=("/dev/ttyUSB0", 115200, 0.5))
+        # process_show_video_and_result = multiprocessing.Process(target=show_vidio, args=(win, 0, "video.mp4"))
 
-    process_get_raw_datas.start()
-    process_filter_raw_datas.start()
-    process_show_video_and_result.start()
-    process_serial.start()
+        process_get_raw_datas.start()
+        process_filter_raw_datas.start()
+        # process_show_video_and_result.start()
+        # process_serial.start()
 
-    process_get_raw_datas.join()
-    process_filter_raw_datas.join()
-    process_show_video_and_result.join()
-    process_serial.join()
+        process_get_raw_datas.join()
+        process_filter_raw_datas.join()
+        # process_show_video_and_result.join()
+        # process_serial.join()
 
-# TODO 开机自启脚本、自动关机脚本、自检初始化脚本
-# TODO 写一个后处理的异常检测，防止把药包装和药片混一起
+    # TODO 开机自启脚本、自动关机脚本、自检初始化脚本
+    # TODO 写一个后处理的异常检测，防止把药包装和药片混一起
 
 
