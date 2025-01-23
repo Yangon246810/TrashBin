@@ -444,7 +444,8 @@ def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
 
 if __name__ == "__main__":
     pass
-    spliter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/new_labels","/home/shuo/Desktop/test/trash_classification/ChenShuo/train/dataset",0)
+    spliter("/ChenShuo/python源代码（包括训练代码）/dataset/总数据集/imgs",
+            "/ChenShuo/python源代码（包括训练代码）/dataset/总数据集/new_labels", "/home/shuo/Desktop/test/trash_classification/ChenShuo/train/dataset", 0)
     # finder_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/imgs",
     #                            "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/new_labels",8, False)
     # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/json",

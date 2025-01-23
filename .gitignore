@@ -9,11 +9,10 @@ img*
 image*
 label*
 
-!./视频/垃圾分类.mp4
+build
+runs
 
-/dataset
-ChenShuo/dataset
 .idea
+.vscode
 
-/ChenShuo/train/runs/train/runs
-/ChenShuo/train/yolo11n.pt
+!瑙嗛/鍨冨溇鍒嗙被.mp4
