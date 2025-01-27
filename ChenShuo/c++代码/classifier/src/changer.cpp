@@ -1,9 +1,7 @@
 #include <classifier.hpp>
-#include <fstream>
-#include <NvInfer.h>
 #include <NvOnnxParser.h>
-#include <string>
 #include <sstream>
+#include <fstream>
 
 // kINTERNAL_ERROR = 0,
 // kERROR = 1,
@@ -34,13 +32,13 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pparser)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建parser");
-        delete pbuilder, pnetwork;
+        delete pnetwork, pbuilder;
         return false;
     }
     if (!pparser->parseFromFile(OnnxFilePath.c_str(), static_cast<int>(CLogger::Severity::kWARNING)))
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法解析onnx");
-        delete pbuilder, pnetwork, pparser;
+        delete pparser, pnetwork, pbuilder;
         return false;
     };
 
@@ -48,24 +46,23 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pconfig)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建config");
-        delete pbuilder, pnetwork, pparser;
+        delete pparser, pnetwork, pbuilder;
         return false;
     }
 
     //! 运行脚本可求最优参
-    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, 1 << 27); // 128MiB
+    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, 1 << 26); // 64MiB
     temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (27 - 20)) + std::string("MB")).c_str());
-    if (pbuilder->platformHasFastFp16())
-    {
-        pconfig->setFlag(nvinfer1::BuilderFlag::kFP16);
-        temp_logger.log(CLogger::Severity::kINFO, "平台支持FP16精度，已使用");
-    }
+#ifdef FP16
+    pconfig->setFlag(nvinfer1::BuilderFlag::kFP16);
+    temp_logger.log(CLogger::Severity::kINFO, "平台支持FP16精度，已使用");
+#endif
 
     nvinfer1::ICudaEngine *pengine = pbuilder->buildEngineWithConfig(*pnetwork, *pconfig);
     if (!pengine)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建engine");
-        delete pbuilder, pnetwork, pparser, pconfig;
+        delete pconfig, pparser, pnetwork, pbuilder;
         return false;
     }
 
@@ -73,15 +70,15 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pengineData)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法序列化engine");
-        delete pbuilder, pnetwork, pparser, pconfig, pengine;
+        delete pengine, pconfig, pparser, pnetwork, pbuilder;
         return false;
     }
 
-    std::ofstream engine_file(EngineSavePath, std::ios::binary);
+    std::ofstream engine_file(EngineSavePath, std::ios::in | std::ios::binary);
     if (!engine_file)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法打开engine保存地址");
-        delete pbuilder, pnetwork, pparser, pconfig, pengine, pengineData;
+        delete pengineData, pengine, pconfig, pparser, pnetwork, pbuilder;
         return false;
     }
 
@@ -94,15 +91,14 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     {
         std::stringstream temp_str;
         temp_str << "Input " << i << ": " << pnetwork->getInput(i)->getName();
-        temp_logger.log(CLogger::Severity::kINFO,temp_str.str().c_str());
+        temp_logger.log(CLogger::Severity::kINFO, temp_str.str().c_str());
     }
     for (int i = 0; i < pnetwork->getNbOutputs(); i++)
     {
         std::stringstream temp_str;
         temp_str << "Output " << i << ": " << pnetwork->getOutput(i)->getName();
-        temp_logger.log(CLogger::Severity::kINFO,temp_str.str().c_str());
+        temp_logger.log(CLogger::Severity::kINFO, temp_str.str().c_str());
     }
-
-    delete pbuilder, pnetwork, pparser, pconfig, pengine, pengineData;
+    delete pengineData, pengine, pconfig, pparser, pnetwork, pbuilder;
     return true;
 }

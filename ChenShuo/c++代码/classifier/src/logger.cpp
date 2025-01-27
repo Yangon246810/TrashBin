@@ -6,6 +6,7 @@
 #define RED "\033[31m"
 #define YELLOW "\033[33m"
 #define WHITE "\033[37m"
+#define BLUE "\033[34m"
 
 void Classifier::CLogger::log(Severity severity, char const *msg) noexcept
 {
@@ -21,10 +22,11 @@ void Classifier::CLogger::log(Severity severity, char const *msg) noexcept
         std::cout << YELLOW << "[TENSORRT]" << msg << RESET << std::endl;
         break;
     case Severity::kINFO:
-        std::cout << WHITE << "[TENSORRT]" << msg << RESET << std::endl;
+        std::cout << BLUE << "[TENSORRT]" << msg << RESET << std::endl;
         break;
     case Severity::kVERBOSE:
-        std::cout << WHITE << "[TENSORRT]" << msg << RESET << std::endl;
+        // 如果嫌输出太多试着注释这一行
+        // std::cout << WHITE << "[TENSORRT]" << msg << RESET << std::endl;
         break;
     }
 }

@@ -1,4 +1,5 @@
 #include <classifier.hpp>
+#include <algorithm>
 
 float Classifier::iou(const Result &A, const Result &B)
 {
@@ -9,29 +10,39 @@ float Classifier::iou(const Result &A, const Result &B)
     float area = abs(bottom - top) * abs(right - left);
     float area_a = A.w * A.h;
     float area_b = B.w * B.h;
-    return std::move(area / (area_a+area_b*area));
+    return std::move(area / (area_a + area_b - area));
 }
 
 std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, const float &conf_limit)
 {
     std::vector<Result> ret;
-    uint16_t output_memory = 1 * 8400 * 6;
+    int output_memory = 1 * groupNum * (labelNum + 4);
     float *temp_output;
+    cudaMallocHost(&temp_output, output_memory * sizeof(float));
     cudaMemcpyAsync(temp_output, pOutputBuffer, output_memory * sizeof(float), cudaMemcpyDeviceToHost, stream);
-    for (int i = 0; i < 8400; i++)
+    for (int i = 0; i < groupNum; i++)
     {
-        if (temp_output[i * 6 + 4] < conf_limit)
-            continue;
-        Result temp = {
-            .x = rawImgW * temp_output[i * 6],
-            .y = rawImgH * temp_output[i * 6 + 1],
-            .w = rawImgW * temp_output[i * 6 + 2],
-            .h = rawImgH * temp_output[i * 6 + 3],
-            .conf = temp_output[i * 6 + 4],
-            .id = temp_output[i * 6 + 5]};
-        ret.push_back(temp);
+        Result temp;
+        temp.x = temp_output[i + 0 * groupNum];
+        temp.y = temp_output[i + 1 * groupNum];
+        temp.w = temp_output[i + 2 * groupNum];
+        temp.h = temp_output[i + 3 * groupNum];
+        float classes_conf[labelNum];
+        for (int j = 0; j < labelNum; j++)
+        {
+            classes_conf[j] = temp_output[i + (j + 4) * groupNum];
+        }
+        auto max_location = std::max_element(classes_conf, &(classes_conf[labelNum - 1]));
+        if (*max_location >= conf_limit)
+        {
+            temp.id = std::distance(classes_conf, max_location);
+            temp.conf = *max_location;
+            ret.push_back(temp);
+
+        }
     }
-    std::sort(ret.begin(),ret.end(),[](const Result& A,const Result& B)->bool{return A.conf>B.conf});
+    std::sort(ret.begin(), ret.end(), [](const Result &A, const Result &B) -> bool
+              { return A.conf > B.conf; });
     for (int i = 0; i < ret.size(); i++)
     {
         Result &a = ret.at(i);

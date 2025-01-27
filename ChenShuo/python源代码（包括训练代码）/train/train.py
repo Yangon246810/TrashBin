@@ -1,8 +1,8 @@
 from ultralytics import YOLO
 import cv2
 
-# model = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/train/model.yaml")
-# model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/train/runs/train/exp/weights/last.pt')
+model = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/model.yaml")
+model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/runs/train/exp/weights/best.pt')
 # model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/train/data.yaml',
 #             imgsz=640,
 #             epochs=10,
@@ -37,12 +37,9 @@ import cv2
 #         result = model(frame)
 #         result[0].show()
 
-# frame = cv2.imread("/home/shuo/Desktop/test/trash_classification/ChenShuo/train/img_4.png")
+# frame = cv2.imread("/home/shuo/Desktop/test/trash_classification/ChenShuo/c++代码/classifier/test/test.png")
 # result = model(frame)
 # result[0].show()
 
-# # 将模型导出为 ONNX 格式
-# path = model.export(format="onnx")  # 返回导出模型的路径
-
-yolov8n = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/yolov8n.pt")
-path = yolov8n.export(format="onnx")  # 返回导出模型的路径
+# 将模型导出为 ONNX 格式
+path = model.export(format="onnx")  # 返回导出模型的路径

@@ -15,9 +15,11 @@ public:
     Classifier() = delete;
     Classifier(const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath);
     ~Classifier();
-    bool init(const int &InputIndex, const int &OutputIndex);
+    bool init(const char *InputName, const char *OutputName);
     std::vector<Result> getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit);
+    void drawResults(std::vector<Result> Results, const cv::Mat &RawImg);
     static bool buildEngineFromOnnx(const std::string &OnnxFilePath, const std::string &EngineSavePath);
+    int labelNum;
 
 private:
     class CLogger : public nvinfer1::ILogger
@@ -40,9 +42,10 @@ private:
     uint8_t *pRawImgBuffer;
     int16_t rawImgW;
     int16_t rawImgH;
+    int groupNum;
 
     static void nms();
-    static float iou(const Result& Result1,const Result& Result2);
-    bool preprocess(const cv::Mat &RawImg);
-    std::vector<Result> postprocess(const float& nms_limit,const float& conf_limit);
+    static float iou(const Result &Result1, const Result &Result2);
+    void preprocess(const cv::Mat &RawImg);
+    std::vector<Result> postprocess(const float &nms_limit, const float &conf_limit);
 };

@@ -12,7 +12,7 @@ runs
 .idea
 .vscode
 
-!视频/垃圾分类.mp4
+!资料/垃圾分类.mp4
 !CMakeLists.txt
 
 ChenShuo/python源代码（包括训练代码）/train/dataset

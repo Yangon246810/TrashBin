@@ -19,18 +19,18 @@ __global__ void pixelPreprocess(uint8_t *__restrict Input, const int ImgW, const
     float temp[3];
     for (uint8_t i = 0; i < 3; i++)
     {
-        temp[i] = Input[x1 * ImgW + y1 + i] * (w1 * h1) + Input[x2 * ImgW + y1 + i] * (w2 * h1) + Input[x1 * ImgW + y2 + i] * (w1 * h2) + Input[x2 * ImgW + y2 + i] * (w2 * h2);
+        temp[i] = Input[3*(x1 + y1 * ImgW) + i] * (w1 * h1) + Input[3*(x2 + y1 * ImgW) + i] * (w2 * h1) + Input[3*(x1 + y2 * ImgW) + i] * (w1 * h2) + Input[3*(x2 + y2 * ImgW) + i] * (w2 * h2);
         temp[i] /= 255.0;
     }
 
     // HWC->CHW + bgr->rgb
     int output_idx = pixel_y * 640 + pixel_x;
     Output[output_idx] = temp[2];
-    Output[output_idx + 640 * 640 * 3] = temp[1];
-    Output[output_idx + 640 * 640 * 3 * 2] = temp[0];
+    Output[output_idx + 640 * 640] = temp[1];
+    Output[output_idx + 640 * 640 * 2] = temp[0];
 }
 
-bool Classifier::preprocess(const cv::Mat &RawImg)
+void Classifier::preprocess(const cv::Mat &RawImg)
 {
     cudaMemcpy(pRawImgBuffer, RawImg.data, rawImgW * rawImgH * 3 * sizeof(uint8_t), cudaMemcpyHostToDevice);
 

@@ -1,7 +1,5 @@
 set(HIK_MVS_PATH /opt/MVS)
 
-find_package(OpenCV REQUIRED)
-
 add_library(camera src/camera.cpp)
 
 target_include_directories(camera PUBLIC ${HIK_MVS_PATH}/include ${OpenCV_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -11,8 +9,10 @@ target_link_libraries(camera PUBLIC MvCameraControl ${OpenCV_LIBS})
 if(TEST)
     if(TEST_CAMERA)
         add_executable(test_camera test/test.cpp)
-        target_include_directories(test_camera PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        # target_include_directories(test_camera PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include) 这句可省
         target_link_libraries(test_camera PUBLIC camera)
         add_test(NAME test_camera COMMAND test_camera)
     endif()
 endif()
+
+message("build module camera succeed!")
