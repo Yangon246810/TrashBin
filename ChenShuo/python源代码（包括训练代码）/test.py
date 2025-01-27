@@ -28,7 +28,7 @@ if __name__ == "__main__":
     #     frame = cv2.resize(frame,(640,640))
     #     result = []
     #     ort_session = onnxruntime.InferenceSession(
-    #         '/home/shuo/Desktop/test/trash_classification/ChenShuo/train/model.onnx')
+    #         '/home/shuo/Desktop/test/trash_classification/ChenShuo/train/test.onnx')
     #     input_name = ort_session.get_inputs()[0].name
     #     output_name = ort_session.get_outputs()[0].name
     #     outputs = ort_session.run([output_name], {
@@ -70,7 +70,7 @@ if __name__ == "__main__":
             frame = cv2.resize(frame, (640, 640))
             result = []
             ort_session = onnxruntime.InferenceSession(
-                '/ChenShuo/python源代码（包括训练代码）/model.onnx')
+                '/ChenShuo/python源代码（包括训练代码）/test.onnx')
             input_name = ort_session.get_inputs()[0].name
             output_name = ort_session.get_outputs()[0].name
             outputs = ort_session.run([output_name], {

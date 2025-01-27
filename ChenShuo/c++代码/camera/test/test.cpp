@@ -11,7 +11,7 @@ int main(int argc, char **argv){
     mycam->getExposureTime(exposure_time);
     std::cout << "曝光时间" << exposure_time << std::endl;
 
-    exposure_time = 20000.f;
+    exposure_time = 40000.f;
     mycam->setExposureTime(exposure_time);
     mycam->getExposureTime(exposure_time);
     std::cout << "更改后曝光时间" << exposure_time << std::endl;
@@ -28,6 +28,7 @@ int main(int argc, char **argv){
     if (mycam->start()) std::cout << "相机开始采集" << std::endl;
 
     cv::Mat ret = mycam->getOneFrame();
+    std::cout << "采集得到：图片宽度 " << ret.cols << " 图片宽度 "<< ret.rows <<std::endl;
     cv::imshow("单张图片",ret);
     while(cv::waitKey()!= 'q'); 
 
