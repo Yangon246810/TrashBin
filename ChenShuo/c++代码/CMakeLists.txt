@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18) # 3.8开始支持cuda
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 17) # 有印象的最新特性是用到了17，最好这里写20
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_CUDA_COMPILER "/usr/local/cuda-12/bin/nvcc")
 set(CMAKE_CUDA_HOST_COMPILER "/usr/bin/g++")

@@ -7,23 +7,31 @@ int main(int argc, char **argv){
     if (mycam->open()) std::cout << "相机打开成功" << std::endl;
     else std::cout << "相机打开失败" << std::endl;
 
+    int height;
+    mycam->getHeight(height);
+    std::cout << "图片高度：" << height << std::endl;
+
+    int width;
+    mycam->getHeight(width);
+    std::cout << "图片宽度：" << width << std::endl;
+
     float exposure_time;
     mycam->getExposureTime(exposure_time);
-    std::cout << "曝光时间" << exposure_time << std::endl;
+    std::cout << "曝光时间：" << exposure_time << std::endl;
 
     exposure_time = 40000.f;
     mycam->setExposureTime(exposure_time);
     mycam->getExposureTime(exposure_time);
-    std::cout << "更改后曝光时间" << exposure_time << std::endl;
+    std::cout << "更改后曝光时间：" << exposure_time << std::endl;
 
     float gain;
     mycam->getGain(gain);
-    std::cout << "增益" << gain << std::endl;
+    std::cout << "增益：" << gain << std::endl;
 
     gain = 8.f;
     mycam->setGain(gain);
     mycam->getGain(gain);
-    std::cout << "更改后增益" << gain << std::endl;
+    std::cout << "更改后增益：" << gain << std::endl;
 
     if (mycam->start()) std::cout << "相机开始采集" << std::endl;
 

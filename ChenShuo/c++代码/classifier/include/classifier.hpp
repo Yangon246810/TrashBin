@@ -19,7 +19,10 @@ public:
     std::vector<Result> getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit);
     void drawResults(std::vector<Result> Results, const cv::Mat &RawImg);
     static bool buildEngineFromOnnx(const std::string &OnnxFilePath, const std::string &EngineSavePath);
+    static float iou(const Result &Result1, const Result &Result2);
+
     int labelNum;
+    std::map<int, std::string> labels;
 
 private:
     class CLogger : public nvinfer1::ILogger
@@ -34,7 +37,6 @@ private:
     nvinfer1::ICudaEngine *pEngine;
     nvinfer1::IExecutionContext *pContext;
 
-    std::map<int, std::string> labels;
     cudaStream_t stream;
 
     float *pInputBuffer;
@@ -44,8 +46,6 @@ private:
     int16_t rawImgH;
     int groupNum;
 
-    static void nms();
-    static float iou(const Result &Result1, const Result &Result2);
     void preprocess(const cv::Mat &RawImg);
     std::vector<Result> postprocess(const float &nms_limit, const float &conf_limit);
 };
