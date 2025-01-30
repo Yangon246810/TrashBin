@@ -4,7 +4,7 @@
 *.json
 *.png
 *.jpeg
-
+*.engine
 
 build
 runs
@@ -14,5 +14,8 @@ runs
 
 !资料/垃圾分类.mp4
 !CMakeLists.txt
+
+!ChenShuo/c++代码/ref/labels.txt
+!ChenShuo/c++代码/ref/test.engine
 
 ChenShuo/python源代码（包括训练代码）/train/dataset

@@ -33,7 +33,7 @@ bool Camera::start()
     }
     else
     {
-        std::cout << "空指针，相机无法开始采集！" << std::endl;
+        CAMERA_ERROR("空指针，相机无法开始采集！");
         return false;
     }
 }
@@ -47,7 +47,7 @@ cv::Mat Camera::getOneFrame()
         MV_JUDGE_OK(MV_CC_GetImageBuffer(camHandle, pstFrame, -1));
         if (pstFrame->stFrameInfo.enPixelType != PixelType_Gvsp_BayerGB8)
         {
-            std::cout << "相机像素类型错误！" << std::endl;
+            CAMERA_ERROR("相机像素类型错误！");
             cv::Mat ret;
             return std::move(ret);
         }
@@ -62,7 +62,7 @@ cv::Mat Camera::getOneFrame()
     }
     else
     {
-        std::cout << "空指针，相机无法采集图像！" << std::endl;
+        CAMERA_ERROR("空指针，相机无法采集图像！" << std::endl);
         cv::Mat ret;
         return std::move(ret);
     }
@@ -77,7 +77,7 @@ bool Camera::stop()
     }
     else
     {
-        std::cout << "空指针，相机无法停止采集！" << std::endl;
+        CAMERA_ERROR("空指针，相机无法停止采集！");
         return false;
     }
 }
@@ -92,7 +92,7 @@ bool Camera::close()
     }
     else
     {
-        std::cout << "空指针，相机无法关闭！" << std::endl;
+        CAMERA_ERROR("空指针，相机无法关闭！");
         return false;
     }
 }

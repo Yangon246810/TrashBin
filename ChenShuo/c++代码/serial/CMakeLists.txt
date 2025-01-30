@@ -1,22 +1,17 @@
-find_package(CUDAToolkit REQUIRED)
-
-set(TENSORRT_PATH /usr/include/x86_64-linux-gnu/)
-# add_definitions(FP16)
-
 file(GLOB source "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
-add_library(classifier ${source})
+add_library(serial ${source})
 
-target_include_directories(classifier PUBLIC ${OpenCV_INCLUDE_DIRS} ${TENSORRT_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_directories(classifier PUBLIC ${TENSORRT_PATH})
-target_link_libraries(classifier PUBLIC ${OpenCV_LIBS} nvinfer nvonnxparser CUDA::cudart)
+target_include_directories(serial PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+install(TARGETS serial DESTINATION ${CMAKE_SOURCE_DIR}/install/lib)
 
 if(TEST)
-    if(TEST_CLASSIFIER)
-        add_executable(test_classifier test/test.cpp)
-        # target_include_directories(test_classifier PUBLIC ${OpenCV_INCLUDE_DIRS}  ${CMAKE_CURRENT_SOURCE_DIR}/include) 这句可省
-        target_link_libraries(test_classifier PUBLIC classifier)
-        add_test(NAME test_classifier COMMAND test_classifier)
+    if(TEST_SERIAL)
+        add_executable(test_serial test/test.cpp)
+        # target_include_directories(test_serial PUBLIC ${OpenCV_INCLUDE_DIRS}  ${CMAKE_CURRENT_SOURCE_DIR}/include) 这句可省
+        target_link_libraries(test_serial PUBLIC serial)
+        add_test(NAME test_serial COMMAND test_serial)
+        install(TARGETS test_serial DESTINATION ${CMAKE_SOURCE_DIR}/install/test)
     endif()
 endif()
 
-message("build module classifier succeed!")
+message("build module serial succeed!")

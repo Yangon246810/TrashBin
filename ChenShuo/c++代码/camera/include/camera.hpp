@@ -1,7 +1,7 @@
 #include <opencv2/opencv.hpp>
 #include <CameraParams.h>
 #include <MvCameraControl.h>
-
+#include "logger.hpp"
 // TODO 超时机制
 #define MV_JUDGE_OK(x) \
     do                 \

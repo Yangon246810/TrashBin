@@ -12,7 +12,7 @@ public:
     {
         float x, y, w, h, conf, id;
     };
-    Classifier() = delete;
+    Classifier() = default;
     Classifier(const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath);
     ~Classifier();
     bool init(const char *InputName, const char *OutputName);

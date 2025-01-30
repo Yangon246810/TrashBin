@@ -10,12 +10,15 @@ target_include_directories(classifier PUBLIC ${OpenCV_INCLUDE_DIRS} ${TENSORRT_P
 target_link_directories(classifier PUBLIC ${TENSORRT_PATH})
 target_link_libraries(classifier PUBLIC ${OpenCV_LIBS} nvinfer nvonnxparser CUDA::cudart)
 
+install(TARGETS classifier DESTINATION ${CMAKE_SOURCE_DIR}/install/lib)
+
 if(TEST)
     if(TEST_CLASSIFIER)
         add_executable(test_classifier test/test.cpp)
         # target_include_directories(test_classifier PUBLIC ${OpenCV_INCLUDE_DIRS}  ${CMAKE_CURRENT_SOURCE_DIR}/include) 这句可省
         target_link_libraries(test_classifier PUBLIC classifier)
         add_test(NAME test_classifier COMMAND test_classifier)
+        install(TARGETS test_classifier DESTINATION ${CMAKE_SOURCE_DIR}/install/test)
     endif()
 endif()
 

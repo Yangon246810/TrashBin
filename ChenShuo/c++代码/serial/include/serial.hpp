@@ -21,7 +21,7 @@ class Serial
 {
 public:
     static std::vector<std::string> autoSearch();
-    Serial() = delete;
+    Serial() = default;
     Serial(const std::string & TtyName, const speed_t& BaudRate);
     ~Serial();
     bool sendData(const char* data,int size);

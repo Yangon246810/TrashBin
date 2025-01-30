@@ -6,7 +6,9 @@
 #include "camera.hpp"
 #include <shared_mutex>
 #include <atomic>
-#include  <thread>
+#include <thread>
+#include <functional>
+
 class TrashBin
 {
 public:
@@ -17,6 +19,7 @@ public:
         int idx;
         int vanishNum;
         bool isVanish;
+        bool isUpdate;
         bool canSend;
         bool isSend;
         bool isFinish;
@@ -75,17 +78,17 @@ public:
     std::atomic<bool> isRun;
     std::atomic<bool> isFull;
     std::atomic<bool> isWarning;
+    std::atomic<bool> isWarned;
 
     TrashBin() = delete;
     TrashBin(const std::string &EngineSavePath, const std::string &ClassSavePath, const speed_t &BaudRate);
     TrashBin(const std::string &EngineSavePath, const std::string &ClassSavePath, const speed_t &BaudRate, const std::string &TestVideoPath);
     void fetchImg();
     void fetchTestImg();
-    void classify(const char *InputName, const char *OutputName,const float &nms_limit, const float &conf_limit);
-    void match();
+    void classify(const char *InputName, const char *OutputName, const float &nms_limit, const float &conf_limit);
+    void match(const float &MatchIouLimit, const float &MatchDistanceLimit);
     void message();
     void display();
-    void decide();
     void run();
     ~TrashBin();
 
@@ -93,6 +96,6 @@ private:
     Camera camera;
     Classifier classifier;
     Serial serial;
-    const std::string testVideoPath;
+    cv::VideoCapture testVideo;
     const std::string displayVideoPath;
 };
