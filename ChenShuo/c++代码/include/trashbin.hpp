@@ -49,7 +49,8 @@ public:
         cv::Mat img;
         std::vector<Classifier::Result> results;
         int idx;
-        bool hasDisplay;
+        bool isDisplayed;
+        bool isProcessed;
         Frame *nextFrame;
         Frame *lastFrame;
     };
@@ -81,8 +82,8 @@ public:
     std::atomic<bool> isWarned;
 
     TrashBin() = delete;
-    TrashBin(const std::string &EngineSavePath, const std::string &ClassSavePath, const speed_t &BaudRate);
-    TrashBin(const std::string &EngineSavePath, const std::string &ClassSavePath, const speed_t &BaudRate, const std::string &TestVideoPath);
+    TrashBin(const std::string &DisplayVideoPath,const std::string &EngineSavePath, const std::string &ClassSavePath, const speed_t &BaudRate);
+    TrashBin(const std::string &DisplayVideoPath,const std::string &EngineSavePath, const std::string &ClassSavePath, const speed_t &BaudRate, const std::string &TestVideoPath);
     void fetchImg();
     void fetchTestImg();
     void classify(const char *InputName, const char *OutputName, const float &nms_limit, const float &conf_limit);
@@ -97,5 +98,5 @@ private:
     Classifier classifier;
     Serial serial;
     cv::VideoCapture testVideo;
-    const std::string displayVideoPath;
+    cv::VideoCapture displayVideo;
 };
