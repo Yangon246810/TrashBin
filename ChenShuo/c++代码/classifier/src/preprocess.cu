@@ -6,6 +6,7 @@ __global__ void pixelPreprocess(uint8_t *__restrict Input, const int ImgW, const
     // HWC
     int pixel_x = blockIdx.x * blockDim.x + threadIdx.x;
     int pixel_y = blockIdx.y * blockDim.y + threadIdx.y;
+
     int x1 = static_cast<int>(float(pixel_x) / 640 * ImgW);
     int x2 = x1 + 1;
     float w1 = float(pixel_x) / 640 * ImgW - x1;
@@ -19,7 +20,7 @@ __global__ void pixelPreprocess(uint8_t *__restrict Input, const int ImgW, const
     float temp[3];
     for (uint8_t i = 0; i < 3; i++)
     {
-        temp[i] = Input[3*(x1 + y1 * ImgW) + i] * (w1 * h1) + Input[3*(x2 + y1 * ImgW) + i] * (w2 * h1) + Input[3*(x1 + y2 * ImgW) + i] * (w1 * h2) + Input[3*(x2 + y2 * ImgW) + i] * (w2 * h2);
+        temp[i] = Input[3 * (x1 + y1 * ImgW) + i] * (w1 * h1) + Input[3 * (x2 + y1 * ImgW) + i] * (w2 * h1) + Input[3 * (x1 + y2 * ImgW) + i] * (w1 * h2) + Input[3 * (x2 + y2 * ImgW) + i] * (w2 * h2);
         temp[i] /= 255.0;
     }
 
@@ -37,6 +38,7 @@ void Classifier::preprocess(const cv::Mat &RawImg)
     constexpr int block_size = 16;
     constexpr int block_num = 640 / 16;
 
+    // pixelPreprocess<<<dim3(block_num, block_num), dim3(block_size, block_size), 0, 0>>>(pRawImgBuffer, rawImgW, rawImgH, pInputBuffer);
     pixelPreprocess<<<dim3(block_num, block_num), dim3(block_size, block_size), 0, stream>>>(pRawImgBuffer, rawImgW, rawImgH, pInputBuffer);
     cudaStreamSynchronize(stream);
 }

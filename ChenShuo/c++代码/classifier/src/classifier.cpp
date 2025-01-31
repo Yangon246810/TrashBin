@@ -2,7 +2,7 @@
 #include <fstream>
 #include <assert.h>
 
-Classifier::Classifier(const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath)
+Classifier::Classifier(const char *InputName, const char *OutputName, const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath)
 {
     // 初始化引擎
     std::fstream engine_file;
@@ -39,7 +39,6 @@ Classifier::Classifier(const int &RawImgW, const int &RawImgH, const std::string
     labelNum = idx;
     classes_file.close();
 
-    stream = nullptr;
     pInputBuffer = nullptr;
     pOutputBuffer = nullptr;
     pRawImgBuffer = nullptr;
@@ -48,6 +47,7 @@ Classifier::Classifier(const int &RawImgW, const int &RawImgH, const std::string
     rawImgW = RawImgW;
     rawImgH = RawImgH;
     groupNum = 8400;
+    init(InputName, OutputName);
 }
 
 bool Classifier::init(const char *InputName, const char *OutputName)
@@ -55,7 +55,10 @@ bool Classifier::init(const char *InputName, const char *OutputName)
     // 创建cuda流管理
     cudaStreamCreate(&stream);
 
-    assert(pEngine->getNbIOTensors() == 2 && "引擎输入格式错误");
+    if (pEngine->getNbIOTensors() != 2)
+    {
+        logger.log(CLogger::Severity::kERROR, "引擎输入格式错误");
+    }
 
     nvinfer1::Dims input_dims;
     input_dims.nbDims = 4;
@@ -105,14 +108,23 @@ std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, con
         logger.log(CLogger::Severity::kERROR, "无法前处理，请先初始化！");
         return std::vector<Result>();
     }
-    if (RawImg.cols != rawImgW || RawImg.rows != rawImgH || RawImg.type() != CV_8UC3)
+    if (RawImg.cols != rawImgW || RawImg.rows != rawImgH)
     {
-        logger.log(CLogger::Severity::kERROR, "图像不匹配");
+        logger.log(CLogger::Severity::kERROR, "图像尺寸不匹配！");
         return std::vector<Result>();
     }
+    if (RawImg.type() != CV_8UC3)
+    {
+        logger.log(CLogger::Severity::kERROR, "像素类型不匹配！");
+        return std::vector<Result>();
+    }
+
     preprocess(RawImg);
     cudaStreamSynchronize(stream);
     pContext->enqueueV3(stream);
+    // void *temp[2] = {pInputBuffer,
+    //                  pOutputBuffer};
+    // pContext->executeV2(temp);
     cudaStreamSynchronize(stream);
     std::vector<Result> ret = postprocess(nms_limit, conf_limit);
     return std::move(ret);
@@ -124,10 +136,11 @@ void Classifier::drawResults(std::vector<Result> Results, const cv::Mat &RawImg)
     cv::resize(RawImg, temp, cv::Size(640, 640));
     for (auto result : Results)
     {
-        cv::putText(temp,labels[static_cast<int>(result.id)],cv::Point(result.x, result.y),1,1,cv::Scalar(255, 255, 255));
+        cv::putText(temp, labels[static_cast<int>(result.id)], cv::Point(result.x, result.y), 1, 1, cv::Scalar(255, 255, 255));
         cv::circle(temp, cv::Point(result.x, result.y), 2, cv::Scalar(255, 255, 255), 2);
         cv::rectangle(temp, cv::Point2f(result.x - result.w / 2.f, result.y - result.h / 2.f), cv::Point2f(result.x + result.w / 2.f, result.y + result.h / 2.f), cv::Scalar(255, 255, 255), 2);
     }
     cv::imshow("results", temp);
-    while (cv::waitKey() != 'q');
+    while (cv::waitKey() != 'q')
+        ;
 }

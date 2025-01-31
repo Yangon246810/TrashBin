@@ -13,7 +13,7 @@ public:
         float x, y, w, h, conf, id;
     };
     Classifier() = default;
-    Classifier(const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath);
+    Classifier(const char *InputName, const char *OutputName,const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath);
     ~Classifier();
     bool init(const char *InputName, const char *OutputName);
     std::vector<Result> getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit);
@@ -42,8 +42,8 @@ private:
     float *pInputBuffer;
     float *pOutputBuffer;
     uint8_t *pRawImgBuffer;
-    int16_t rawImgW;
-    int16_t rawImgH;
+    int rawImgW;
+    int rawImgH;
     int groupNum;
 
     void preprocess(const cv::Mat &RawImg);
