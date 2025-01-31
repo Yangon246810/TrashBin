@@ -44,16 +44,16 @@ public:
 
     inline void getHeight(int &Height)
     {
-        MVCC_FLOATVALUE *temp = new MVCC_INTVALUE();
+        MVCC_INTVALUE *temp = new MVCC_INTVALUE();
         MV_JUDGE_OK(MV_CC_GetIntValue(camHandle, "Height", temp));
-        Height = temp->fCurValue;
+        Height = temp->nCurValue;
     };
 
     inline void getWidth(int &Width)
     {
-        MVCC_FLOATVALUE *temp = new MVCC_INTVALUE();
+        MVCC_INTVALUE *temp = new MVCC_INTVALUE();
         MV_JUDGE_OK(MV_CC_GetIntValue(camHandle, "Width", temp));
-        Width = temp->fCurValue;
+        Width = temp->nCurValue;
     };
     
     //! 自动曝光才有亮度的，没必要

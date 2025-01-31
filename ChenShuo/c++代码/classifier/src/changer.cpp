@@ -19,8 +19,9 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         return false;
     }
 
-    nvinfer1::INetworkDefinition *pnetwork = pbuilder->createNetworkV2(
-        1U << static_cast<uint32_t>(nvinfer1::NetworkDefinitionCreationFlag::kEXPLICIT_BATCH));
+    // nvinfer1::INetworkDefinition *pnetwork = pbuilder->createNetworkV2(
+    //     1U << static_cast<uint32_t>(nvinfer1::NetworkDefinitionCreationFlag::kEXPLICIT_BATCH));
+    nvinfer1::INetworkDefinition *pnetwork = pbuilder->createNetworkV2(0);
     if (!pnetwork)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建network");

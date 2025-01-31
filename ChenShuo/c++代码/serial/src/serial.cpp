@@ -5,7 +5,7 @@
 Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
 {
 
-    int fd = open(TtyName.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
+    fd = open(TtyName.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
     if (fd == -1)
     {
         SERIAL_ERROR("串口不存在");
@@ -21,7 +21,7 @@ Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
         SERIAL_ERROR("串口配置失败");
         exit(-1);
     }
-
+    cfmakeraw(&tty);
     cfsetospeed(&tty, BaudRate);
     cfsetispeed(&tty, BaudRate);
     tty.c_cflag &= ~PARENB; // 无奇偶校验
@@ -36,6 +36,7 @@ Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
         SERIAL_ERROR("串口配置失败");
         exit(-1);
     }
+    tcflush(fd, TCIFLUSH);
 }
 
 Serial::~Serial()
@@ -46,8 +47,25 @@ Serial::~Serial()
 bool Serial::sendData(const char *data, int size)
 {
     ssize_t send_data = write(fd, data, size);
-    if (send_data < 0)
+    if (send_data != size)
+    {
+        if (errno == EAGAIN || errno == EWOULDBLOCK)
+        {
+            // 非阻塞模式下，数据暂时无法发送，可以稍后重试
+            SERIAL_ERROR("串口发送阻塞，稍后重试");
+        }
+        else if (errno == EBADF)
+        {
+            // 其他错误
+            SERIAL_ERROR("无效的文件描述符");
+        }
+        else
+        {
+            // 其他错误
+            SERIAL_ERROR("串口发送失败");
+        }
         return false;
+    }
     else
         return true;
 }
@@ -67,18 +85,19 @@ bool Serial::receiveData(char *data, int size)
 
 bool Serial::blockSend(const char *data, int size, std::chrono::milliseconds timeout)
 {
-    sendData(data, size);
+    while(!sendData(data, size));
     auto start = std::chrono::high_resolution_clock::now();
     char temp[size + 1];
     while (1)
     {
         if (receiveData(temp, size))
         {
-            if (strcmp(data, temp))
+            if (!strcmp(data, temp))
                 return true;
         };
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        if (duration > timeout) return false;
+        if (duration > timeout)
+            return false;
     }
 }

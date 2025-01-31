@@ -1,7 +1,6 @@
-#include <opencv2/opencv.hpp>
-#include <classifier.hpp>
 #include <vector>
 #include <assert.h>
+#include "classifier.hpp"
 #include "serial.hpp"
 #include "camera.hpp"
 #include <shared_mutex>

@@ -254,7 +254,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
         }
         // ————————————————————————————————————————————决策————————————————————————————————————————————
         // 垃圾链表
-        std::unique_lock<std::shared_mutex> lock(trashListMutex);
+        std::unique_lock<std::shared_mutex> lock1(trashListMutex);
         Trash *to_decide_trash = trashList.getHead();
         while (to_decide_trash)
         {
@@ -291,9 +291,9 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             }
             to_decide_trash = to_decide_trash->nextTrash;
         }
-        lock.unlock();
+        lock1.unlock();
         // 帧链表
-        std::unique_lock<std::shared_mutex> lock(frameListMutex);
+        std::unique_lock<std::shared_mutex> lock2(frameListMutex);
         Frame *to_decide_frame = frameList.getHead();
         while (to_decide_frame)
         {
@@ -309,7 +309,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 break;
             }
         }
-        lock.unlock();
+        lock2.unlock();
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
         // 如果没有下一有效且已分类处理的帧，卡死，1ms检查一次
         while (isRun.load(std::memory_order_acquire))
@@ -382,6 +382,7 @@ void TrashBin::message()
         {
             if (sent_trash->canSend && !sent_trash->isSend)
             {
+                char ret[2];
                 switch (sent_trash->c)
                 {
                 case 0:
@@ -389,7 +390,7 @@ void TrashBin::message()
                 case 11:
                 case 12:
                     serial.sendData(HARMFUL, 1);
-                    char ret[2];
+                    
                     while (!serial.receiveData(ret, 1))
                         ;
                     if (!strcmp(ret, HARMFUL))
@@ -401,7 +402,6 @@ void TrashBin::message()
                 case 5:
                 case 6:
                     serial.sendData(KITCHEN, 1);
-                    char ret[2];
                     while (!serial.receiveData(ret, 1))
                         ;
                     if (!strcmp(ret, KITCHEN))
@@ -413,7 +413,6 @@ void TrashBin::message()
                 case 8:
                 case 10:
                     serial.sendData(OTHER, 1);
-                    char ret[2];
                     while (!serial.receiveData(ret, 1))
                         ;
                     if (!strcmp(ret, OTHER))
@@ -425,7 +424,6 @@ void TrashBin::message()
                 case 3:
                 case 9:
                     serial.sendData(RECYCLABLE, 1);
-                    char ret[2];
                     while (!serial.receiveData(ret, 1))
                         ;
                     if (!strcmp(ret, RECYCLABLE))
@@ -480,9 +478,9 @@ void TrashBin::display()
         {
             cv::Mat raw_img;
             Frame *displaying_frame;
-            std::shared_lock<std::shared_mutex> lock(frameListMutex);
+            std::shared_lock<std::shared_mutex> lock1(frameListMutex);
             displaying_frame = frameList.getTail();
-            lock.unlock();
+            lock1.unlock();
             while (displaying_frame)
             {
                 if (displaying_frame->isProcessed)
@@ -495,7 +493,7 @@ void TrashBin::display()
             // 比较粗暴的写法，每一次都全部重写
             Trash *processed_trash = trashList.getHead();
             int start_row = 30;
-            std::shared_lock<std::shared_mutex> lock(trashListMutex);
+            std::shared_lock<std::shared_mutex> lock2(trashListMutex);
             while (processed_trash)
             {
                 std::string text = std::to_string(processed_trash->idx) + " " + classifier.labels.at(processed_trash->c) + " 1 " +
@@ -504,7 +502,7 @@ void TrashBin::display()
                 start_row += 20;
                 processed_trash = processed_trash->nextTrash;
             }
-            lock.unlock();
+            lock2.unlock();
             if (isFull.load(std::memory_order_acquire))
                 cv::putText(data_img, "已满载", cv::Point(10, 10), 1, 1, cv::Scalar(0, 0, 0));
             cv::hconcat(std::vector<cv::Mat>{raw_img, data_img}, result_img);

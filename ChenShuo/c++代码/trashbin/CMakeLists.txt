@@ -1,0 +1,17 @@
+file(GLOB source "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
+add_library(trashbin ${source})
+target_link_libraries(trashbin PUBLIC camera classifier serial)
+target_include_directories(trashbin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+install(TARGETS trashbin DESTINATION ${CMAKE_SOURCE_DIR}/install/lib)
+
+if(TEST)
+    if(TEST_TRASHBIN)
+        add_executable(test_trashbin test/test.cpp)
+        # target_include_directories(test_trashbin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_link_libraries(test_trashbin PUBLIC trashbin)
+        add_test(NAME test_trashbin COMMAND test_trashbin)
+        install(TARGETS test_trashbin DESTINATION ${CMAKE_SOURCE_DIR}/install/test)
+    endif()
+endif()
+
+message("build module trashbin succeed!")

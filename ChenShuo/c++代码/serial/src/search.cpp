@@ -5,12 +5,12 @@
 
 std::vector<std::string> Serial::autoSearch(){
     std::vector<std::string> ret;
-    DIR* dir = opendir("/tty/");
+    DIR* dir = opendir("/dev/");
     if (!dir) SERIAL_ERROR("打开目录失败！");
     dirent* ent;
-    while (!(ent = readdir(dir))){
+    while (ent = readdir(dir)){
         if(!strncmp(ent->d_name,"ttyUSB",6)){
-            ret.push_back(strcat("/dev/",ent->d_name));
+            ret.push_back("/dev/"+std::string(ent->d_name));
         }
     }
     assert(!ret.empty() && "找不到串口！");
