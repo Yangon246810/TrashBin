@@ -1,9 +1,9 @@
 #include "trashbin.hpp"
 
-FrameList::FrameList() : head(nullptr), tail(nullptr) {
+TrashBin::FrameList::FrameList() : head(nullptr), tail(nullptr) {
                                    };
 
-FrameList::~FrameList()
+TrashBin::FrameList::~FrameList()
 {
     Frame *processed_frame = head;
     Frame *next_processed_frame;
@@ -17,7 +17,7 @@ FrameList::~FrameList()
     tail = nullptr;
 }
 
-void FrameList::append(Frame *NewFrame)
+void TrashBin::FrameList::append(Frame *NewFrame)
 {
     assert(NewFrame->lastFrame == nullptr && "前节点不为空");
     assert(NewFrame->nextFrame == nullptr && "后节点不为空");
@@ -34,7 +34,7 @@ void FrameList::append(Frame *NewFrame)
     }
 }
 
-Frame *FrameList::pop()
+TrashBin::Frame * TrashBin::FrameList::pop()
 {
     assert(head->lastFrame == nullptr && "头节点有前节点");
     if (!head)

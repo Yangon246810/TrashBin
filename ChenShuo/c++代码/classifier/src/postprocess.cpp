@@ -23,6 +23,7 @@ std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, 
     for (int i = 0; i < groupNum; i++)
     {
         Result temp;
+        // tensorrt 内部已经自动把占比转成原来的尺寸对应数据(640*640)了，不需要再额外操作
         temp.x = temp_output[i + 0 * groupNum];
         temp.y = temp_output[i + 1 * groupNum];
         temp.w = temp_output[i + 2 * groupNum];

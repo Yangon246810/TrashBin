@@ -17,7 +17,8 @@ public:
     ~Classifier();
     bool init(const char *InputName, const char *OutputName);
     std::vector<Result> getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit);
-    void drawResults(std::vector<Result> Results, const cv::Mat &RawImg);
+    void drawResults(std::vector<Result> Results, cv::Mat &RawImg);
+    void showResults(std::vector<Result> Results, const cv::Mat &RawImg);
     static bool buildEngineFromOnnx(const std::string &OnnxFilePath, const std::string &EngineSavePath);
     static float iou(const Result &Result1, const Result &Result2);
 

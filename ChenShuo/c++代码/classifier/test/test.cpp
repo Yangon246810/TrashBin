@@ -13,7 +13,7 @@ int main(int argc, char **argv)
     [TENSORRT]Input 0: images
     [TENSORRT]Output 0: output0
     */
-
+    //! 用绝对路径！！！
     cv::Mat test_img = cv::imread("classifier/test/test.png");
     Classifier myclassifier = Classifier("images","output0",test_img.cols,test_img.rows,"classifier/test/test.engine",
     "classifier/test/labels.txt");

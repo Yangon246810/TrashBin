@@ -130,7 +130,7 @@ std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, con
     return std::move(ret);
 }
 
-void Classifier::drawResults(std::vector<Result> Results, const cv::Mat &RawImg)
+void Classifier::showResults(std::vector<Result> Results, const cv::Mat &RawImg)
 {
     cv::Mat temp;
     cv::resize(RawImg, temp, cv::Size(640, 640));
@@ -143,4 +143,15 @@ void Classifier::drawResults(std::vector<Result> Results, const cv::Mat &RawImg)
     cv::imshow("results", temp);
     while (cv::waitKey() != 'q')
         ;
+}
+
+void Classifier::drawResults(std::vector<Result> Results, cv::Mat &RawImg)
+{
+    cv::resize(RawImg, RawImg, cv::Size(640, 640));
+    for (auto result : Results)
+    {
+        cv::putText(RawImg, labels[static_cast<int>(result.id)], cv::Point(result.x, result.y), 1, 1, cv::Scalar(255, 255, 255));
+        cv::circle(RawImg, cv::Point(result.x, result.y), 2, cv::Scalar(255, 255, 255), 2);
+        cv::rectangle(RawImg, cv::Point2f(result.x - result.w / 2.f, result.y - result.h / 2.f), cv::Point2f(result.x + result.w / 2.f, result.y + result.h / 2.f), cv::Scalar(255, 255, 255), 2);
+    }
 }

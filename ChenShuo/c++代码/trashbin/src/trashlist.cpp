@@ -1,9 +1,9 @@
 #include "trashbin.hpp"
 
-TrashList::TrashList() : head(nullptr), tail(nullptr) {
+TrashBin::TrashList::TrashList() : head(nullptr), tail(nullptr) {
                                    };
 
-TrashList::~TrashList()
+TrashBin::TrashList::~TrashList()
 {
     Trash *processed_trash = head;
     while (processed_trash)
@@ -16,7 +16,7 @@ TrashList::~TrashList()
     tail = nullptr;
 }
 
-void TrashList::append(Trash *NewTrash)
+void TrashBin::TrashList::append(Trash *NewTrash)
 {
     assert(NewTrash->lastTrash == nullptr && "前节点不为空");
     assert(NewTrash->nextTrash == nullptr && "后节点不为空");
@@ -33,7 +33,7 @@ void TrashList::append(Trash *NewTrash)
     }
 }
 
-Trash *TrashList::pop()
+TrashBin::Trash *TrashBin::TrashList::pop()
 {
     assert(head->lastTrash == nullptr && "头节点有前节点");
     if (!head)
