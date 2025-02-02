@@ -53,7 +53,7 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
 
     //! 运行脚本可求最优参
     pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, 1 << 26); // 64MiB
-    temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (26 - 20)) + std::string("MB")).c_str());
+    temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (27 - 20)) + std::string("MB")).c_str());
 #ifdef FP16
     pconfig->setFlag(nvinfer1::BuilderFlag::kFP16);
     temp_logger.log(CLogger::Severity::kINFO, "平台支持FP16精度，已使用");
@@ -75,7 +75,7 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         return false;
     }
 
-    std::ofstream engine_file(EngineSavePath, std::ios::out | std::ios::binary);
+    std::ofstream engine_file(EngineSavePath, std::ios::in | std::ios::binary);
     if (!engine_file)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法打开engine保存地址");

@@ -5,10 +5,9 @@
 *.png
 *.jpeg
 *.engine
-*.onnx
 
 build
-runs*
+runs
 install
 
 .idea
@@ -18,8 +17,6 @@ install
 !CMakeLists.txt
 
 !ChenShuo/c++代码/ref/labels.txt
-!ChenShuo/c++代码/ref/model.engine
-!ChenShuo/c++代码/ref/model.onnx
+!ChenShuo/c++代码/ref/test.engine
 
 ChenShuo/python源代码（包括训练代码）/train/dataset
-

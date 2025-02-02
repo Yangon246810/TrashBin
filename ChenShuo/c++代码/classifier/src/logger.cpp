@@ -26,7 +26,7 @@ void Classifier::CLogger::log(Severity severity, char const *msg) noexcept
         break;
     case Severity::kVERBOSE:
         // 如果嫌输出太多试着注释这一行
-        std::cout << WHITE << "[TENSORRT]" << msg << RESET << std::endl;
+        // std::cout << WHITE << "[TENSORRT]" << msg << RESET << std::endl;
         break;
     }
 }

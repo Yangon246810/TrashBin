@@ -91,8 +91,8 @@ private:
     std::atomic<bool> isStandby;
     std::atomic<bool> isRun;
     std::atomic<bool> isFull;
-    std::atomic<int> mode;
-    std::atomic<int> lastMode;
+    std::atomic<bool> isWarning;
+    std::atomic<bool> isWarned;
 
     Camera camera;
     cv::VideoCapture testVideo;

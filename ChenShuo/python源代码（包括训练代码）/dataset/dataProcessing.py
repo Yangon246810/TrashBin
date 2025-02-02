@@ -22,7 +22,7 @@ def transformer(input_path,output_path):
                     file.write('\n')
                 else:
                     first = False
-                idx = shape["label"]
+                idx = shape["group_id"]
                 if idx == "None":
                     continue
                 corner_points = shape["points"]
@@ -163,7 +163,6 @@ def verifier(img_path,label_path):
     @brief 检测标的数据集是否正确
     @param input_path: 图片文件
     @param output_path: 标签txt文件
-    @note 按n下一帧，按q标记该图片（在当前文件夹下生成一个extra.txt并记录其中），注意会重复记录
     """
     img = cv2.imread(img_path)
     with open(label_path,'r') as file:
@@ -197,7 +196,6 @@ def verifier_of_batch_processing(imgs_path,labels_path):
     @brief 检测标的数据集是否正确
     @param imgs_path: 图片文件夹
     @param labels_path: 标签txt文件夹
-    @note 按n下一帧，按q标记该图片（在当前文件夹下生成一个extra.txt并记录其中），注意会重复记录
     """
     if not os.path.exists(imgs_path):
         raise FileNotFoundError("图像文件夹不存在")
@@ -219,7 +217,7 @@ def sorter(output_path,*input_paths):
     @brief 整合零散数据集，并接受后续增加的数据集
     @param output_path: 输出数据集文件夹，路径不存在会自动构建，而且会自动生成底下的imgs和labels
     @param input_paths: 输入数据集文件夹，接受多个参数
-    @note 接收增加一整个数据集但不接受一个已经处理了一半的数据集，必须叫imgs和new_labels
+    @note 接收增加一整个数据集但不接受一个已经处理了一半的数据集
     """
     if not os.path.exists(output_path):
         os.makedirs(output_path)
@@ -252,7 +250,7 @@ def sorter(output_path,*input_paths):
 def shuffler(imgs_path, labels_path, output_path):
     """
     @brief 将一套imgs和labels打乱
-    @param imgs_path: 输入的图片文件夹
+    @param imgs_path: 输入的json文件文件夹
     @param labels_path: 输入的txt文件夹
     @param output_path: 输出的新数据集文件夹
     @note 输入的两个文件里只能有形如1.jpg或0.txt的形式的文件才会生效，记得里面的文件要先一一对应！不对应会导致断言失败，会报错
@@ -357,12 +355,6 @@ def fixer_of_batch_processing(imgs_path,labels_path,format="json"):
             fixer(os.path.join(imgs_path,img),os.path.join(labels_path,prefix+'.json'),format)
 
 def yolo_formater(img_path,label_path,new_label_path):
-    """
-    @brief 将数据转成yolo模式
-    @param img_path: 输入的图片文件
-    @param label_path: 输入的txt文件
-    @param new_label_path: 输出的新txt文件
-    """
     img = cv2.imread(img_path)
     h = img.shape[0]
     w = img.shape[1]
@@ -385,12 +377,6 @@ def yolo_formater(img_path,label_path,new_label_path):
             label.write(f"{int(idx)} {yolo_x} {yolo_y} {yolo_w} {yolo_h}")
 
 def yolo_formater_of_batch_processing(imgs_path,labels_path,new_labels_path):
-    """
-    @brief 将数据集转成yolo模式
-    @param imgs_path: 输入的图片文件夹
-    @param labels_path: 输入的txt文件夹
-    @param new_labels_path: 输出的新txt文件夹
-    """
     if not os.path.exists(new_labels_path):
         os.makedirs(new_labels_path)
     labels = sorted([os.path.splitext(label)[0] for label in os.listdir(labels_path)])
@@ -422,14 +408,6 @@ def filter_of_batch_processing(labels_path):
         filter(os.path.join(labels_path,label_path))
 
 def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
-    """
-    @brief 将数据集分成train集和val集
-    @param imgs_path: 输入的图片文件夹
-    @param labels_path: 输入的txt文件夹
-    @param output_path: 输出的数据集路径，不存在会创建文件夹
-    @param train_prop: train集占比，默认0.9
-    @note 貌似有bug会出现val集图片不转移的状况，待测试修复
-    """
     labels = sorted([os.path.splitext(label)[0] for label in os.listdir(labels_path)])
     imgs = sorted([os.path.splitext(img)[0] for img in os.listdir(imgs_path)])
     assert labels == imgs,"标签和图片不完全匹配！"
@@ -466,35 +444,23 @@ def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
 
 if __name__ == "__main__":
     pass
+    spliter("/ChenShuo/python源代码（包括训练代码）/dataset/总数据集/imgs",
+            "/ChenShuo/python源代码（包括训练代码）/dataset/总数据集/new_labels", "/home/shuo/Desktop/test/trash_classification/ChenShuo/train/dataset", 0)
     # finder_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/imgs",
     #                            "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/new_labels",8, False)
-    # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/label1",
-    #                                 "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1")
+    # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/json",
+    #                                 "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
     # filter_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
     # fixer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
     #             "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/json","json")
-    # deleter("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/imgs",
-    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1")
-    # verifier_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/imgs",
-    #                              "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1")
-    # yolo_formater_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/imgs",
-    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1",
-    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/new_labels")
-    # sorter("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset",
-    #        "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset1",
-    #        "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset2",
-    #        "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset3")
-    # shuffler("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset/imgs","/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset/new_labels"
-    #          ,"/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/sum")
-    # spliter("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/sum/imgs",
-    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/sum/new_labels",
-    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/dataset",0.95)
+    # deleter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
+    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
+    # verifier_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs",
+    #                              "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/new_labels")
 
-
-
-
-
-
-
-
-
+    # yolo_formater_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
+    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels",
+    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
+    # shuffler("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/sum/images","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/sum/labels"
+    #          ,"/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集")
+    # sorter("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/sum","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/多垃圾/train","/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/多垃圾/val")
