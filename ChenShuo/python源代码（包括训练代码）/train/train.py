@@ -1,25 +1,30 @@
+from sympy import false
+from torchgen.api.python import argument
 from ultralytics import YOLO
 import cv2
 
 model = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/model.yaml")
-model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/runs/train/exp/weights/best.pt')
-# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/train/data.yaml',
+model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/runs1/train/exp/weights/best.pt')
+# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/data.yaml',
 #             imgsz=640,
 #             epochs=10,
-#             batch=8,
-#             workers=12,
+#             batch=32,
+#             workers=14,
 #             device='cuda',
-#             optimizer='SGD',
-#             close_mosaic=10,
-#             resume=False,
-#             project='runs/train',
+#             optimizer='Adam',
+#             close_mosaic=3,
+#             resume=True,
+#             project='runs2/train',
 #             name='exp',
 #             single_cls=False,
-#             cache=False,
+#             cache=True,
 #             exist_ok = True,
 #             lr0 = 0.001,
+#             lrf = 0.01,
 #             cls=2,
-#             pretrained=True
+#             augment=False,
+#             pretrained=True,
+#             amp=True
 # )
 
 # video = cv2.VideoCapture("/home/shuo/Desktop/test/trash_classification/ChenShuo/train/2.mp4")

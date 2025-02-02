@@ -11,6 +11,7 @@
 #define FULLYLOADED "m"
 #define UNLOADED "u"
 #define STOP "s"
+#define SINGLE "q"
 
 #define HARMFUL "1"
 #define KITCHEN "2"
