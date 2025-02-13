@@ -41,6 +41,7 @@ public:
         inline Trash *getTail() { return tail; }
 
         void append(Trash *NewTrash);
+        void show();
         Trash *pop();
     } trashList;
 
@@ -74,27 +75,30 @@ public:
 
     TrashBin();
     TrashBin(const std::string &TestVideoPath);
-    void fetchImg();
+    void fetchImg(const float &ExposureTime, const float &Gain, const float &Gamma);
     void fetchTestImg();
     void classify(const char *InputName, const char *OutputName, const std::string &EngineSavePath,
                   const std::string &ClassSavePath, const float &nms_limit, const float &conf_limit);
-    void match(const float &MatchIouLimit, const float &MatchDistanceLimit, const float &MatchMaxAreaPro, const float &MatchMinAreaPro);
+    void match(const float &MatchIouLimit1, const float &MatchDistanceLimit1, const float &MatchMaxAreaPro1, const float &MatchMinAreaPro1,
+               const float &MatchIouLimit2, const float &MatchDistanceLimit2, const float &MatchMaxAreaPro2, const float &MatchMinAreaPro2);
     void message(const std::string &TtyName, const speed_t &BaudRate);
     void display(const std::string &DisplayVideoPath);
     void run();
     ~TrashBin();
 
 private:
+    // cv::CommandManager pParser;
     std::shared_mutex frameListMutex;
     std::shared_mutex trashListMutex;
 
+    std::atomic<bool> isInit;
     std::atomic<bool> isStandby;
     std::atomic<bool> isRun;
     std::atomic<bool> isFull;
     std::atomic<int> mode;
     std::atomic<int> lastMode;
 
-    Camera camera;
+    Camera *camera;
     cv::VideoCapture testVideo;
     cv::VideoCapture displayVideo;
     int rawW;
