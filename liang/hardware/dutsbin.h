@@ -26,6 +26,7 @@ extern int sound_detect;
 void initQueue(Queue* q);
 bool isQueueEmpty(Queue* q);
 bool enqueue(Queue* q, char garbage);
+int getQueueSize(Queue* q); 
 void normal(void);
 void warning(void);
 

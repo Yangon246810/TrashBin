@@ -2,7 +2,7 @@
 #define __laser_H__
 #include "main.h"
 
-#define MAX_LASER_DISTENCE			144										//激光模块检测到的最小正常距离，小于这个距离代表有垃圾
+#define MAX_LASER_DISTENCE			172										//激光模块检测到的最小正常距离，小于这个距离代表有垃圾
 //extern uint8_t count;
 
 ///* IO操作 */
