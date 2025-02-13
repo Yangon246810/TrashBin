@@ -2,12 +2,22 @@
 #include <CameraParams.h>
 #include <MvCameraControl.h>
 #include "logger.hpp"
+#include "thread"
 // TODO 超时机制
-#define MV_JUDGE_OK(x) \
-    do                 \
-    {                  \
-    } while (x != MV_OK)
-
+#define MV_JUDGE_OK(x)                                                  \
+    while (true)                                                        \
+    {                                                                   \
+        bool ret = x;                                                   \
+        if (ret == MV_OK)                                               \
+            break;                                                      \
+        else                                                            \
+        {                                                               \
+            std::ostringstream temp;                                    \
+            temp << "错误码：" << std::hex << ret;                       \
+            CAMERA_ERROR(temp.str());                                         \
+            std::this_thread::sleep_for(std::chrono::milliseconds(20)); \
+        }                                                               \
+    }
 class Camera
 {
 public:
@@ -18,6 +28,17 @@ public:
     cv::Mat getOneFrame();
     bool stop();
     bool close();
+    inline void setGamma(const float &Gamma)
+    {
+        MV_JUDGE_OK(MV_CC_SetFloatValue(camHandle, "Gamma", Gamma));
+    };
+    inline void getGamma(float &Gamma)
+    {
+        MVCC_FLOATVALUE *temp = new MVCC_FLOATVALUE();
+        MV_JUDGE_OK(MV_CC_GetFloatValue(camHandle, "Gamma", temp));
+        Gamma = temp->fCurValue;
+    };
+
     inline void setExposureTime(const float &ExposureTime)
     {
         MV_JUDGE_OK(MV_CC_SetFloatValue(camHandle, "ExposureTime", ExposureTime));
@@ -55,7 +76,7 @@ public:
         MV_JUDGE_OK(MV_CC_GetIntValue(camHandle, "Width", temp));
         Width = temp->nCurValue;
     };
-    
+
     //! 自动曝光才有亮度的，没必要
     // inline void setBrightness(const int &Brightness)
     // {
@@ -68,7 +89,7 @@ public:
     //     MV_JUDGE_OK(MV_CC_GetIntValue(camHandle, "Brightness", temp));
     //     Gain = temp->nCurValue;
     // };
-    
+
     //! 白平衡参数的写入有问题，不可用（鉴于目前没有白平衡的需要加上不知道是不是自动白平衡导致的莫名变绿，索性不引接口了）
     // inline void setWhiteBalance(const unsigned int &Red, const unsigned int &Green, const unsigned int &Blue)
     // {

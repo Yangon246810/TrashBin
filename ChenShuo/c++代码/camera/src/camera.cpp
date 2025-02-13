@@ -19,6 +19,8 @@ bool Camera::open()
         MV_JUDGE_OK(MV_CC_SetEnumValue(camHandle, "ExposureMode", MV_EXPOSURE_MODE_TIMED));
         MV_JUDGE_OK(MV_CC_SetEnumValue(camHandle, "ExposureAuto", MV_EXPOSURE_AUTO_MODE_OFF));
         MV_JUDGE_OK(MV_CC_SetEnumValue(camHandle, "GainAuto", MV_GAIN_MODE_OFF));
+        MV_JUDGE_OK(MV_CC_SetBoolValue(camHandle, "GammaEnable", true));
+        MV_JUDGE_OK(MV_CC_SetEnumValue(camHandle, "GammaSelector", MV_GAMMA_SELECTOR_USER));
         MV_JUDGE_OK(MV_CC_SetEnumValue(camHandle, "BalanceWhiteAuto", MV_BALANCEWHITE_AUTO_OFF));
         return true;
     }

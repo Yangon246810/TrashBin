@@ -47,6 +47,7 @@ Serial::~Serial()
 bool Serial::sendData(const char *data, int size)
 {
     ssize_t send_data = write(fd, data, size);
+    tcflush(fd, TCOFLUSH);
     if (send_data != size)
     {
         if (errno == EAGAIN || errno == EWOULDBLOCK)
@@ -74,6 +75,7 @@ bool Serial::sendData(const char *data, int size)
 bool Serial::receiveData(char *data, int size)
 {
     ssize_t receive_data = read(fd, data, size);
+    tcflush(fd, TCIFLUSH);
     if (receive_data <= 0)
         return false;
     else
@@ -85,7 +87,8 @@ bool Serial::receiveData(char *data, int size)
 
 bool Serial::blockSend(const char *data, int size, std::chrono::milliseconds timeout)
 {
-    while(!sendData(data, size));
+    while (!sendData(data, size))
+        ;
     auto start = std::chrono::high_resolution_clock::now();
     char temp[size + 1];
     while (1)

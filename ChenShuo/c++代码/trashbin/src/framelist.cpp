@@ -7,7 +7,7 @@ TrashBin::FrameList::~FrameList()
 {
     Frame *processed_frame = head;
     Frame *next_processed_frame;
-    while (!processed_frame)
+    while (processed_frame)
     {
         next_processed_frame = processed_frame->nextFrame;
         delete processed_frame;
