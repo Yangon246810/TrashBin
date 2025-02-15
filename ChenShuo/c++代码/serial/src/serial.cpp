@@ -37,6 +37,7 @@ Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
         exit(-1);
     }
     tcflush(fd, TCIFLUSH);
+    tcflush(fd, TCOFLUSH);
 }
 
 Serial::~Serial()
