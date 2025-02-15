@@ -86,25 +86,51 @@ namespace label
                 l.number = std::stoi(image);
             };
         };
+        struct ParamaterLists
+        {
+            int maxDequeSize = 10;
+            int maxFrameNumber = 100;
+            int midFrameNumber = 0;
+            bool isWritingImage = false;
+            bool isManulCalibrateVelocity = false;
+            friend void to_json(nlohmann::json &j, const ParamaterLists &p) 
+            {
+                j = nlohmann::json{
+                    {"stableFrameNumber", p.maxDequeSize},
+                    {"getVelovityFromFrameNumber", p.maxFrameNumber},
+                    {"midFrameBetweenTwoImage", p.midFrameNumber},
+                    {"isWritingImage", p.isWritingImage},
+                    {"isManulCalibrateVelocity", p.isManulCalibrateVelocity}};
+            };
+            friend void from_json(const nlohmann::json &j, ParamaterLists &p) {
+                j.at("stableFrameNumber").get_to(p.maxDequeSize);
+                j.at("getVelovityFromFrameNumber").get_to(p.maxFrameNumber);
+                j.at("midFrameBetweenTwoImage").get_to(p.midFrameNumber);
+                j.at("isWritingImage").get_to(p.isWritingImage);
+                j.at("isManulCalibrateVelocity").get_to(p.isManulCalibrateVelocity);
+            };
+        };
+        static void continueLabelJson(const std::string &folderName, const std::string videoName, const ContinueLabel::ParamaterLists &paramater);
+        static void continueLabelJson(const std::string &folderName, const ContinueLabel::ParamaterLists &paramater);
 
-        static void continueLabelJson(const std::string &folderName, const std::string videoName);
-        static void continueLabelJson(const std::string &folderName);
+        static void videoToFrames(const std::string &folderName, const std::string videoName, const ContinueLabel::ParamaterLists &paramater);
 
-        static void videoToFrames(const std::string &folderName, const std::string videoName, int midFramesNumber = 0);
+        static bool readParamaterLists(ParamaterLists & p);
+        static void writingParamaterLists(const ContinueLabel::ParamaterLists &paramater);
 
     private:
         static void movingRect(cv::Rect2d &rect, const cv::Point2d &velocity);
         static int checkLabelImageLegal(ContinueLabel::LabelImage &potentialLabelImage);
 
         static bool readLabelJson(LabelImage &l, const std::string &jsonName);
-        static void writeLabelJson(const LabelImage &l, const int mode = 0);
+        static void writeLabelJson(const LabelImage &l, bool isWritingImage);
 
-        static cv::Point2d velocityOFConveyor(cv::VideoCapture &inputVedio);
-        static cv::Point2d velocityOFConveyor(void);
+        static cv::Point2d velocityOFConveyor(cv::VideoCapture &inputVedio, const ContinueLabel::ParamaterLists &paramater);
+        static cv::Point2d velocityOFConveyor(const ContinueLabel::ParamaterLists & paramater);
+        
 
         static void showLabelImage(const LabelImage &l);
 
-    private:
     };
 
 }; // namespace label
