@@ -70,6 +70,7 @@ void motor_enable()
 // 1.8度，4细分，800个脉冲转一圈,选择均为绝对位置模式
 void motor_setangle(double angle)
 {
+	
 	if(angle==0)
 	{
 																			// |  速度  |     |      脉冲数      |
@@ -95,6 +96,7 @@ void motor_setangle(double angle)
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		
 	}
+	
 }
 
 void motor_buttom_test()

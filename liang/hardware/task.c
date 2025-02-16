@@ -50,21 +50,22 @@
 // B13---SCL(À¶É«)
 // B10---SDA(ÂÌÉ«)
 // ÊÕµ½ĞÅºÅ£¬µÚÒ»¸öµç»úÍ£Ö¹£¬Ò»¶ÎÊ±¼äÖ®ºóÔÙÔËĞĞ
-#define   putter_period					20																		// ÍÆ¸ËÔËĞĞÊ±¼ä£¬µ¥Î»ÎªÃë
-#define 	SAMPLE_COUNT 					50 																		// ³¬Éù²¨Ä£¿éÁ¬Ğø²ÉÑù´ÎÊı	
+#define   putter_period					5//20																		// ÍÆ¸ËÔËĞĞÊ±¼ä£¬µ¥Î»ÎªÃë
+#define 	SAMPLE_COUNT 					20 																		// ³¬Éù²¨Ä£¿éÁ¬Ğø²ÉÑù´ÎÊı	
 
 int now=0;																														// ¼ÇÂ¼µ±Ç°À¬»øÍ°µÄÎ»ÖÃ	
 uint16_t idle_count=0;																								// ¿ÕÏĞÈÎÎñ¼ÆÊı£¬ÓÃÓÚ¼ÆËã³¬Éù²¨¼ì²âÔËĞĞµÄÊ±¼ä
 uint16_t laser_distence=0;																						// ¼¤¹â´«¸ĞÆ÷¼ì²âµÄ¾àÀë
 uint16_t min_laser_distence=200;																			// ¼¤¹â´«¸ĞÆ÷¼ì²âµ½µÄ×îĞ¡¾àÀë£¬µ÷ÊÔÓÃ	
 uint16_t min_sound_distence;
+uint16_t last_laser_distance;
 uint16_t cnt1=0;																											// µç»úÍ£Ö¹¼ÆÊıµÄ
 uint16_t state=0;																											// µç»úÍ£Ö¹±êÖ¾Î»
 uint16_t working=0;																										// ÊÇ·ñ½øÈë¹¤×÷×´Ì¬
 uint8_t below_threshold_count = 0;  																	// ³¬Éù²¨Ä£¿é¼ÇÂ¼Á¬ĞøĞ¡ÓÚãĞÖµµÄ´ÎÊı
 int full=0;																														// ÂúÔØ±êÖ¾Î»
 int putter_count=0;																										// ÓÃÀ´¼ÆËãÍÆ¸ËµÄÔËĞĞÊ±¼äµÄ
-
+int queue_num;
 // ¿ÕÏĞ×´Ì¬ÏÂÕı³£ÅÜµÄÈÎÎñ
 void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½ÓÊÜÊı×éÇå¿ÕÔòÔÚÕâ¸öÈÎÎñÖĞÍê³É
 {
@@ -117,6 +118,7 @@ void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½
 //		{
 //			idle_count=0;																										// ¼ÆÊıÖÃ0
 //			now+=90;																												// ÏÂÒ»¸öÍ°
+//			below_threshold_count = 0;
 //			if(now>300)
 //			{now=0;}
 //			motor_setangle(now);
@@ -146,7 +148,7 @@ void task_normal(void)
 	{
 		
 			normal();																												// ½øÈëÕı³£Ä£Ê½
-			if(garbage=='0')																								// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
+			if(garbage=='0'&&isQueueEmpty(&rubbish)==true)																								// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
 			{
 				working=0;
 				idle_count=0;
@@ -170,7 +172,7 @@ void task_waining(void)
 			 motor_setspeed2(900,59999);																						// µç»ú2ËÙ¶È±äÂı
 			 motor_stop1();																													// ´«ËÍ´ø1Ò»Ö±Í£Ö¹
 			 warning();																															// ¾¯¸æÄ£Ê½ÔËĞĞº¯Êı£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
-			if(garbage=='0')																												// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
+			if(garbage=='0'&&isQueueEmpty(&rubbish)==true)																												// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
 			{
 				warnning=0;	
 				idle_count=0;
@@ -219,7 +221,7 @@ void task_sound(void)
 {
 	if(full==1)
 	{return;}
-	sound_distense_get();	
+//	sound_distense_get();	
 	if(distance_Real<min_sound_distence)
 	{min_sound_distence=distance_Real;}
 	
@@ -247,9 +249,8 @@ void task_uart(void)
 {
 	if(full==1)
 	{return;}
-	static int queue_num;
-		queue_num=getQueueSize(&rubbish);
-		Vofa_data(distance_Real,min_sound_distence,laser_distence, min_laser_distence,queue_num, 0);
+	queue_num=getQueueSize(&rubbish);
+//	Vofa_data(distance_Real,min_sound_distence,laser_distence, min_laser_distence,queue_num,0);
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -291,6 +292,8 @@ void task_oled(void)
 			HAL_GPIO_WritePin(GPIOB,GPIO_PIN_1,GPIO_PIN_RESET);
 			full=0;																																					// ÍË³öÂúÔØÄ£Ê½
 			putter_count=0;																																	// ÖØÖÃ¼ÆÊı
+			motor_setspeed1(500,19999);
+			motor_setspeed2(500,19999);
 			HAL_UART_Transmit(&huart1, (uint8_t *)"u",1, HAL_MAX_DELAY);										// ½â³ıÂúÔØ·¢u
 		}
 	}
@@ -314,6 +317,7 @@ void task_vision(void)
 	{
 		
 //		 HAL_UART_Transmit(&huart2, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
+		motor_setangle(0);
 	}
 		
 }
@@ -326,11 +330,14 @@ void task_laser(void)
 	// HAL_UART_Transmit(&huart1, (uint8_t *)"in laser\n",sizeof("in laser\n"), HAL_MAX_DELAY);
 	#if(USE_LASER)
 	HAL_TIM_Base_Stop_IT(&htim9);	
+	
 	laser_run();
+	
 	if(laser_distence<min_laser_distence&&laser_distence!=0)
 	{min_laser_distence=laser_distence;}
 	HAL_TIM_Base_Start_IT(&htim9);
 	#endif
+	
 }
 
 // ¶¨Ê±Æ÷ÖĞ¶Ï»Øµ÷º¯Êı

@@ -45,6 +45,4 @@ lajitong\task.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h
 lajitong\task.o: ..\hardware\laser.h
 lajitong\task.o: ..\hardware\init.h
 lajitong\task.o: ..\hardware\period.h
-lajitong\task.o: ../SYSTEM/delay/delay.h
-lajitong\task.o: ../SYSTEM/sys/mysys.h
-lajitong\task.o: ../Drivers/CMSIS/Include/core_cm4.h
+lajitong\task.o: ..\hardware\delay.h

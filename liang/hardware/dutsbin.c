@@ -72,7 +72,7 @@ bool dequeue(Queue* q, char* garbage) {
     q->front = (q->front + 1) % MAX_SIZE;
     q->size--;
 
-    finish=1;
+//    HAL_UART_Transmit(&huart2, (uint8_t *)"dequeue",sizeof("dequeue"), HAL_MAX_DELAY);
     return true;
 }
 
@@ -89,15 +89,15 @@ void normal(void)
 	{dequeue(&rubbish, &garbage);}																										// 垃圾数据出队
 	switch (garbage)
 	{
-		case'1':motor_setangle(Hazardous);break;																				// 有害垃圾
-		case'2':motor_setangle(Food);break;																							// 厨余垃圾
-		case'3':motor_setangle(Other);break;																						// 其他垃圾
-		case'4':motor_setangle(Recyclable);break;																				// 可回收垃圾
+		case'1':motor_setangle(Hazardous);now=Hazardous;break;																				// 有害垃圾
+		case'2':motor_setangle(Food);now=Food;break;																							// 厨余垃圾
+		case'3':motor_setangle(Other);now=Other;break;																						// 其他垃圾
+		case'4':motor_setangle(Recyclable);now=Recyclable;break;																				// 可回收垃圾
 		default:break;
 		
 	}
-					
-	if(laser_distence<MAX_LASER_DISTENCE&&finish==1)																							// 激光模块小于正常值，说明检测到垃圾							
+	HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);				
+	if(laser_distence<MAX_LASER_DISTENCE)																							// 激光模块小于正常值，说明检测到垃圾							
 	{	
 		
 		HAL_TIM_Base_Stop_IT(&htim9);																										// 延时等这个垃圾掉下去,大概1s
@@ -106,9 +106,9 @@ void normal(void)
 		while(i)				
 		{i--;}				
 		HAL_TIM_Base_Start_IT(&htim9);																									// 延时结束			
-//		HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);										// 发送‘f'
+		HAL_UART_Transmit(&huart2, (uint8_t *)"finish garbage", sizeof("finish garbage"), HAL_MAX_DELAY);										// 发送‘f'
 		garbage='0';																																		// 已经处理完这个垃圾
-		finish=0;
+		
 		
 	}
 	
@@ -140,14 +140,18 @@ void warning(void)
 					}
 					
 					motor_setspeed2(900,59999);																								// 电机转过去后再运行传送带2
-
-				if(laser_distence<MAX_LASER_DISTENCE)																				// 激光距离小于这个值，代表垃圾要进桶
-				{edge=1;}																																		// 这个标志位置一，代表激光距离小于正常值，即有垃圾挡住但是又没有掉下去
+				HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
+				if(laser_distence<MAX_LASER_DISTENCE&&edge==0)																				// 激光距离小于这个值，代表垃圾要进桶
+				{
+						edge=1;
+						HAL_UART_Transmit(&huart1,(uint8_t *)"one garbage is detcted by laser\n",sizeof("one garbage is detcted by laser\n"), HAL_MAX_DELAY);
+				}																																		// 这个标志位置一，代表激光距离小于正常值，即有垃圾挡住但是又没有掉下去
 		
 				if(edge==1)																																	// 如果有垃圾挡住激光模块但是还没有掉下去
 				{
 					if(laser_distence>MAX_LASER_DISTENCE)																			// 激光距离回到正常值，代表垃圾已经进桶
 					{
+						
 						HAL_TIM_Base_Stop_IT(&htim9);																						// 延时等这个垃圾掉下去,大概2s
 						int i=21474847;
 						i=i*2;
@@ -156,7 +160,9 @@ void warning(void)
 						HAL_TIM_Base_Start_IT(&htim9);																					// 延时结束
 						
 						if(garbage!='w'&&garbage!='0')
-//						{HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);}					// 没有差错就发送’f‘
+						{
+							HAL_UART_Transmit(&huart1,(uint8_t *)"one garbage is out\n",sizeof("one garbage is out\n"), HAL_MAX_DELAY);
+						}				
 						garbage='0';																														// 已经处理完这个垃圾
 						motor_stop2();																													// 第二层停止工作
 						HAL_TIM_Base_Stop_IT(&htim9);																						// 开始延时等电机转到新的垃圾桶
