@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.18) # 3.8开始支持cuda，建议3.20以上，
 set(CMAKE_CXX_STANDARD 17) # 有印象的最新特性是用到了17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_COMPILER "/usr/local/cuda-12/bin/nvcc")
-set(CMAKE_CUDA_HOST_COMPILER "/usr/bin/g++")
+set(CMAKE_CUDA_HOST_COMPILER "/usr/bin/g++-11")
 set(CMAKE_CUDA_ARCHITECTURES 80) # 50: Maxwell 80: Ampere
 set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
@@ -10,6 +10,9 @@ set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
 add_compile_definitions("NDEBUG")
 # set(CMAKE_BUILD_TYPE "Release") # 构建类型debug
+
+set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
+set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
 
 project(TrashClassification LANGUAGES CUDA CXX)
 
