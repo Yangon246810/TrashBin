@@ -149,6 +149,7 @@ static uint8_t demo_config_device(VL53L0X_DEV dev, uint8_t wmode)
  * @param       нч
  * @retval      нч
  */
+float Ldistance[5]={200,200,200,200,200};
 void laser_run(void)
 {
   
@@ -159,6 +160,15 @@ void laser_run(void)
         if(Status == VL53L0X_ERROR_NONE)
         {
             laser_distence = vl53l0x_data.RangeMilliMeter;
+						for(int i=0;i<4;i++)
+						{
+							Ldistance[i] = Ldistance[i+1];
+				
+						}
+						Ldistance[4] = (float)laser_distence;
+		
+
+						laser_distence =0.1*Ldistance[0] + 0.1*Ldistance[1] + 0.1*Ldistance[2] + 0.25*Ldistance[3] + 0.45*Ldistance[4];
             //printf("Distance: %d mm\r\n", data);
 //						HAL_UART_Transmit(&huart1, (uint8_t *)"get distence\n",sizeof("get distence\n"), HAL_MAX_DELAY);
 //					  sprintf(buffer, "%d", laser_distence);

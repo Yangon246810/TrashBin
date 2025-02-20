@@ -50,20 +50,22 @@
 // B13---SCL(À¶É«)
 // B10---SDA(ÂÌÉ«)
 // ÊÕµ½ĞÅºÅ£¬µÚÒ»¸öµç»úÍ£Ö¹£¬Ò»¶ÎÊ±¼äÖ®ºóÔÙÔËĞĞ
-#define   putter_period					20																		// ÍÆ¸ËÔËĞĞÊ±¼ä£¬µ¥Î»ÎªÃë
-	
+#define   putter_period					5//20																		// ÍÆ¸ËÔËĞĞÊ±¼ä£¬µ¥Î»ÎªÃë
+#define 	SAMPLE_COUNT 					20 																		// ³¬Éù²¨Ä£¿éÁ¬Ğø²ÉÑù´ÎÊı	
 
 int now=0;																														// ¼ÇÂ¼µ±Ç°À¬»øÍ°µÄÎ»ÖÃ	
 uint16_t idle_count=0;																								// ¿ÕÏĞÈÎÎñ¼ÆÊı£¬ÓÃÓÚ¼ÆËã³¬Éù²¨¼ì²âÔËĞĞµÄÊ±¼ä
 uint16_t laser_distence=0;																						// ¼¤¹â´«¸ĞÆ÷¼ì²âµÄ¾àÀë
-uint16_t min_laser_distence=200;																			// ¼¤¹â´«¸ĞÆ÷¼ì²âµ½µÄ×îĞ¡¾àÀë£¬µ÷ÊÔÓÃ															
+uint16_t min_laser_distence=200;																			// ¼¤¹â´«¸ĞÆ÷¼ì²âµ½µÄ×îĞ¡¾àÀë£¬µ÷ÊÔÓÃ	
+uint16_t min_sound_distence;
+uint16_t last_laser_distance;
 uint16_t cnt1=0;																											// µç»úÍ£Ö¹¼ÆÊıµÄ
 uint16_t state=0;																											// µç»úÍ£Ö¹±êÖ¾Î»
 uint16_t working=0;																										// ÊÇ·ñ½øÈë¹¤×÷×´Ì¬
-
+uint8_t below_threshold_count = 0;  																	// ³¬Éù²¨Ä£¿é¼ÇÂ¼Á¬ĞøĞ¡ÓÚãĞÖµµÄ´ÎÊı
 int full=0;																														// ÂúÔØ±êÖ¾Î»
 int putter_count=0;																										// ÓÃÀ´¼ÆËãÍÆ¸ËµÄÔËĞĞÊ±¼äµÄ
-
+int queue_num;
 // ¿ÕÏĞ×´Ì¬ÏÂÕı³£ÅÜµÄÈÎÎñ
 void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½ÓÊÜÊı×éÇå¿ÕÔòÔÚÕâ¸öÈÎÎñÖĞÍê³É
 {
@@ -75,11 +77,10 @@ void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½
 			// HAL_UART_Transmit(&huart1, (uint8_t *)"motor_stop1\n",sizeof("motor_stop1\n"), HAL_MAX_DELAY);
 			if(usart1_buffer[0]=='w')																				// Èç¹ûÓĞ¾¯¸æ
 			{
-
 				warnning=1;																										// ½øÈë¾¯¸æÄ£Ê½£¬µç»ú1Ò»Ö±Í£Ö¹			
 				motor_setspeed2(900,59999);																					// µç»ú2ËÙ¶È±äÂı
 			}
-			else if(usart1_buffer[0]!='w')																	// Ã»ÓĞ¾¯¸æ£¬½øÈëÕı³£Ä£Ê½
+			else if(usart1_buffer[0]!='w'&&usart1_buffer[0]!='q')																	// Ã»ÓĞ¾¯¸æ£¬½øÈëÕı³£Ä£Ê½
 			{
 				cnt1=0;state=0;																								// ÏÂÃæ¼¸ĞĞ£ºµç»ú1Í£Ö¹Ò»¶ÎÊ±¼äºóÆô¶¯
 				__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
@@ -87,6 +88,15 @@ void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½
 				working=1;																										// Ã»ÓĞ¾¯¸æ¾Í½øÈë¹¤×÷×´Ì¬
 				
 			}
+			else if(usart1_buffer[0]=='q')																	// Ã»ÓĞ¾¯¸æ£¬½øÈëÕı³£Ä£Ê½
+			{
+				cnt1=0;state=0;																								// ÏÂÃæ¼¸ĞĞ£ºµç»ú1Í£Ö¹Ò»¶ÎÊ±¼äºóÆô¶¯
+				__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
+				HAL_TIM_Base_Start_IT(&htim4);  // ¿ªÊ¼¼ÆÊ±
+																														// Ã»ÓĞ¾¯¸æ¾Í½øÈë¹¤×÷×´Ì¬
+				
+			}
+			
 			usart1_buffer[0]=0;																							// Çå¿Õ´®¿ÚÊÕµ½µÄÀ¬»øĞÅÏ¢
 	}
 	/*
@@ -97,28 +107,29 @@ void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½
 	if(working==0&&warnning==0)																					// ¿ÕÏĞÄ£Ê½£¬ÖÜÆÚÎª10s
 	{
 		 
-		if(idle_count<1*1000/task_run_period)														// ÔÚÖÜÆÚÄÚ£¬³ÖĞø¼ì²â³¬Éù²¨¾àÀë
-		{
-			
-			idle_count++;
-			sound_distense_get();
-			
-		}
-		else
-		{
-			idle_count=0;																										// ¼ÆÊıÖÃ0
-			now+=90;																												// ÏÂÒ»¸öÍ°
-			if(now>300)
-			{now=0;}
-			motor_setangle(now);
-			HAL_TIM_Base_Stop_IT(&htim9);																		// ÑÓÊ±µÈµç»ú×ª¹ıÈ¥£¬´ó¸Å4s
-			int i=21474847;				
-			i=i*4;				
-			while(i)				
-			{i--;}				
-			HAL_TIM_Base_Start_IT(&htim9);																	// ÑÓÊ±½áÊø
-			
-		}
+//		if(idle_count<1*1000/task_run_period)														// ÔÚÖÜÆÚÄÚ£¬³ÖĞø¼ì²â³¬Éù²¨¾àÀë
+//		{
+//			
+//			idle_count++;
+//			sound_distense_get();
+//			
+//		}
+//		else
+//		{
+//			idle_count=0;																										// ¼ÆÊıÖÃ0
+//			now+=90;																												// ÏÂÒ»¸öÍ°
+//			below_threshold_count = 0;
+//			if(now>300)
+//			{now=0;}
+//			motor_setangle(now);
+//			HAL_TIM_Base_Stop_IT(&htim9);																		// ÑÓÊ±µÈµç»ú×ª¹ıÈ¥£¬´ó¸Å4s
+//			int i=21474847;				
+//			i=i*4;				
+//			while(i)				
+//			{i--;}				
+//			HAL_TIM_Base_Start_IT(&htim9);																	// ÑÓÊ±½áÊø
+//			
+//		}
 	}
 	
 		
@@ -131,11 +142,13 @@ void task_normal(void)
 	{return;}
 	if(working!=1)
 	{return;}
+	else if(warnning==1)
+	{return;}
 	else if(working==1)																									// ¹¤×÷£¬½øÈëÕı³£Ä£Ê½
 	{
 		
 			normal();																												// ½øÈëÕı³£Ä£Ê½
-			if(garbage=='0')																								// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
+			if(garbage=='0'&&isQueueEmpty(&rubbish)==true)																								// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
 			{
 				working=0;
 				idle_count=0;
@@ -159,6 +172,7 @@ void task_waining(void)
 			 motor_setspeed2(900,59999);																						// µç»ú2ËÙ¶È±äÂı
 			 motor_stop1();																													// ´«ËÍ´ø1Ò»Ö±Í£Ö¹
 			 warning();																															// ¾¯¸æÄ£Ê½ÔËĞĞº¯Êı£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
+			if(garbage=='0'&&isQueueEmpty(&rubbish)==true)																												// (¶ÓÁĞÎª¿Õ£¬²ÅÍË³öÕı³£Ä£Ê½)Ó¦¸ÃÊÇ¶ÓÁĞÎª¿Õ£¬²¢ÇÒ·¢fºó²ÅÍË³ö£¬·ñÔò²»»á·¢f£¬²¢ÇÒ¿ªÊ¼³¬Éù²¨Ì½²â
 			{
 				warnning=0;	
 				idle_count=0;
@@ -207,9 +221,24 @@ void task_sound(void)
 {
 	if(full==1)
 	{return;}
+//	sound_distense_get();	
+	if(distance_Real<min_sound_distence)
+	{min_sound_distence=distance_Real;}
+	
 	#if(USE_SOUND)
 		if(distance_Real<MAX_SOUND_DISTANCE)														// ½øÈëÂúÔØÄ£Ê½,ÆäËüËùÓĞÈÎÎñÍ£Ö¹
-		{full=1;putter_count=0;}
+		{
+			below_threshold_count++;
+			if (below_threshold_count >= SAMPLE_COUNT)
+			{
+         full=1;putter_count=0;
+         below_threshold_count = 0;  // ÖØÖÃ¼ÆÊıÆ÷
+      }
+		}
+		else 
+		{
+       below_threshold_count = 0;  // Èç¹û²ÉÑùÖµ´óÓÚãĞÖµ£¬ÖØÖÃ¼ÆÊıÆ÷
+     }
 	#endif
 	
 	
@@ -220,7 +249,8 @@ void task_uart(void)
 {
 	if(full==1)
 	{return;}
-//		Vofa_data(distance_Real,laser_distence, min_laser_distence, 6,0, 0);
+	queue_num=getQueueSize(&rubbish);
+//	Vofa_data(distance_Real,min_sound_distence,laser_distence, min_laser_distence,queue_num,0);
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -262,6 +292,8 @@ void task_oled(void)
 			HAL_GPIO_WritePin(GPIOB,GPIO_PIN_1,GPIO_PIN_RESET);
 			full=0;																																					// ÍË³öÂúÔØÄ£Ê½
 			putter_count=0;																																	// ÖØÖÃ¼ÆÊı
+			motor_setspeed1(500,19999);
+			motor_setspeed2(500,19999);
 			HAL_UART_Transmit(&huart1, (uint8_t *)"u",1, HAL_MAX_DELAY);										// ½â³ıÂúÔØ·¢u
 		}
 	}
@@ -284,7 +316,8 @@ void task_vision(void)
 	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)// ¹Ø»úĞÅºÅ
 	{
 		
-		 HAL_UART_Transmit(&huart2, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
+//		 HAL_UART_Transmit(&huart2, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
+		motor_setangle(0);
 	}
 		
 }
@@ -297,11 +330,14 @@ void task_laser(void)
 	// HAL_UART_Transmit(&huart1, (uint8_t *)"in laser\n",sizeof("in laser\n"), HAL_MAX_DELAY);
 	#if(USE_LASER)
 	HAL_TIM_Base_Stop_IT(&htim9);	
+	
 	laser_run();
-	if(laser_distence<min_laser_distence)
+	
+	if(laser_distence<min_laser_distence&&laser_distence!=0)
 	{min_laser_distence=laser_distence;}
 	HAL_TIM_Base_Start_IT(&htim9);
 	#endif
+	
 }
 
 // ¶¨Ê±Æ÷ÖĞ¶Ï»Øµ÷º¯Êı

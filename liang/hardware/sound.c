@@ -35,7 +35,7 @@ float distance3 = 0;
 float distance4 = 0;	
 
 float distance_Real;																									// 一系列滤波后得到的超声波距离
-float distance[5];																										// 超声波距离平滑滤波数组
+float distance[5]={100,100,100,100,100};																										// 超声波距离平滑滤波数组
 
 uint32_t capture_Buf[3] = {0};   																			// 存放计数值
 uint8_t capture_Cnt = 0;    																					// 状态标志位

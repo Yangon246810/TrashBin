@@ -32,9 +32,7 @@ lajitong\sound.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 lajitong\sound.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 lajitong\sound.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 lajitong\sound.o: ../Core/Inc/tim.h
-lajitong\sound.o: ../SYSTEM/delay/delay.h
-lajitong\sound.o: ../SYSTEM/sys/mysys.h
-lajitong\sound.o: ../Drivers/CMSIS/Include/core_cm4.h
+lajitong\sound.o: ..\hardware\delay.h
 lajitong\sound.o: ..\hardware\oled.h
 lajitong\sound.o: ../Core/Inc/usart.h
 lajitong\sound.o: ..\hardware\control.h

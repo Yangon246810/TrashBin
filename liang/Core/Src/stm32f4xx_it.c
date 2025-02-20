@@ -106,6 +106,7 @@ void HardFault_Handler(void)
   while (1)
   {
     /* USER CODE BEGIN W1_HardFault_IRQn 0 */
+		HAL_UART_Transmit(&huart2, (uint8_t *)"HardFault_Handler\n", sizeof("HardFault_Handler\n"), HAL_MAX_DELAY);
     /* USER CODE END W1_HardFault_IRQn 0 */
   }
 }
@@ -121,6 +122,7 @@ void MemManage_Handler(void)
   while (1)
   {
     /* USER CODE BEGIN W1_MemoryManagement_IRQn 0 */
+		HAL_UART_Transmit(&huart2, (uint8_t *)"MemManage_Handler\n", sizeof("MemManage_Handler\n"), HAL_MAX_DELAY);
     /* USER CODE END W1_MemoryManagement_IRQn 0 */
   }
 }
@@ -136,6 +138,7 @@ void BusFault_Handler(void)
   while (1)
   {
     /* USER CODE BEGIN W1_BusFault_IRQn 0 */
+		HAL_UART_Transmit(&huart2, (uint8_t *)"BusFault_Handler\n", sizeof("BusFault_Handler\n"), HAL_MAX_DELAY);
     /* USER CODE END W1_BusFault_IRQn 0 */
   }
 }
@@ -203,6 +206,7 @@ void SysTick_Handler(void)
 
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"SysTick_Handler\n", sizeof("SysTick_Handler\n"), HAL_MAX_DELAY);
   /* USER CODE BEGIN SysTick_IRQn 1 */
 
   /* USER CODE END SysTick_IRQn 1 */
@@ -290,20 +294,23 @@ void USART1_IRQHandler(void)
 					case '2':HAL_UART_Transmit(&huart1, (uint8_t *)"2", 1, HAL_MAX_DELAY);enqueue(&rubbish, usart1_buffer[0]);break;										//厨余垃圾
 					case '3':HAL_UART_Transmit(&huart1, (uint8_t *)"3", 1, HAL_MAX_DELAY);enqueue(&rubbish, usart1_buffer[0]);break;										//其他垃圾
 					case '4':HAL_UART_Transmit(&huart1, (uint8_t *)"4", 1, HAL_MAX_DELAY);enqueue(&rubbish, usart1_buffer[0]);break;										//可回收垃圾
-					case 'w':HAL_UART_Transmit(&huart1, (uint8_t *)"w", 1, HAL_MAX_DELAY);break;
+					case 'w':HAL_UART_Transmit(&huart1, (uint8_t *)"w", 1, HAL_MAX_DELAY);
+									 HAL_UART_Transmit(&huart2, (uint8_t *)"w\n",2, HAL_MAX_DELAY);
+									 warnning=1;
+									 usart1_buffer[0]='0';
+									 break;
 					case 'e':HAL_UART_Transmit(&huart1, (uint8_t *)"e", 1, HAL_MAX_DELAY);usart1_buffer[0]=0;break;										//错误,存放的上一个垃圾编号应该出队并清零
+					case 'q':HAL_UART_Transmit(&huart1, (uint8_t *)"q", 1, HAL_MAX_DELAY);break;		
 					default:usart1_buffer[0]=0;break;
 				}
 	
-			
+			HAL_UART_Transmit(&huart2, (uint8_t *)"new garbage",sizeof("new garbage"), HAL_MAX_DELAY);
 			// HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//发送收到的数据
        HAL_UART_Receive_DMA(&huart1,usart1_buffer,20); //重新开启，继续接收
     }
   /* USER CODE END USART1_IRQn 0 */
   HAL_UART_IRQHandler(&huart1);
-  /* USER CODE BEGIN USART1_IRQn 1 */
-
-		
+  /* USER CODE BEGIN USART1_IRQn 1 */	
   /* USER CODE END USART1_IRQn 1 */
 }
 
@@ -326,6 +333,7 @@ if (__HAL_UART_GET_FLAG(&huart2,UART_FLAG_IDLE)!=RESET)																	//这里的
 					case '3':HAL_UART_Transmit(&huart2, (uint8_t *)"3", 1, HAL_MAX_DELAY);break;										//其他垃圾
 					case '4':HAL_UART_Transmit(&huart2, (uint8_t *)"4", 1, HAL_MAX_DELAY);break;										//可回收垃圾
 					case 'w':HAL_UART_Transmit(&huart2, (uint8_t *)"w", 1, HAL_MAX_DELAY);break;
+					case 'q':HAL_UART_Transmit(&huart2, (uint8_t *)"q", 1, HAL_MAX_DELAY);break;
 					case 'e':HAL_UART_Transmit(&huart2, (uint8_t *)"e", 1, HAL_MAX_DELAY);usart2_buffer[0]=0;break;										//错误,存放的上一个垃圾编号应该出队并清零
 					default:usart2_buffer[0]=0;break;
 				}

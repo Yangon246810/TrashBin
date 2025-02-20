@@ -44,8 +44,6 @@ lajitong\main.o: ../hardware/dutsbin.h
 lajitong\main.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h
 lajitong\main.o: ../hardware/motor.h
 lajitong\main.o: ../hardware/laser.h
-lajitong\main.o: ../SYSTEM/delay/delay.h
-lajitong\main.o: ../SYSTEM/sys/mysys.h
-lajitong\main.o: ../Drivers/CMSIS/Include/core_cm4.h
+lajitong\main.o: ../hardware/delay.h
 lajitong\main.o: ../hardware/period.h
 lajitong\main.o: ../hardware/init.h

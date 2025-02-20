@@ -8,10 +8,13 @@
 #include "task.h"
 #include "laser.h"
 // 此文件存放垃圾处理的函数
-// 普通情况：收到分类数据之后，判断并回传，传送带1停止（一段时间之后重新启动），根据垃圾种类将垃圾桶转到指定位置，在垃圾到达激光模块并被检测到之后，发送‘f'给视觉
-// warning情况：收到’w'进入，传送带1停止，传送带2超低速运行，垃圾桶先转动，运行到激光模块，发送‘f'，
-// 掉下去后激光模块可能显示大距离继续运行，直到再次被遮挡，然后把垃圾桶转到指定位置再运行，重复上述操作，直到存放的数组为空且激光测距为正常，退出该模式
-// 需要一个数组存放收到的数据
+// 普通情况：收到分类数据之后，判断并回传，传送带1停止（一段时间之后重新启动），根据垃圾种类将垃圾桶转到指定位置，在垃圾到达激光模块并被检测到之后，延时一段时间，保证垃圾掉下去，
+// 再发送‘f'给视觉
+
+// warning情况：收到’w'进入，传送带1停止，传送带2超低速运行，垃圾桶先转动，运行到激光模块，激光模块就会检测到有垃圾，然后等待垃圾掉下去
+// 掉下去后，激光模块检测到没有垃圾，发送‘f’，然后停止一段时间，再出队一个垃圾，先让垃圾桶转过去，再开始运行第二层
+// 直到再次被遮挡，重复上述操作，直到存放的数组为空且激光测距为正常，退出该模式
+// 
 // 
 
 
@@ -19,6 +22,7 @@ int warnning=0;										// 警告模式标志位
 char garbage='0';									// 代表当前垃圾的字符
 int sound_detect=0;								// 是否启动超声波探测
 int edge=0;												// 这个是激光模块检测到垃圾，到垃圾完全掉下垃圾桶需要的标志位
+int finish=0;
 Queue rubbish;
 //  初始化队列
 void initQueue(Queue* q) {
@@ -68,8 +72,13 @@ bool dequeue(Queue* q, char* garbage) {
     q->front = (q->front + 1) % MAX_SIZE;
     q->size--;
 
-    
+//    HAL_UART_Transmit(&huart2, (uint8_t *)"dequeue",sizeof("dequeue"), HAL_MAX_DELAY);
     return true;
+}
+
+// 获取队列中当前元素个数
+int getQueueSize(Queue* q) {
+    return q->size;
 }
 
 // usart1_buffer[0]不为空时调用这个函数
@@ -80,26 +89,26 @@ void normal(void)
 	{dequeue(&rubbish, &garbage);}																										// 垃圾数据出队
 	switch (garbage)
 	{
-		case'1':motor_setangle(Hazardous);break;																				// 有害垃圾
-		case'2':motor_setangle(Food);break;																							// 厨余垃圾
-		case'3':motor_setangle(Other);break;																						// 其他垃圾
-		case'4':motor_setangle(Recyclable);break;																				// 可回收垃圾
+		case'1':motor_setangle(Hazardous);now=Hazardous;break;																				// 有害垃圾
+		case'2':motor_setangle(Food);now=Food;break;																							// 厨余垃圾
+		case'3':motor_setangle(Other);now=Other;break;																						// 其他垃圾
+		case'4':motor_setangle(Recyclable);now=Recyclable;break;																				// 可回收垃圾
 		default:break;
 		
 	}
-					
+	HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);				
 	if(laser_distence<MAX_LASER_DISTENCE)																							// 激光模块小于正常值，说明检测到垃圾							
-	{				
+	{	
+		
 		HAL_TIM_Base_Stop_IT(&htim9);																										// 延时等这个垃圾掉下去,大概1s
 		int i=21474847;				
-		i=i*1;				
+		i=i*4;				
 		while(i)				
 		{i--;}				
-		HAL_TIM_Base_Start_IT(&htim9);																									// 延时结束
-						
-		HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);										// 发送‘f'
+		HAL_TIM_Base_Start_IT(&htim9);																									// 延时结束			
+		HAL_UART_Transmit(&huart2, (uint8_t *)"finish garbage", sizeof("finish garbage"), HAL_MAX_DELAY);										// 发送‘f'
 		garbage='0';																																		// 已经处理完这个垃圾
-	
+		
 		
 	}
 	
@@ -131,14 +140,18 @@ void warning(void)
 					}
 					
 					motor_setspeed2(900,59999);																								// 电机转过去后再运行传送带2
-
-				if(laser_distence<MAX_LASER_DISTENCE)																				// 激光距离小于这个值，代表垃圾要进桶
-				{edge=1;}																																		// 这个标志位置一，代表激光距离小于正常值，即有垃圾挡住但是又没有掉下去
+				HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
+				if(laser_distence<MAX_LASER_DISTENCE&&edge==0)																				// 激光距离小于这个值，代表垃圾要进桶
+				{
+						edge=1;
+						HAL_UART_Transmit(&huart1,(uint8_t *)"one garbage is detcted by laser\n",sizeof("one garbage is detcted by laser\n"), HAL_MAX_DELAY);
+				}																																		// 这个标志位置一，代表激光距离小于正常值，即有垃圾挡住但是又没有掉下去
 		
 				if(edge==1)																																	// 如果有垃圾挡住激光模块但是还没有掉下去
 				{
 					if(laser_distence>MAX_LASER_DISTENCE)																			// 激光距离回到正常值，代表垃圾已经进桶
 					{
+						
 						HAL_TIM_Base_Stop_IT(&htim9);																						// 延时等这个垃圾掉下去,大概2s
 						int i=21474847;
 						i=i*2;
@@ -147,7 +160,9 @@ void warning(void)
 						HAL_TIM_Base_Start_IT(&htim9);																					// 延时结束
 						
 						if(garbage!='w'&&garbage!='0')
-						{HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);}					// 没有差错就发送’f‘
+						{
+							HAL_UART_Transmit(&huart1,(uint8_t *)"one garbage is out\n",sizeof("one garbage is out\n"), HAL_MAX_DELAY);
+						}				
 						garbage='0';																														// 已经处理完这个垃圾
 						motor_stop2();																													// 第二层停止工作
 						HAL_TIM_Base_Stop_IT(&htim9);																						// 开始延时等电机转到新的垃圾桶
