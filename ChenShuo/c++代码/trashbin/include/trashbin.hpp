@@ -93,7 +93,8 @@ private:
     std::shared_mutex frameListMutex;
     std::shared_mutex trashListMutex;
 
-    std::atomic<bool> isInit;
+    std::atomic<bool> isCameraInit;
+    std::atomic<bool> isSerialInit;
     std::atomic<bool> isStandby;
     std::atomic<bool> isRun;
     std::atomic<bool> isFull;

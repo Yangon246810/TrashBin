@@ -15,7 +15,7 @@
             std::ostringstream temp;                                    \
             temp << "错误码：" << std::hex << ret;                       \
             CAMERA_ERROR(temp.str());                                         \
-            std::this_thread::sleep_for(std::chrono::milliseconds(20)); \
+            std::this_thread::sleep_for(std::chrono::milliseconds(50)); \
         }                                                               \
     }
 class Camera
