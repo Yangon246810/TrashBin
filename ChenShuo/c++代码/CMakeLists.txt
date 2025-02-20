@@ -8,6 +8,7 @@ set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
 # set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0") # 生成调试信息，禁止优化
 set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
+add_compile_definitions("NDEBUG")
 # set(CMAKE_BUILD_TYPE "Release") # 构建类型debug
 
 project(TrashClassification LANGUAGES CUDA CXX)

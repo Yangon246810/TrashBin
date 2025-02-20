@@ -7,6 +7,7 @@
 #include <atomic>
 #include <thread>
 #include <functional>
+#include <chrono>
 
 class TrashBin
 {
@@ -17,8 +18,9 @@ public:
         int c;
         int idx;
         int sendIdx;
-        int vanishNum;
+        std::chrono::system_clock::time_point lastTime;
         bool isVanish;
+        bool isLost;
         bool isUpdate;
         bool canSend;
         bool isSend;
@@ -52,6 +54,7 @@ public:
         int idx;
         bool isDisplayed;
         bool isProcessed;
+        bool isDecided;
         Frame *nextFrame;
         Frame *lastFrame;
     };
@@ -79,8 +82,7 @@ public:
     void fetchTestImg();
     void classify(const char *InputName, const char *OutputName, const std::string &EngineSavePath,
                   const std::string &ClassSavePath, const float &nms_limit, const float &conf_limit);
-    void match(const float &MatchIouLimit1, const float &MatchDistanceLimit1, const float &MatchMaxAreaPro1, const float &MatchMinAreaPro1,
-               const float &MatchIouLimit2, const float &MatchDistanceLimit2, const float &MatchMaxAreaPro2, const float &MatchMinAreaPro2);
+    void match(const float &MatchIouLimit, const float &MatchDistanceLimit, const float &MatchMaxAreaPro, const float &MatchMinAreaPro);
     void message(const std::string &TtyName, const speed_t &BaudRate);
     void display(const std::string &DisplayVideoPath);
     void run();
@@ -91,7 +93,8 @@ private:
     std::shared_mutex frameListMutex;
     std::shared_mutex trashListMutex;
 
-    std::atomic<bool> isInit;
+    std::atomic<bool> isCameraInit;
+    std::atomic<bool> isSerialInit;
     std::atomic<bool> isStandby;
     std::atomic<bool> isRun;
     std::atomic<bool> isFull;

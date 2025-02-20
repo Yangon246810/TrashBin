@@ -23,12 +23,12 @@ class Serial
 public:
     static std::vector<std::string> autoSearch();
     Serial() = default;
-    Serial(const std::string & TtyName, const speed_t& BaudRate);
-    ~Serial();
+    bool init(const std::string & TtyName, const speed_t& BaudRate);
+    bool deinit();
+    ~Serial() = default;
     bool sendData(const char* data,int size);
     bool receiveData(char* data,int size);
     bool blockSend(const char* data,int size,std::chrono::milliseconds timeout);
-
 private:
     std::string ttyName;
     int fd;
