@@ -86,11 +86,6 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
         CAMERA_INFO("采集帧"+std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
-        while(duration<=std::chrono::milliseconds(80)){
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            end = std::chrono::high_resolution_clock::now();
-            duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        }
 #endif
     }
     camera->stop();
@@ -435,7 +430,6 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
             {
                 assert(to_decide_frame->isProcessed && "已经展示的图片还未分类，不能pop");
-                std::cout << "delete:" + std::to_string(to_decide_frame->idx) << std::endl;
                 frameList.pop();
                 to_decide_frame = frameList.getHead();
                 continue;
