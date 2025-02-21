@@ -51,6 +51,7 @@ bool Serial::deinit()
 {
     SERIAL_INFO("串口关闭fd：" + std::to_string(fd));
     close(fd);
+    return true;
 }
 
 // 这个data必须是字符串

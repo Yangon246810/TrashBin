@@ -73,14 +73,14 @@ void TrashBin::TrashList::append(Trash *NewTrash)
     }
 }
 
-TrashBin::Trash *TrashBin::TrashList::pop()
+void TrashBin::TrashList::pop()
 {
     assert(head->lastTrash == nullptr && "头节点有前节点");
     if (!head)
-        return nullptr;
+        return;
     Trash *temp_head = head;
     head = head->nextTrash;
     head->lastTrash = nullptr;
     temp_head->nextTrash = nullptr;
-    return temp_head;
+    delete temp_head;
 }

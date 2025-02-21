@@ -8,7 +8,7 @@ set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
 # set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0") # 生成调试信息，禁止优化
 set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
-add_compile_definitions("NDEBUG")
+# add_compile_definitions("NDEBUG")
 # set(CMAKE_BUILD_TYPE "Release") # 构建类型debug
 
 set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
@@ -41,3 +41,7 @@ target_link_libraries(main PUBLIC trashbin)
 install(TARGETS main DESTINATION ${CMAKE_SOURCE_DIR}/install/exe)
 
 message("build add_executable main succeed!")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/ref/model.engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/ref/labels.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/ref/standby.avi
+    DESTINATION ${CMAKE_SOURCE_DIR}/install/src)

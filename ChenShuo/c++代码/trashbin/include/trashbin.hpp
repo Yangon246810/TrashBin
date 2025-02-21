@@ -44,7 +44,7 @@ public:
 
         void append(Trash *NewTrash);
         void show();
-        Trash *pop();
+        void pop();
     } trashList;
 
     struct Frame
@@ -73,7 +73,7 @@ public:
         inline Frame *getTail() { return tail; }
 
         void append(Frame *NewFrame);
-        Frame *pop();
+        void pop();
     } frameList;
 
     TrashBin();
@@ -94,7 +94,9 @@ private:
     std::shared_mutex trashListMutex;
 
     std::atomic<bool> isCameraInit;
+    std::atomic<bool> isClassifierInit;
     std::atomic<bool> isSerialInit;
+    std::atomic<bool> isDisplayerInit;
     std::atomic<bool> isStandby;
     std::atomic<bool> isRun;
     std::atomic<bool> isFull;
@@ -103,7 +105,6 @@ private:
 
     Camera *camera;
     cv::VideoCapture testVideo;
-    cv::VideoCapture displayVideo;
     int rawW;
     int rawH;
 };
