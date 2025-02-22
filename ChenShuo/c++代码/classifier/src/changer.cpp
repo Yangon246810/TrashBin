@@ -18,16 +18,22 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         temp_logger.log(CLogger::Severity::kERROR, "无法创建builder");
         return false;
     }
-
-    // nvinfer1::INetworkDefinition *pnetwork = pbuilder->createNetworkV2(
-    //     1U << static_cast<uint32_t>(nvinfer1::NetworkDefinitionCreationFlag::kEXPLICIT_BATCH));
+#ifdef NANO
+    nvinfer1::INetworkDefinition *pnetwork = pbuilder->createNetworkV2(
+        1U << static_cast<uint32_t>(nvinfer1::NetworkDefinitionCreationFlag::kEXPLICIT_BATCH));
+#else
     nvinfer1::INetworkDefinition *pnetwork = pbuilder->createNetworkV2(0);
+#endif
     if (!pnetwork)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建network");
         delete pbuilder;
         return false;
     }
+
+#ifdef NANO
+    pnetwork->addInput("images", nvinfer1::DataType::kFLOAT, nvinfer1::Dims3(3, -1, -1));
+#endif
 
     nvonnxparser::IParser *pparser = nvonnxparser::createParser(*pnetwork, temp_logger);
     if (!pparser)
@@ -52,13 +58,21 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     }
 
     //! 运行脚本可求最优参
-    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, 1 << 26); // 64MiB
+    size_t memory = 1 << 26;
+#ifdef NANO
+    pconfig->setMaxWorkspaceSize(memory); // 64MiB
+#else
+    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, memory); // 64MiB
+#endif
     temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (26 - 20)) + std::string("MB")).c_str());
 #ifdef FP16
     pconfig->setFlag(nvinfer1::BuilderFlag::kFP16);
     temp_logger.log(CLogger::Severity::kINFO, "平台支持FP16精度，已使用");
 #endif
 
+#ifdef NANO
+    nvinfer1::IHostMemory *pengineData = pbuilder->buildSerializedNetwork(*pnetwork, *pconfig);
+#else
     nvinfer1::ICudaEngine *pengine = pbuilder->buildEngineWithConfig(*pnetwork, *pconfig);
     if (!pengine)
     {
@@ -66,12 +80,14 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         delete pconfig, pparser, pnetwork, pbuilder;
         return false;
     }
-
     nvinfer1::IHostMemory *pengineData = pengine->serialize();
+    delete pengine;
+#endif
+
     if (!pengineData)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法序列化engine");
-        delete pengine, pconfig, pparser, pnetwork, pbuilder;
+        delete pconfig, pparser, pnetwork, pbuilder;
         return false;
     }
 
@@ -79,7 +95,7 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!engine_file)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法打开engine保存地址");
-        delete pengineData, pengine, pconfig, pparser, pnetwork, pbuilder;
+        delete pengineData, pconfig, pparser, pnetwork, pbuilder;
         return false;
     }
 
@@ -100,6 +116,6 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         temp_str << "Output " << i << ": " << pnetwork->getOutput(i)->getName();
         temp_logger.log(CLogger::Severity::kINFO, temp_str.str().c_str());
     }
-    delete pengineData, pengine, pconfig, pparser, pnetwork, pbuilder;
+    delete pengineData, pconfig, pparser, pnetwork, pbuilder;
     return true;
 }

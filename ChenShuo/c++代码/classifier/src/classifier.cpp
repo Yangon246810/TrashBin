@@ -54,22 +54,35 @@ bool Classifier::init(const char *InputName, const char *OutputName)
 {
     // 创建cuda流管理
     cudaStreamCreate(&stream);
-
+#ifdef NANO
+    if (pEngine->getNbBindings() != 2)
+#else
     if (pEngine->getNbIOTensors() != 2)
+#endif
     {
         logger.log(CLogger::Severity::kERROR, "引擎输入格式错误");
     }
 
+    int input_memory = 1 * 3 * 640 * 640;
     nvinfer1::Dims input_dims;
     input_dims.nbDims = 4;
     input_dims.d[0] = 1;
     input_dims.d[1] = 3;
     input_dims.d[2] = 640;
     input_dims.d[3] = 640;
+#ifdef NANO
+    int input_idx = pEngine->getBindingIndex(InputName);
+    if (!pEngine->bindingIsInput(input_idx))
+    {
+        return false;
+    }
+    pContext->setBindingDimensions(input_idx, input_dims);
+    nvinfer1::Dims output_dims = pEngine->getBindingDimensions(pEngine->getBindingIndex(OutputName));
+#else
     pContext->setInputShape(InputName, input_dims);
-    int input_memory = 1 * 3 * 640 * 640;
-
     nvinfer1::Dims output_dims = pEngine->getTensorShape(OutputName);
+#endif
+
     int output_memory = 1;
     for (int i = 0; i < output_dims.nbDims; i++)
     {
@@ -81,8 +94,10 @@ bool Classifier::init(const char *InputName, const char *OutputName)
     cudaMalloc(&pInputBuffer, input_memory * sizeof(float));
     cudaMalloc(&pOutputBuffer, output_memory * sizeof(float));
 
+#ifndef NANO
     pContext->setTensorAddress(InputName, pInputBuffer);
     pContext->setTensorAddress(OutputName, pOutputBuffer);
+#endif
     isInit = true;
     return true;
 }
@@ -121,10 +136,13 @@ std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, con
 
     preprocess(RawImg);
     cudaStreamSynchronize(stream);
+#ifdef NANO
+    void *temp[2] = {pInputBuffer,
+                     pOutputBuffer};
+    pContext->executeV2(temp);
+#else
     pContext->enqueueV3(stream);
-    // void *temp[2] = {pInputBuffer,
-    //                  pOutputBuffer};
-    // pContext->executeV2(temp);
+#endif
     cudaStreamSynchronize(stream);
     std::vector<Result> ret = postprocess(nms_limit, conf_limit);
     return std::move(ret);
@@ -137,7 +155,7 @@ void Classifier::showResults(std::vector<Result> Results, const cv::Mat &RawImg)
     for (auto result : Results)
     {
         cv::putText(temp, labels[static_cast<int>(result.id)], cv::Point(result.x, result.y), 1, 1, cv::Scalar(255, 255, 255));
-        cv::putText(RawImg, std::to_string(result.conf), cv::Point(result.x, result.y+20), 1, 1, cv::Scalar(255, 255, 255));
+        cv::putText(RawImg, std::to_string(result.conf), cv::Point(result.x, result.y + 20), 1, 1, cv::Scalar(255, 255, 255));
         cv::circle(temp, cv::Point(result.x, result.y), 2, cv::Scalar(255, 255, 255), 2);
         cv::rectangle(temp, cv::Point2f(result.x - result.w / 2.f, result.y - result.h / 2.f), cv::Point2f(result.x + result.w / 2.f, result.y + result.h / 2.f), cv::Scalar(255, 255, 255), 2);
     }
@@ -152,7 +170,7 @@ void Classifier::drawResults(std::vector<Result> Results, cv::Mat &RawImg)
     for (auto result : Results)
     {
         cv::putText(RawImg, labels[static_cast<int>(result.id)], cv::Point(result.x, result.y), 1, 1, cv::Scalar(255, 255, 255));
-        cv::putText(RawImg, std::to_string(result.conf), cv::Point(result.x, result.y+20), 1, 1, cv::Scalar(255, 255, 255));
+        cv::putText(RawImg, std::to_string(result.conf), cv::Point(result.x, result.y + 20), 1, 1, cv::Scalar(255, 255, 255));
         cv::circle(RawImg, cv::Point(result.x, result.y), 2, cv::Scalar(255, 255, 255), 2);
         cv::rectangle(RawImg, cv::Point2f(result.x - result.w / 2.f, result.y - result.h / 2.f), cv::Point2f(result.x + result.w / 2.f, result.y + result.h / 2.f), cv::Scalar(255, 255, 255), 2);
     }
