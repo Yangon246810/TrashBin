@@ -1,5 +1,8 @@
 file(GLOB source "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
 add_library(trashbin ${source})
+if(NANO)
+    target_compile_options(trashbin PUBLIC -march=armv8-a+lse -mcpu=cortex-a57)
+endif()
 target_link_libraries(trashbin PUBLIC camera classifier serial)
 target_include_directories(trashbin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 install(TARGETS trashbin DESTINATION ${CMAKE_SOURCE_DIR}/install/lib)
