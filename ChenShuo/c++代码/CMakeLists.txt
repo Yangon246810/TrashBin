@@ -1,26 +1,34 @@
-cmake_minimum_required(VERSION 3.18) # 3.8开始支持cuda，建议3.20以上，不然可能报兼容error
+cmake_minimum_required(VERSION 3.16) # 3.8开始支持cuda，建议3.20以上，不然可能报兼容error
+
+project(TrashClassification LANGUAGES CUDA CXX)
+
+option(NANO OFF)
+option(TEST ON)
+option(TEST_CAMERA ON)
+option(TEST_CLASSIFIER ON)
+option(TEST_SERIAL ON)
+option(TEST_TRASHBIN ON)
+
 set(CMAKE_CXX_STANDARD 17) # 有印象的最新特性是用到了17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CUDA_COMPILER "/usr/local/cuda-12/bin/nvcc")
-set(CMAKE_CUDA_HOST_COMPILER "/usr/bin/g++-11")
-set(CMAKE_CUDA_ARCHITECTURES 80) # 50: Maxwell 80: Ampere
+
+if(NANO)
+    set(CMAKE_CUDA_COMPILER "/usr/local/cuda-10/bin/nvcc")
+    set(CMAKE_CUDA_HOST_COMPILER "/usr/bin/g++-8")
+    set(CMAKE_CUDA_ARCHITECTURES 50)
+else()
+    set(CMAKE_CUDA_COMPILER "/usr/local/cuda-12/bin/nvcc")
+    set(CMAKE_CUDA_HOST_COMPILER "/usr/bin/g++-11")
+    set(CMAKE_CUDA_ARCHITECTURES 80) # 50: Maxwell 80: Ampere
+endif()
 set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
-# set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0") # 生成调试信息，禁止优化
 set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
 # add_compile_definitions("NDEBUG")
 # set(CMAKE_BUILD_TYPE "Release") # 构建类型debug
 
 set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
 set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
-
-project(TrashClassification LANGUAGES CUDA CXX)
-
-option(TEST ON)
-option(TEST_CAMERA ON)
-option(TEST_CLASSIFIER ON)
-option(TEST_SERIAL ON)
-option(TEST_TRASHBIN ON)
 
 find_package(OpenCV REQUIRED)
 

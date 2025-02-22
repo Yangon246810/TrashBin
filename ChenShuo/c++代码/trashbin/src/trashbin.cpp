@@ -55,8 +55,6 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
     camera->setGamma(Gamma);
     camera->setExposureTime(ExposureTime);
     camera->setGain(Gain);
-    // camera->getWidth(rawW);
-    // camera->getHeight(rawH);
     camera->start();
     cv::Mat fetch_img;
     int frame_idx = 0;
