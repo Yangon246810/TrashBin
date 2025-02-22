@@ -1,5 +1,8 @@
-find_package(CUDAToolkit REQUIRED)
-# find_package(CUDA REQUIRED)
+
+if(NANO)
+else()
+    find_package(CUDAToolkit REQUIRED)
+endif()
 
 set(TENSORRT_PATH /usr/include/x86_64-linux-gnu/)
 # add_definitions(FP16)

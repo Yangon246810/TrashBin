@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.16) # 3.8开始支持cuda，建议3.20以上，
 
 project(TrashClassification LANGUAGES CUDA CXX)
 
-option(NANO OFF)
-option(TEST ON)
+option(NANO ON)
+option(TEST OFF)
 option(TEST_CAMERA ON)
 option(TEST_CLASSIFIER ON)
 option(TEST_SERIAL ON)
@@ -24,13 +24,16 @@ endif()
 set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
 set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
-# add_compile_definitions("NDEBUG")
-# set(CMAKE_BUILD_TYPE "Release") # 构建类型debug
+# set(CMAKE_BUILD_TYPE "Release") # 构建类型Release
 
 set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
 set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
 
 find_package(OpenCV REQUIRED)
+
+if(NANO)
+    add_compile_definitions("NANO")
+endif()
 
 if(TEST)
     enable_testing()

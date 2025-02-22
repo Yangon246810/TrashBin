@@ -31,10 +31,6 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         return false;
     }
 
-#ifdef NANO
-    pnetwork->addInput("images", nvinfer1::DataType::kFLOAT, nvinfer1::Dims3(3, -1, -1));
-#endif
-
     nvonnxparser::IParser *pparser = nvonnxparser::createParser(*pnetwork, temp_logger);
     if (!pparser)
     {
