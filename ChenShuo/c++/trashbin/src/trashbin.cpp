@@ -85,15 +85,17 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
 #ifndef TRASHBIN_NDEBUG
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        CAMERA_INFO("采集帧"+std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
+        CAMERA_INFO("采集帧" + std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
+#endif
         lock.lock();
-        while(frameList.getTail()->idx-frameList.getHead()->idx >= 5){
+        while (frameList.getTail()->idx - frameList.getHead()->idx >= 5)
+        {
             lock.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             lock.lock();
         }
         lock.unlock();
-#endif
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     camera->stop();
     camera->close();
@@ -172,6 +174,9 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
     }
     while (isRun.load(std::memory_order_acquire))
     {
+#ifndef TRASHBIN_NDEBUG
+        auto start = std::chrono::high_resolution_clock::now();
+#endif
         // 直接分类（因为下面的阻塞已经确保了再进入循环时一定是一个还未处理分类的帧且不是空帧）
         auto raw_results = classifier.getResult(processed_frame->img, nms_limit, conf_limit);
         // 首轮过滤：过大过小都不是真垃圾
@@ -209,9 +214,6 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
             assert(!processed_frame->results.empty() && "没有成功将结果写入帧");
             mode.store(2, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
-#ifndef TRASHBIN_NDEBUG
-            std::cout << "帧" << processed_frame->idx << "完成一次分类，多垃圾，取消待机" << std::endl;
-#endif
         }
         if (single_trash_times >= 10)
         {
@@ -219,18 +221,23 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
             assert(!processed_frame->results.empty() && "没有成功将结果写入帧");
             mode.store(1, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
-#ifndef TRASHBIN_NDEBUG
-            std::cout << "帧" << processed_frame->idx << "完成一次分类，单垃圾，取消待机" << std::endl;
-#endif
         }
         if (no_trash_times >= 100)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             mode.store(0, std::memory_order_release);
-#ifndef TRASHBIN_NDEBUG
-            std::cout << "帧"<<processed_frame->idx<<"完成一次分类，无垃圾" << std::endl;
-#endif
         }
+#ifndef TRASHBIN_NDEBUG
+        if (raw_results.size() > 1)
+            std::cout << "帧" << processed_frame->idx << "完成一次分类，多垃圾，取消待机" << std::endl;
+        if (raw_results.size() == 1)
+            std::cout << "帧" << processed_frame->idx << "完成一次分类，单垃圾，取消待机" << std::endl;
+        if (raw_results.size() == 0)
+            std::cout << "帧" << processed_frame->idx << "完成一次分类，无垃圾" << std::endl;
+        auto end = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+        std::cout << "分类一帧所需时间（us）：" + std::to_string(duration.count()) << std::endl;
+#endif
         // 如果没有下一帧有效帧，卡死，1ms检查一次
         while (isRun.load(std::memory_order_acquire))
         {
@@ -725,6 +732,9 @@ void TrashBin::display(const std::string &DisplayVideoPath)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
+#ifndef TRASHBIN_NDEBUG
+    auto start = std::chrono::high_resolution_clock::now();
+#endif
     while (isRun.load(std::memory_order_acquire))
     {
         cv::Mat data_img(640, 300, CV_8UC3, cv::Scalar(255, 255, 255));
@@ -746,7 +756,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                 cv::resize(frame, frame, cv::Size(1280, 720));
 #endif
                 cv::imshow("display", frame);
-                cv::waitKey(int(1000.f / fps)+1000);
+                cv::waitKey(int(1000.f / fps));
                 Frame *delete_frame;
                 std::shared_lock<std::shared_mutex> lock1(frameListMutex);
                 delete_frame = frameList.getTail();
@@ -758,7 +768,8 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     {
                         std::unique_lock<std::shared_mutex> lock1(frameListMutex);
                         // 确保前面全部置了isDisplayed
-                        while(delete_frame){
+                        while (delete_frame)
+                        {
                             delete_frame->isDisplayed = true;
                             delete_frame = delete_frame->lastFrame;
                         }
@@ -772,11 +783,19 @@ void TrashBin::display(const std::string &DisplayVideoPath)
         else
         {
             cv::Mat raw_img;
-            int displaying_idx = 0;
             Frame *displaying_frame;
+            int displaying_idx = 0;
             std::shared_lock<std::shared_mutex> lock1(frameListMutex);
             displaying_frame = frameList.getTail();
             lock1.unlock();
+            // 确保获得有效尾帧
+            while (!displaying_frame)
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                lock1.lock();
+                displaying_frame = frameList.getTail();
+                lock1.unlock();
+            }
             while (displaying_frame)
             {
                 // 获得最后的已处理帧
@@ -785,10 +804,15 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     raw_img = displaying_frame->img;
                     displaying_idx = displaying_frame->idx;
                     std::unique_lock<std::shared_mutex> lock1(frameListMutex);
-                    // 确保前面全部置了isDisplayed
-                    while(displaying_frame){
-                        displaying_frame->isDisplayed = true;
+                    // 确保前面全部置了isDisplayed，但自身先不置，以免第二次取还是只有这一帧已处理，又需要再取这一帧显示
+                    if (displaying_frame->lastFrame)
+                    {
                         displaying_frame = displaying_frame->lastFrame;
+                        while (displaying_frame)
+                        {
+                            displaying_frame->isDisplayed = true;
+                            displaying_frame = displaying_frame->lastFrame;
+                        }
                     }
                     lock1.unlock();
                     break;
@@ -910,6 +934,12 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             trashList.show();
 #endif
             displaying_frame->isDisplayed;
+#ifndef TRASHBIN_NDEBUG
+        auto end = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        std::cout <<"显示一帧所需时间（ms）："<< std::to_string(duration.count())<<std::endl;
+        start= end;
+#endif
         }
     }
     displayVideo.release();

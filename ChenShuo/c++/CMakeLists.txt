@@ -32,7 +32,7 @@ set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
 find_package(OpenCV REQUIRED)
 
 if(NANO)
-    add_compile_definitions("NANO")
+    add_compile_definitions(NANO)
 endif()
 
 if(TEST)

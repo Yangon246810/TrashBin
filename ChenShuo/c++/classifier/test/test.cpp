@@ -5,7 +5,6 @@ int main(int argc, char **argv)
     /* ----------------------测试模型转换---------------------- */
     // 等价于
     // /usr/src/tensorrt/bin/trtexec --onnx=classifier/test/test.onnx --saveEngine=classifier/test/test.engine
-    //! 不知道抽什么风，只能用绝对路径
     Classifier::buildEngineFromOnnx("/home/jetson/Desktop/trash-classification/vision/trash-classification/ChenShuo/c++/ref/model.onnx", 
     "/home/jetson/Desktop/trash-classification/vision/trash-classification/ChenShuo/c++/ref/model.engine");
 

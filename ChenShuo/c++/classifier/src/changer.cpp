@@ -54,13 +54,13 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     }
 
     //! 运行脚本可求最优参
-    size_t memory = 1 << 26;
+    size_t memory = 1 << 27;// 128MiB
 #ifdef NANO
-    pconfig->setMaxWorkspaceSize(memory); // 64MiB
+    pconfig->setMaxWorkspaceSize(memory); 
 #else
-    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, memory); // 64MiB
+    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, memory); 
 #endif
-    temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (26 - 20)) + std::string("MB")).c_str());
+    temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (27 - 20)) + std::string("MB")).c_str());
 #ifdef FP16
     pconfig->setFlag(nvinfer1::BuilderFlag::kFP16);
     temp_logger.log(CLogger::Severity::kINFO, "平台支持FP16精度，已使用");

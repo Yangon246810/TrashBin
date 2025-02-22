@@ -24,6 +24,7 @@ install(TARGETS classifier DESTINATION ${CMAKE_SOURCE_DIR}/install/lib)
 
 if(TEST)
     if(TEST_CLASSIFIER)
+        add_compile_definitions(FP16)
         add_executable(test_classifier test/test.cpp)
         # target_include_directories(test_classifier PUBLIC ${OpenCV_INCLUDE_DIRS}  ${CMAKE_CURRENT_SOURCE_DIR}/include) 这句可省
         target_link_libraries(test_classifier PUBLIC classifier)
