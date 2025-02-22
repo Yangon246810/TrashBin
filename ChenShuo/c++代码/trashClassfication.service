@@ -1,0 +1,11 @@
+[Unit]
+Description=Trash Classification
+After=default.target
+
+[Service]
+ExecStart=/home/ok/auto_run_script.sh
+WorkingDirectory=/home/ok/
+User=root
+
+[Install]
+WantedBy=default.target

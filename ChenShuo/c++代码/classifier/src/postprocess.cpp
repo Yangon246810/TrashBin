@@ -39,9 +39,9 @@ std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, 
             temp.id = std::distance(classes_conf, max_location);
             temp.conf = *max_location;
             ret.push_back(temp);
-
         }
     }
+    cudaFreeHost(temp_output);
     std::sort(ret.begin(), ret.end(), [](const Result &A, const Result &B) -> bool
               { return A.conf > B.conf; });
     for (int i = 0; i < ret.size(); i++)

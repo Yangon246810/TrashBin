@@ -34,14 +34,14 @@ void TrashBin::FrameList::append(Frame *NewFrame)
     }
 }
 
-TrashBin::Frame * TrashBin::FrameList::pop()
+void TrashBin::FrameList::pop()
 {
     assert(head->lastFrame == nullptr && "头节点有前节点");
     if (!head)
-        return nullptr;
+        return;
     Frame *temp_head = head;
     head = head->nextFrame;
     head->lastFrame = nullptr;
     temp_head->nextFrame = nullptr;
-    return temp_head;
+    delete temp_head;
 }

@@ -4,12 +4,15 @@ int main(int argc, char **argv)
 {
     // auto result = Serial::autoSearch();
     // SERIAL_INFO("使用串口：" + result[0]);
-    // Serial myserial = Serial(result[0], B115200);
+    // Serial myserial = Serial();
+    // myserial.init(result[0], B115200);
 
-    Serial myserial = Serial("/dev/pts/4", B115200);
+    Serial myserial = Serial();
+    myserial.init("/dev/pts/4", B115200);
 
     // 发
-    while(!myserial.sendData(HARMFUL, 1));
+    while (!myserial.sendData(HARMFUL, 1))
+        ;
     SERIAL_INFO("发送成功");
 
     // 收
@@ -30,4 +33,5 @@ int main(int argc, char **argv)
     {
         SERIAL_INFO("阻塞收发失败");
     }
+    myserial.deinit();
 }

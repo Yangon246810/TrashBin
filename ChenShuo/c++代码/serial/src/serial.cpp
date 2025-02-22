@@ -1,15 +1,15 @@
 #include "serial.hpp"
 #include <fcntl.h>  // 文件控制选项
 #include <unistd.h> // POSIX标准函数
+#include <thread>
 
-Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
+bool Serial::init(const std::string &TtyName, const speed_t &BaudRate)
 {
-
     fd = open(TtyName.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
     if (fd == -1)
     {
         SERIAL_ERROR("串口不存在");
-        exit(-1);
+        return false;
     }
     ttyName = TtyName;
 
@@ -19,7 +19,7 @@ Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
     if (tcgetattr(fd, &tty))
     {
         SERIAL_ERROR("串口配置失败");
-        exit(-1);
+        return false;
     }
     cfmakeraw(&tty);
     cfsetospeed(&tty, BaudRate);
@@ -34,15 +34,26 @@ Serial::Serial(const std::string &TtyName, const speed_t &BaudRate)
     if (tcsetattr(fd, TCSANOW, &tty))
     {
         SERIAL_ERROR("串口配置失败");
-        exit(-1);
+        return false;
     }
     tcflush(fd, TCIFLUSH);
+    tcflush(fd, TCOFLUSH);
+    if (!isatty(fd))
+    {
+        SERIAL_ERROR("串口配置失败，不是串口文件");
+        return false;
+    }
+    SERIAL_INFO("串口配置成功");
+    return true;
 }
 
-Serial::~Serial()
+bool Serial::deinit()
 {
+    SERIAL_INFO("串口关闭fd：" + std::to_string(fd));
     close(fd);
+    return true;
 }
+
 // 这个data必须是字符串
 bool Serial::sendData(const char *data, int size)
 {
@@ -93,14 +104,32 @@ bool Serial::blockSend(const char *data, int size, std::chrono::milliseconds tim
     char temp[size + 1];
     while (1)
     {
-        if (receiveData(temp, size))
+        while (!receiveData(temp, size))
         {
-            if (!strcmp(data, temp))
-                return true;
-        };
+            SERIAL_ERROR("没有收到回传");
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        SERIAL_INFO("收到回传" + std::string(temp));
+        if (!strcmp(data, temp))
+            return true;
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
         if (duration > timeout)
             return false;
     }
+    // while (1)
+    // {
+    //     if (receiveData(temp, size))
+    //     {
+    //         std::cout << "blockSend中" << std::string(temp) << std::endl;
+    //         // 没有下面这句delay就不行，非常离谱
+    //         std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    //         if (!strcmp(data, temp))
+    //             return true;
+    //     };
+    //     auto end = std::chrono::high_resolution_clock::now();
+    //     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    //     if (duration > timeout)
+    //         return false;
+    // }
 }

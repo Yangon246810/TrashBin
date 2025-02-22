@@ -3,6 +3,35 @@ import json
 import cv2
 import random
 
+def imager(input_file_path,output_files_path):
+    if not os.path.exists(input_file_path):
+        raise FileNotFoundError("输入文件夹不存在")
+    if not os.path.isdir(input_file_path):
+        raise NotADirectoryError("该输入路径不是文件夹")
+    if not os.path.exists(output_files_path):
+        os.makedirs(output_files_path)
+
+    for input_path in os.listdir(input_file_path):
+        try:
+            video = cv2.VideoCapture(os.path.join(input_file_path,input_path))
+        except:
+            continue
+        else:
+            if video.isOpened():
+                output_file_path = os.path.join(output_files_path, input_path.split(".")[0])
+                if not os.path.exists(output_file_path):
+                    os.makedirs(output_file_path)
+                i = 0
+                while True:
+                    ret,img = video.read()
+                    if ret == 0:
+                        break
+                    cv2.imwrite(os.path.join(output_file_path,str(i)+".jpg"),img)
+                    i+=1
+            else:
+                continue
+
+
 def transformer(input_path,output_path):
     """
     @brief 将json文件转换成txt文件
@@ -466,6 +495,7 @@ def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
 
 if __name__ == "__main__":
     pass
+    imager("/home/shuo/Desktop/hik_grab/1","/home/shuo/Desktop/hik_grab/2")
     # finder_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/imgs",
     #                            "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/new_labels",8, False)
     # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/label1",

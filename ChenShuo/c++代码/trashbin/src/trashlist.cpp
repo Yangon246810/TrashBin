@@ -1,4 +1,5 @@
 #include "trashbin.hpp"
+#include <iomanip>
 
 TrashBin::TrashList::TrashList() : head(nullptr), tail(nullptr) {
                                    };
@@ -18,15 +19,37 @@ TrashBin::TrashList::~TrashList()
 
 void TrashBin::TrashList::show()
 {
-    cv::Mat mat(1080, 1080, CV_8UC1, cv::Scalar(255));
-    cv::putText(mat, "c\tidx\tsendIdx\tvanishNum\tisVanish\tisUpdate\tcanSend\tisSend\tisFinish\t", cv::Point(20, 20), 1, 1, cv::Scalar(255, 255, 255));
-    auto processing_trash = this->getHead();
+    cv::Mat mat(1080, 1440, CV_8UC1, cv::Scalar(255));
+    std::ostringstream title;
+    title << std::setw(5) << std::left << "c"
+          << std::setw(12) << std::left << "resultSize"
+          << std::setw(10) << std::left << "idx"
+          << std::setw(10) << std::left << "sendIdx"
+          << std::setw(10) << std::left << "isVanish"
+          << std::setw(10) << std::left << "isUpdate"
+          << std::setw(10) << std::left << "canSend"
+          << std::setw(10) << std::left << "isSend"
+          << std::setw(10) << std::left << "isFinish";
+    cv::putText(mat, title.str(), cv::Point(20, 20), 2, 0.8, cv::Scalar(0, 0, 0));
+    auto processing_trash = this->getTail();
+    auto start_line = 40;
     while (processing_trash)
     {
         std::ostringstream show_text;
-        show_text << processing_trash->c << '\t' << processing_trash->sendIdx << '\t' << processing_trash->vanishNum << '\t' << processing_trash->isVanish << '\t' << processing_trash->isUpdate << '\t' << processing_trash->canSend << '\t' << processing_trash->isSend << '\t' << processing_trash->isFinish;
-        cv::putText(mat, show_text.str(), cv::Point(20, 20), 1, 1, cv::Scalar(255, 255, 255));
-        processing_trash = processing_trash->nextTrash;
+        show_text << std::setw(5) << std::left << processing_trash->c
+                  << std::setw(10) << std::left << processing_trash->result.size()
+                  << std::setw(10) << std::left << processing_trash->idx
+                  << std::setw(10) << std::left << processing_trash->sendIdx
+                  << std::setw(10) << std::left << processing_trash->isVanish
+                  << std::setw(10) << std::left << processing_trash->isUpdate
+                  << std::setw(10) << std::left << processing_trash->canSend
+                  << std::setw(10) << std::left << processing_trash->isSend
+                  << std::setw(10) << std::left << processing_trash->isFinish;
+        cv::putText(mat, show_text.str(), cv::Point(20, start_line), 2, 0.8, cv::Scalar(0, 0, 0));
+        start_line += 30;
+        processing_trash = processing_trash->lastTrash;
+        if (start_line > 1080)
+            break;
     }
     cv::imshow("trash_list", mat);
     while (!cv::waitKey('q'))
@@ -50,14 +73,14 @@ void TrashBin::TrashList::append(Trash *NewTrash)
     }
 }
 
-TrashBin::Trash *TrashBin::TrashList::pop()
+void TrashBin::TrashList::pop()
 {
     assert(head->lastTrash == nullptr && "头节点有前节点");
     if (!head)
-        return nullptr;
+        return;
     Trash *temp_head = head;
     head = head->nextTrash;
     head->lastTrash = nullptr;
     temp_head->nextTrash = nullptr;
-    return temp_head;
+    delete temp_head;
 }
