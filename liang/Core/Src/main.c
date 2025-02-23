@@ -118,7 +118,7 @@ int main(void)
 	// 清除定时器初始化过程中的更新中断标志，避免定时器一启动就中断
 	__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
 	
-	HAL_TIM_Base_Start_IT(&htim9);
+	
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_1); // 启动输入捕获中断
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_2); // 启动输入捕获中断
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_3); // 启动输入捕获中断
@@ -142,14 +142,20 @@ int main(void)
 	now=0;																						//垃圾桶初始位置
 	initQueue(&rubbish);
 	Low_Filter_Init(&sound_filter, 1000 / task_sound_period,50);
-	motor_setspeed1(500,19999);
-	motor_setspeed2(500,19999);
-	motor_setspeed3(500);
-	motor_enable();
+	
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+//	while(now_mode)
+//	{
+//		
+//	}
+	motor_setspeed1(500,19999);
+	motor_setspeed2(500,19999);
+	motor_setspeed3(500);
+	motor_enable();
+	HAL_TIM_Base_Start_IT(&htim9);
   while (1)
   {
 		

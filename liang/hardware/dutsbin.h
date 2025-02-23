@@ -27,6 +27,7 @@ void initQueue(Queue* q);
 bool isQueueEmpty(Queue* q);
 bool enqueue(Queue* q, char garbage);
 int getQueueSize(Queue* q); 
+void StandBy(void);
 void normal(void);
 void warning(void);
 
