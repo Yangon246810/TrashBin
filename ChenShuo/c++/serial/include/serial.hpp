@@ -12,6 +12,7 @@
 #define UNLOADED "u"
 #define STOP "s"
 #define SINGLE "q"
+#define READY "r"
 
 #define HARMFUL "1"
 #define KITCHEN "2"

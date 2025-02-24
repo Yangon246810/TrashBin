@@ -6,7 +6,7 @@ TrashBin::TrashBin()
     isStandby.store(true, std::memory_order_release);
     mode.store(0, std::memory_order_release);
     lastMode.store(0, std::memory_order_release);
-    isRun.store(true, std::memory_order_release);
+    isRun.store(false, std::memory_order_release);
     isFull.store(false, std::memory_order_release);
     isCameraInit.store(false, std::memory_order_release);
     isSerialInit.store(false, std::memory_order_release);
@@ -61,10 +61,9 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
     cv::Mat fetch_img;
     int frame_idx = 0;
     isCameraInit.store(true, std::memory_order_release);
-    while (!isCameraInit.load(std::memory_order_acquire) || !isSerialInit.load(std::memory_order_acquire) ||
-           !isClassifierInit.load(std::memory_order_acquire) || !isDisplayerInit.load(std::memory_order_acquire))
+    while (!isRun.load(std::memory_order_acquire))
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
     while (isRun.load(std::memory_order_acquire))
     {
@@ -88,10 +87,10 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
         CAMERA_INFO("采集帧" + std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
 #endif
         lock.lock();
-        while (frameList.getTail()->idx - frameList.getHead()->idx >= 5)
+        while (frameList.getTail()->idx - frameList.getHead()->idx >= 3)
         {
             lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
             lock.lock();
         }
         lock.unlock();
@@ -150,8 +149,7 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
     std::cout << "分类器：启动" << std::endl;
 #endif
     isClassifierInit.store(true, std::memory_order_release);
-    while (!isCameraInit.load(std::memory_order_acquire) || !isSerialInit.load(std::memory_order_acquire) ||
-           !isClassifierInit.load(std::memory_order_acquire) || !isDisplayerInit.load(std::memory_order_acquire))
+    while (!isRun.load(std::memory_order_acquire))
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
@@ -170,7 +168,7 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
             break;
         }
         lock.unlock();
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
     while (isRun.load(std::memory_order_acquire))
     {
@@ -196,33 +194,36 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
         if (raw_results.size() > 1 && mode.load(std::memory_order_acquire) != 2)
         {
             multi_trash_times++;
+            no_trash_times = single_trash_times = 0;
             std::cout << "multi_trash_times = " << multi_trash_times << std::endl;
         }
         else if (raw_results.size() == 1 && mode.load(std::memory_order_acquire) != 1)
         {
             single_trash_times++;
+            no_trash_times = multi_trash_times = 0;
             std::cout << "single_trash_times = " << single_trash_times << std::endl;
         }
         else if (raw_results.size() == 0 && mode.load(std::memory_order_acquire) != 0)
         {
             no_trash_times++;
+            single_trash_times = multi_trash_times = 0;
             std::cout << "no_trash_times = " << no_trash_times << std::endl;
         }
-        if (multi_trash_times >= 10 && mode.load(std::memory_order_acquire) != 0)
+        if (multi_trash_times >= 3 && mode.load(std::memory_order_acquire) != 0)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             assert(!processed_frame->results.empty() && "没有成功将结果写入帧");
             mode.store(2, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
         }
-        if (single_trash_times >= 10)
+        if (single_trash_times >= 3)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             assert(!processed_frame->results.empty() && "没有成功将结果写入帧");
             mode.store(1, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
         }
-        if (no_trash_times >= 100)
+        if (no_trash_times >= 30)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             mode.store(0, std::memory_order_release);
@@ -250,7 +251,7 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
                 break;
             }
             lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
     }
     classifier.~Classifier();
@@ -262,6 +263,10 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
 #ifndef TRASHBIN_NDEBUG
     std::cout << "匹配器：启动" << std::endl;
 #endif
+    while (!isRun.load(std::memory_order_acquire))
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
     // 获得第一个有效且已分类处理的帧
     while (isRun.load(std::memory_order_acquire))
     {
@@ -429,7 +434,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 to_decide_trash->isVanish = true;
             }
             // 可以发送的
-            if (!to_decide_trash->canSend && to_decide_trash->result.size() > 60 && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
+            if (!to_decide_trash->canSend && to_decide_trash->result.size() > 15 && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
                 to_decide_trash->canSend = true;
             if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 580 || to_decide_trash->isLost))
                 to_decide_trash->isFinish = true;
@@ -451,33 +456,29 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             }
             else
             {
-                break;
+                // 如果没有下一有效且已分类处理的帧，卡死，1ms检查一次
+                if (processed_frame->nextFrame)
+                {
+                    if (processed_frame->nextFrame->isProcessed)
+                    {
+                        // 防止决策器删掉在决策的图片导致指针悬挂
+                        processed_frame->isDecided = true;
+                        processed_frame = processed_frame->nextFrame;
+                        lock2.unlock();
+                        break;
+                    }
+                }
+                lock2.unlock();
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                lock2.lock();
             }
         }
-        lock2.unlock();
+
 #ifndef TRASHBIN_NDEBUG
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
         std::cout << "匹配、决策一帧所需时间（us）：" + std::to_string(duration.count()) << std::endl;
 #endif
-        // 如果没有下一有效且已分类处理的帧，卡死，1ms检查一次
-        while (isRun.load(std::memory_order_acquire))
-        {
-            std::shared_lock<std::shared_mutex> lock(frameListMutex);
-            if (processed_frame->nextFrame)
-            {
-                if (processed_frame->nextFrame->isProcessed)
-                {
-                    // 防止决策器删掉在决策的图片导致指针悬挂
-                    processed_frame->isDecided = true;
-                    processed_frame = processed_frame->nextFrame;
-                    lock.unlock();
-                    break;
-                }
-            }
-            lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        }
     }
 }
 
@@ -496,14 +497,16 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
     SERIAL_INFO("串口：启动");
 #endif
     isSerialInit.store(true, std::memory_order_release);
-    while (!isCameraInit.load(std::memory_order_acquire) || !isSerialInit.load(std::memory_order_acquire) ||
-           !isClassifierInit.load(std::memory_order_acquire) || !isDisplayerInit.load(std::memory_order_acquire))
+    while (!(isCameraInit.load(std::memory_order_acquire) && isSerialInit.load(std::memory_order_acquire) &&
+        isClassifierInit.load(std::memory_order_acquire) && isDisplayerInit.load(std::memory_order_acquire)))
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
+    serial.blockSend(READY, 1, std::chrono::milliseconds(1000));
+    isRun.store(true, std::memory_order_release);
     while (isRun.load(std::memory_order_acquire))
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
         // 读
         serial.receiveData(receive, 1);
         if (std::string(receive) == STOP)
@@ -570,26 +573,6 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
             }
             lastMode.store(mode.load(std::memory_order_acquire), std::memory_order_release);
         }
-        // 写
-        // 可发送垃圾处理
-        // 未得到第一个有效垃圾之前->阻塞，每秒读一次直到获得第一个垃圾
-        //         if (!trashList.getHead())
-        //         {
-        //             while (isRun.load(std::memory_order_acquire))
-        //             {
-        //                 std::shared_lock<std::shared_mutex> lock(trashListMutex);
-        //                 if (trashList.getHead())
-        //                 {
-        // #ifndef TRASHBIN_NDEBUG
-        //                     std::cout << "串口：获得第一个有效垃圾" << std::endl;
-        // #endif
-        //                     lock.unlock();
-        //                     break;
-        //                 }
-        //                 lock.unlock();
-        //                 std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        //             }
-        //         }
         std::unique_lock<std::shared_mutex> lock(trashListMutex);
         sent_trash = trashList.getHead();
         while (sent_trash)
@@ -727,10 +710,9 @@ void TrashBin::display(const std::string &DisplayVideoPath)
     std::cout << "显示器：启动" << std::endl;
 #endif
     isDisplayerInit.store(true, std::memory_order_release);
-    while (!isCameraInit.load(std::memory_order_acquire) || !isSerialInit.load(std::memory_order_acquire) ||
-           !isClassifierInit.load(std::memory_order_acquire) || !isDisplayerInit.load(std::memory_order_acquire))
+    while (!isRun.load(std::memory_order_acquire))
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
 #ifndef TRASHBIN_NDEBUG
     auto start = std::chrono::high_resolution_clock::now();
@@ -745,7 +727,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             {
                 displayVideo >> frame;
 #ifndef TRASHBIN_NDEBUG
-                std::cout << "显示器：待机模式" << std::endl;
+                // std::cout << "显示器：待机模式" << std::endl;
 #endif
                 if (frame.empty())
                 {
@@ -759,7 +741,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                 cv::waitKey(int(1000.f / fps));
                 Frame *delete_frame;
                 std::shared_lock<std::shared_mutex> lock1(frameListMutex);
-                delete_frame = frameList.getTail();
+                delete_frame = frameList.getHead();
                 lock1.unlock();
                 while (delete_frame)
                 {
@@ -935,10 +917,10 @@ void TrashBin::display(const std::string &DisplayVideoPath)
 #endif
             displaying_frame->isDisplayed;
 #ifndef TRASHBIN_NDEBUG
-        auto end = std::chrono::high_resolution_clock::now();
-        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        std::cout <<"显示一帧所需时间（ms）："<< std::to_string(duration.count())<<std::endl;
-        start= end;
+            auto end = std::chrono::high_resolution_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+            std::cout << "显示一帧所需时间（ms）：" << std::to_string(duration.count()) << std::endl;
+            start = end;
 #endif
         }
     }

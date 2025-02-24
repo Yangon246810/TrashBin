@@ -15,7 +15,7 @@ int main(int argc, char **argv)
                              0.5, 80, 1.25, 0.8);
     std::thread thread_message(std::bind(&TrashBin::message, &mytrashbin, std::placeholders::_1, std::placeholders::_2), "/dev/ttyUSB0", B115200);
     std::thread thread_display(std::bind(&TrashBin::display, &mytrashbin, std::placeholders::_1),
-                               "./src/standby.avi");
+                               "/home/jetson/Desktop/trash-classification/ChenShuo/c++/install/src/standby.avi");
     thread_fetchImg.join();
     thread_classify.join();
     thread_match.join();

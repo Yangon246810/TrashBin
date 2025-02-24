@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.16) # 3.8开始支持cuda，建议3.20以上，
 project(TrashClassification LANGUAGES CUDA CXX)
 
 option(NANO ON)
+option(SHOW OFF)
 option(TEST OFF)
 option(TEST_CAMERA ON)
 option(TEST_CLASSIFIER ON)
@@ -30,9 +31,15 @@ set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
 set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
 
 find_package(OpenCV REQUIRED)
+message("find OpenCV VERISION " ${OpenCV_VERSION})
 
 if(NANO)
     add_compile_definitions(NANO)
+endif()
+
+if(SHOW)
+else()
+    add_compile_definitions(TRASHBIN_NDEBUG)
 endif()
 
 if(TEST)
