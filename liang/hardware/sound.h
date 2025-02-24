@@ -4,7 +4,10 @@
 #include "low_fliter.h"
 
 #define MAX_SOUND_DISTANCE		50
-
+//×Ø--ºÚ
+//ºÚ--°×
+//°×--»Ò
+//
 extern uint16_t msHcCount;
 extern float distance_Real;
 

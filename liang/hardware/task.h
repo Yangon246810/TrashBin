@@ -1,6 +1,10 @@
 #ifndef __TASK_H__
 #define __TASK_H__
 #include "main.h"
+
+extern int now_mode;
+
+
 extern uint16_t laser_distence;
 extern int now;
 void task_run(void);
