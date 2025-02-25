@@ -1,31 +1,31 @@
-from sympy import false
-from torchgen.api.python import argument
 from ultralytics import YOLO
 import cv2
+import onnx
+from onnxsim import simplify
 
 model = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/model.yaml")
 model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs/train/exp/weights/best.pt')
-model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',
-            imgsz=640,
-            epochs=20,
-            batch=16,
-            workers=14,
-            device='cuda',
-            optimizer='Adam',
-            close_mosaic=3,
-            resume=True,
-            project='runs/train',
-            name='exp',
-            single_cls=False,
-            cache=True,
-            exist_ok = True,
-            lr0 = 0.001,
-            lrf = 0.01,
-            cls=3,
-            augment=True,
-            pretrained=True,
-            amp=True
-)
+# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',
+#             imgsz=640,
+#             epochs=20,
+#             batch=16,
+#             workers=14,
+#             device='cuda',
+#             optimizer='Adam',
+#             close_mosaic=3,
+#             resume=True,
+#             project='runs/train',
+#             name='exp',
+#             single_cls=False,
+#             cache=True,
+#             exist_ok = True,
+#             lr0 = 0.001,
+#             lrf = 0.01,
+#             cls=3,
+#             augment=True,
+#             pretrained=True,
+#             amp=True
+# )
 
 # video = cv2.VideoCapture("/home/shuo/Desktop/test/trash_classification/ChenShuo/train/2.mp4")
 # fps = video.get(cv2.CAP_PROP_FPS)
@@ -48,3 +48,15 @@ model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python�
 
 # 将模型导出为 ONNX 格式
 # path = model.export(format="onnx")  # 返回导出模型的路径
+
+# 加载模型
+model = onnx.load("model.onnx")
+
+# 简化模型
+model_simp, check = simplify(model)
+
+# 检查模型是否有效
+assert check, "Simplified ONNX model could not be validated"
+
+# 保存简化后的模型
+onnx.save(model_simp, "simplified.onnx")

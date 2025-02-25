@@ -13,6 +13,7 @@ ChenShuo/python原代码（包括训练代码）/train/runs*
 ChenShuo/python原代码（包括训练代码）/train/dataset*
 
 .idea
+__pycache__
 .vscode
 
 !CMakeLists.txt
