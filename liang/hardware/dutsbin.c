@@ -111,7 +111,7 @@ void StandBy(void)
 {
 	
 		motor_setspeed1(500,19999);
-		motor_setspeed2(500,19999);
+		motor_setspeed2(500,39999);
 //		if(idle_count<1*1000/task_run_period)														// 在周期内，持续检测超声波距离
 //		{
 //			

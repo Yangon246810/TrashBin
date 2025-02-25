@@ -147,10 +147,10 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-//	while(now_mode)
-//	{
-//		
-//	}
+	while(now_mode)
+	{
+		HAL_UART_Transmit(&huart2, (uint8_t*)&now_mode,1, HAL_MAX_DELAY);
+	}
 	motor_setspeed1(500,19999);
 	motor_setspeed2(500,19999);
 	motor_setspeed3(500);

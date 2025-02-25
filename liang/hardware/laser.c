@@ -176,7 +176,7 @@ void laser_run(void)
 //						HAL_UART_Transmit(&huart1, (uint8_t *)"\n",sizeof("\n"), HAL_MAX_DELAY);
         }
         
-        delay_ms(300);
+        delay_ms(30);
     
 }
 

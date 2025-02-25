@@ -54,9 +54,9 @@
 #define 	SAMPLE_COUNT 					20 																		// 超声波模块连续采样次数	
 
 int now=0;																														// 记录当前垃圾桶的位置	
-int now_mode=0;																													// 记录当前模式
+int now_mode=4;																													// 记录当前模式
 
-uint16_t laser_distence=0;																						// 激光传感器检测的距离
+float laser_distence=0;																						// 激光传感器检测的距离
 uint16_t min_laser_distence=200;																			// 激光传感器检测到的最小距离，调试用	
 uint16_t min_sound_distence;
 uint16_t last_laser_distance;
@@ -175,7 +175,7 @@ void task_uart(void)
 	if(full==1)
 	{return;}
 	queue_num=getQueueSize(&rubbish);
-	Vofa_data(distance_Real,min_sound_distence,laser_distence, min_laser_distence,queue_num,0);
+//	Vofa_data(distance_Real,min_sound_distence,laser_distence, min_laser_distence,queue_num,0);
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -241,7 +241,7 @@ void task_vision(void)
 	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)// 关机信号
 	{
 		
-//		 HAL_UART_Transmit(&huart2, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
+		 HAL_UART_Transmit(&huart2, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
 		motor_setangle(0);
 	}
 		

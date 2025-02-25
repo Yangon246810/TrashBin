@@ -5,7 +5,7 @@
 extern int now_mode;
 
 
-extern uint16_t laser_distence;
+extern float laser_distence;
 extern int now;
 void task_run(void);
 void task_normal(void);

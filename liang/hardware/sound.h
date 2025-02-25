@@ -18,7 +18,7 @@ extern uint16_t echoflag1;
 extern uint16_t echoflag2;
 extern uint16_t echoflag3;
 extern uint16_t echoflag4;
-void sound_distense_get();
+void sound_distense_get(void);
 uint16_t Hcsr04GetLength_1(void );
 float Hcsr04GetLength_2(void );
 float Hcsr04GetLength_3(void );

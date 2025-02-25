@@ -161,7 +161,7 @@ uint16_t Hcsr04GetLength_1(void )
 //    return high_time ; 
 //	
 //}
-void sound_distense_get()
+void sound_distense_get(void)
 {
 	distance1 = Hcsr04GetLength_1();
 	distance1 = Low_Filter_Out(&sound_filter, distance1);
