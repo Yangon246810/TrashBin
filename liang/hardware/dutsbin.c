@@ -17,10 +17,9 @@
 // 掉下去后，激光模块检测到没有垃圾，发送‘f’，然后停止一段时间，再出队一个垃圾，先让垃圾桶转过去，再开始运行第二层
 // 直到再次被遮挡，重复上述操作，直到存放的数组为空且激光测距为正常，退出该模式
 // 
-// 
+#define 	SAMPLE_COUNT 					20 																		// 激光模块连续采样次数	
 uint8_t below_threshold_count = 0;  																	// 超声波模块记录连续小于阈值的次数
 uint16_t idle_count=0;																								// 空闲任务计数，用于计算超声波检测运行的时间
-int warnning=0;										// 警告模式标志位
 char garbage='0';									// 代表当前垃圾的字符
 
 Queue rubbish;
@@ -112,12 +111,20 @@ void StandBy(void)
 	
 		motor_setspeed1(500,19999);
 		motor_setspeed2(500,39999);
-//		if(idle_count<1*1000/task_run_period)														// 在周期内，持续检测超声波距离
-//		{
+//		if(idle_count<1*1000/task_run_period)															// 在10s周期内，持续检测激光距离
+//		{			
+//			idle_count++;	
 //			
-//			idle_count++;
-//			sound_distense_get();
-//			
+//			 HAL_UART_Transmit(&huart2, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
+////			if(laser_distence<MAX_LASER_DISTENCE)														// 进入满载模式,其它所有任务停止
+////			{
+////					below_threshold_count++;
+////					if (below_threshold_count >= SAMPLE_COUNT)									//检测距离小于正常值的次数超过一定值
+////					{full=1;putter_count=0;below_threshold_count = 0;} 				  // 重置计数器
+////						
+////			}
+////			else 
+////			{below_threshold_count = 0;}  																	// 如果采样值大于阈值，重置计数器
 //		}
 //		else
 //		{
@@ -161,13 +168,8 @@ void normal(void)
 // 注：每隔一段时间会执行这个函数，间隔时间在period.h中
 void warning(void)
 {
-	// HAL_UART_Transmit(&huart1,(uint8_t *)"in warnning\n",sizeof("in warnning\n"), HAL_MAX_DELAY);
-	// 	if(usart1_buffer[0]!=0)																																							
-	// 	{enqueue(&rubbish, usart1_buffer[0]);usart1_buffer[0]=0;}											// 如果接收数组有垃圾数据，将垃圾数据入队并清空接收数组，包括‘w'
 	motor_stop1();
 	motor_setspeed2(900,59999);	
-//	HAL_UART_Transmit(&huart2, (uint8_t *)"warning",sizeof("warning"), HAL_MAX_DELAY);
-//	HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
 	switch (garbage)							
 	{							
 		case'1':motor_setangle(Hazardous);Stop(now_mode);now=Hazardous;break;																// 有害垃圾

@@ -152,7 +152,7 @@ int main(void)
 		HAL_UART_Transmit(&huart2, (uint8_t*)&now_mode,1, HAL_MAX_DELAY);
 	}
 	motor_setspeed1(500,19999);
-	motor_setspeed2(500,19999);
+	motor_setspeed2(500,39999);
 	motor_setspeed3(500);
 	motor_enable();
 	HAL_TIM_Base_Start_IT(&htim9);

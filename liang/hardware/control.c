@@ -18,9 +18,6 @@
 void (*TaskList[TASKS_MAX])(void)=
 { //这里名字是函数名
 			task_run,
-			task_normal,
-			task_waining,
-			task_motor,
 			task_sound,
 			task_uart,
 			task_oled,
@@ -30,10 +27,7 @@ void (*TaskList[TASKS_MAX])(void)=
 
 uint16_t TimeList[TASKS_MAX]={    //要规划线程时间的话在 period.h 中先写个宏定义
         
-	task_run_period, 
-	task_normal_period,	
-	task_waining_period,
-	task_motor_period,      
+	task_run_period, 	  
 	task_sound_period,
 	task_uart_period,  
 	task_oled_period,
