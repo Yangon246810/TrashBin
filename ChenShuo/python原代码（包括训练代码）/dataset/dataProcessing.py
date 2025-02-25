@@ -2,6 +2,7 @@ import os
 import json
 import cv2
 import random
+import shutil
 
 def imager(input_file_path,output_files_path):
     if not os.path.exists(input_file_path):
@@ -30,7 +31,6 @@ def imager(input_file_path,output_files_path):
                     i+=1
             else:
                 continue
-
 
 def transformer(input_path,output_path):
     """
@@ -102,6 +102,7 @@ def deleter(img_path,label_path):
             labels_without_suffix.remove(os.path.splitext(img)[0])
         else:
             os.remove(os.path.join(img_path,img))
+    assert len(os.listdir(img_path)) == len(os.listdir(label_path))
 
 def finder(input_file,output_file,idx,isShow=True,limit=100):
     """
@@ -248,24 +249,24 @@ def sorter(output_path,*input_paths):
     @brief 整合零散数据集，并接受后续增加的数据集
     @param output_path: 输出数据集文件夹，路径不存在会自动构建，而且会自动生成底下的imgs和labels
     @param input_paths: 输入数据集文件夹，接受多个参数
-    @note 接收增加一整个数据集但不接受一个已经处理了一半的数据集，必须叫imgs和new_labels
+    @note 接收增加一整个数据集但不接受一个已经处理了一半的数据集，必须叫img和txt
     """
     if not os.path.exists(output_path):
         os.makedirs(output_path)
-    output_imgs = os.path.join(output_path,"imgs")
-    output_labels = os.path.join(output_path,"new_labels")
-    if not "imgs" in os.listdir(output_path):
-        os.makedirs(os.path.join(output_path,"imgs"))
-    if not "new_labels" in os.listdir(output_path):
-        os.makedirs(os.path.join(output_path,"new_labels"))
+    output_imgs = os.path.join(output_path,"images")
+    output_labels = os.path.join(output_path,"labels")
+    if not "images" in os.listdir(output_path):
+        os.makedirs(os.path.join(output_path,"images"))
+    if not "labels" in os.listdir(output_path):
+        os.makedirs(os.path.join(output_path,"labels"))
     assert len(os.listdir(output_imgs)) == len(os.listdir(output_labels)),"输出文件夹已有的图片和标签数不一致！"
     last_sum = len(os.listdir(output_imgs))
     i = 0
     for input_path in input_paths:
-        assert "imgs" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有图片文件夹"
-        assert "new_labels" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有标签文件夹"
-        label_path = os.path.join(input_path,"new_labels")
-        img_path = os.path.join(input_path,"imgs")
+        assert "img" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有图片文件夹"
+        assert "txt" in os.listdir(input_path),f"{os.path.basename(input_path)}里没有标签文件夹"
+        label_path = os.path.join(input_path,"txt")
+        img_path = os.path.join(input_path,"img")
         for input in os.listdir(label_path):
             prefix = os.path.splitext(input)[0]
             assert prefix in [os.path.splitext(img)[0] for img in os.listdir(img_path)],f"标签{prefix}找不到对应图片"
@@ -278,21 +279,18 @@ def sorter(output_path,*input_paths):
             os.rename(pre_img_path,new_img_path)
             i += 1
 
-def shuffler(imgs_path, labels_path, output_path):
+def shuffler(imgs_path, labels_path):
     """
     @brief 将一套imgs和labels打乱
-    @param imgs_path: 输入的图片文件夹
-    @param labels_path: 输入的txt文件夹
-    @param output_path: 输出的新数据集文件夹
+    @param imgs_path: 图片文件夹
+    @param labels_path: txt文件夹
     @note 输入的两个文件里只能有形如1.jpg或0.txt的形式的文件才会生效，记得里面的文件要先一一对应！不对应会导致断言失败，会报错
     """
-    if not os.path.exists(output_path):
-        os.makedirs(output_path)
-    if not "imgs" in os.listdir(output_path):
-        os.makedirs(os.path.join(output_path,"imgs"))
-    if not "new_labels" in os.listdir(output_path):
-        os.makedirs(os.path.join(output_path,"new_labels"))
-    sum = len(os.listdir(imgs_path))
+    if not os.path.exists(imgs_path):
+        raise FileNotFoundError("文件夹不存在")
+    if not os.path.exists(labels_path):
+        raise FileNotFoundError("文件夹不存在")
+    sum = len(os.listdir(labels_path))
     assert sum == len(os.listdir(imgs_path)), "两个文件夹文件数不匹配！"
     shuffle_id = [i for i in range(len(os.listdir(imgs_path)))]
     random.shuffle(shuffle_id)
@@ -302,9 +300,8 @@ def shuffler(imgs_path, labels_path, output_path):
         pre_img = sorted_imgs[i]
         pre_label = sorted_labels[i]
         assert os.path.splitext(pre_img)[0] == os.path.splitext(pre_label)[0],"两个文件夹里的文件不匹配！"
-
-        os.rename(os.path.join(imgs_path, pre_img),os.path.join(output_path, 'imgs/' + str(shuffle_id[i]) +'.jpg'))
-        os.rename(os.path.join(labels_path, pre_label),os.path.join(output_path, 'new_labels/' + str(shuffle_id[i]) +'.txt'))
+        os.rename(os.path.join(imgs_path, pre_img),os.path.join(imgs_path , "img" + str(shuffle_id[i]) +'.jpg'))
+        os.rename(os.path.join(labels_path, pre_label),os.path.join(labels_path , "img" + str(shuffle_id[i]) +'.txt'))
 
 def center_to_point_rect(x,y,w,h):
     return [x-w/2.0,y-h/2.0],[x+w/2.0,y+h/2.0]
@@ -430,6 +427,10 @@ def yolo_formater_of_batch_processing(imgs_path,labels_path,new_labels_path):
         yolo_formater(os.path.join(imgs_path,img),os.path.join(labels_path,label),os.path.join(new_labels_path,label))
 
 def filter(label_path):
+    """
+    @brief 过滤掉错误的标签
+    @param label_path: 输入的txt文件
+    """
     with open(label_path, 'r') as file:
         lines = file.readlines()
     for line in lines:
@@ -447,6 +448,10 @@ def filter(label_path):
         os.remove(label_path)
 
 def filter_of_batch_processing(labels_path):
+    """
+    @brief 批量过滤掉错误的标签
+    @param labels_path: 输入的txt文件夹
+    """
     for label_path in os.listdir(labels_path):
         filter(os.path.join(labels_path,label_path))
 
@@ -461,7 +466,7 @@ def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
     """
     labels = sorted([os.path.splitext(label)[0] for label in os.listdir(labels_path)])
     imgs = sorted([os.path.splitext(img)[0] for img in os.listdir(imgs_path)])
-    assert labels == imgs,"标签和图片不完全匹配！"
+    assert len(labels) == len(imgs),"标签和图片不完全匹配！"
     sum = len(labels)
     train_num = int(sum*train_prop)
     val_num = sum-train_num
@@ -485,40 +490,50 @@ def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
     for img in os.listdir(imgs_path)[:train_num]:
         img_path = os.path.join(imgs_path,img)
         label_path = os.path.join(labels_path,os.path.splitext(img)[0]+'.txt')
+        if os.path.isdir(img_path):
+            continue
         os.rename(img_path,os.path.join(output_path,"images","train",img))
         os.rename(label_path,os.path.join(output_path,"labels","train",os.path.splitext(img)[0]+'.txt'))
-    for img in os.listdir(imgs_path)[train_num:]:
+    for img in os.listdir(imgs_path):
         img_path = os.path.join(imgs_path, img)
         label_path = os.path.join(labels_path, os.path.splitext(img)[0] + '.txt')
+        if os.path.isdir(img_path):
+            continue
         os.rename(img_path,os.path.join(output_path,"images","val",img))
         os.rename(label_path,os.path.join(output_path,"labels","val",os.path.splitext(img)[0]+'.txt'))
 
+def packager(directory_path,dataset_path):
+    """
+    @brief 将一个全是小包数据集的文件夹打包成大数据集，能直接用于训练
+    @param directory_path: 输入的带有小包数据集的文件夹
+    @param dataset_path: 输出的数据集路径
+    @note 小包数据集必须下为img和label，img里放jpg，label里放labelme标出来的json文件，注意要备份再执行！以免出错
+    """
+    if not os.path.exists(directory_path):
+        raise FileNotFoundError("输入路径不存在")
+    if not os.path.exists(dataset_path):
+        os.makedirs(dataset_path)
+    for dataset in os.listdir(directory_path):
+        path = os.path.join(directory_path,dataset)
+        img_path = os.path.join(path,"img")
+        label_path = os.path.join(path,"label")
+        txt_path = os.path.join(path,"txt")
+        yolo_label_path = os.path.join(path,"txt")
+        transformer_of_batch_processing(label_path,txt_path)
+        filter_of_batch_processing(txt_path)
+        deleter(img_path,txt_path)
+        yolo_formater_of_batch_processing(img_path,txt_path,txt_path)
+    datasets = [os.path.join(directory_path,dataset) for dataset in os.listdir(directory_path)]
+    sorter(dataset_path,*datasets)
+    imgs_path = os.path.join(dataset_path,"images")
+    labels_path = os.path.join(dataset_path,"labels")
+    shuffler(imgs_path,labels_path)
+    spliter(imgs_path,labels_path,dataset_path)
+
 if __name__ == "__main__":
     pass
-    imager("/home/shuo/Desktop/hik_grab/1","/home/shuo/Desktop/hik_grab/2")
-    # finder_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/imgs",
-    #                            "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/能用的（直接对标比赛）/土豆/new_labels",8, False)
-    # transformer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/label1",
-    #                                 "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1")
-    # filter_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/new_labels")
-    # fixer_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/imgs",
-    #             "/home/shuo/Desktop/test/trash_classification/ChenShuo/dataset/总数据集/imgs2_dataset/json","json")
-    # deleter("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/imgs",
-    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1")
-    # verifier_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/imgs",
-    #                              "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1")
-    # yolo_formater_of_batch_processing("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/imgs",
-    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/txt1",
-    #                                   "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/new_labels")
-    # sorter("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset",
-    #        "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset1",
-    #        "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset2",
-    #        "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset3")
-    # shuffler("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset/imgs","/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/dataset/new_labels"
-    #          ,"/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/sum")
-    # spliter("/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/sum/imgs",
-    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/dataset/sum/new_labels",
-    #         "/home/shuo/Desktop/test/trash_classification/ChenShuo/python源代码（包括训练代码）/train/dataset",0.95)
+    packager("/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/dataset/temp",
+             "/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/dataset")
 
 
 
