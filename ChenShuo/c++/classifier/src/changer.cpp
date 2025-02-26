@@ -51,6 +51,7 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         temp_logger.log(CLogger::Severity::kERROR, "无法创建config");
         delete pparser, pnetwork, pbuilder;
         return false;
+        
     }
 
     //! 运行脚本可求最优参

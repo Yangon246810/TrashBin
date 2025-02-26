@@ -25,6 +25,7 @@ public:
         bool canSend;
         bool isSend;
         bool isFinish;
+        bool sentFinish;
         Trash *nextTrash;
         Trash *lastTrash;
     };

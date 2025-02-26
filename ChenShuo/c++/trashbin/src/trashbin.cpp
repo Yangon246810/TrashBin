@@ -181,7 +181,10 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
                                          { return x.w * x.h < 100 || x.w * x.h > 0.9 * 640 * 640; }),
                           raw_results.end());
+        cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
+#ifndef TRASHBIN_NDEBUG
         classifier.drawResults(raw_results, processed_frame->img);
+#endif
         // sort方便后面匹配用，降序排序
         std::sort(raw_results.begin(), raw_results.end(), [](Classifier::Result a, Classifier::Result b)
                   { return a.x > b.x; });
@@ -311,6 +314,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                     temp->isVanish = false;
                     temp->isLost = false;
                     temp->isFinish = false;
+                    temp->sentFinish = false;
                     temp->isUpdate = true;
                     temp->lastTime = std::chrono::system_clock::now();
                     temp->idx = trashList.getTail() ? trashList.getTail()->idx + 1 : 0;
@@ -377,6 +381,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                         temp->isVanish = false;
                         temp->isLost = false;
                         temp->isFinish = false;
+                        temp->sentFinish = false;
                         temp->isUpdate = true;
                         temp->lastTime = std::chrono::system_clock::now();
                         temp->result.push_back(result);
@@ -424,8 +429,12 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 }
                 to_decide_trash->c = max_freq_c;
             }
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now() - to_decide_trash->lastTime);
             // 已经消失的
-            if (std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now() - to_decide_trash->lastTime) > std::chrono::milliseconds(1500))
+            if ((mode.load(std::memory_order_acquire) != 2 &&
+                 duration > std::chrono::milliseconds(1500)) ||
+                (mode.load(std::memory_order_acquire) == 2 &&
+                 duration > std::chrono::milliseconds(3500)))
             {
                 to_decide_trash->isLost = true;
             }
@@ -436,7 +445,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             // 可以发送的
             if (!to_decide_trash->canSend && to_decide_trash->result.size() > 15 && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
                 to_decide_trash->canSend = true;
-            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 580 || to_decide_trash->isLost))
+            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 620 || to_decide_trash->isLost))
                 to_decide_trash->isFinish = true;
             to_decide_trash = to_decide_trash->nextTrash;
         }
@@ -449,7 +458,9 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
             {
                 assert(to_decide_frame->isProcessed && "已经展示的图片还未分类，不能pop");
+#ifndef TRASHBIN_NDEBUG
                 std::cout << "匹配、决策删除:" + std::to_string(to_decide_frame->idx) << std::endl;
+#endif
                 frameList.pop();
                 to_decide_frame = frameList.getHead();
                 continue;
@@ -498,7 +509,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
 #endif
     isSerialInit.store(true, std::memory_order_release);
     while (!(isCameraInit.load(std::memory_order_acquire) && isSerialInit.load(std::memory_order_acquire) &&
-        isClassifierInit.load(std::memory_order_acquire) && isDisplayerInit.load(std::memory_order_acquire)))
+             isClassifierInit.load(std::memory_order_acquire) && isDisplayerInit.load(std::memory_order_acquire)))
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
@@ -577,6 +588,11 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         sent_trash = trashList.getHead();
         while (sent_trash)
         {
+            if (sent_trash->isFinish && !sent_trash->sentFinish)
+            {
+                if (serial.blockSend(std::to_string(sent_trash->sendIdx).c_str(), std::to_string(sent_trash->sendIdx).size(), std::chrono::milliseconds(500)))
+                    sent_trash->sentFinish == true;
+            }
             // 能发还没发的
             if (sent_trash->canSend && !sent_trash->isSend)
             {
@@ -734,9 +750,9 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     displayVideo.set(cv::CAP_PROP_POS_FRAMES, 0);
                     break;
                 }
-#ifdef TRASHBIN_NDEBUG
-                cv::resize(frame, frame, cv::Size(1280, 720));
-#endif
+                // #ifdef TRASHBIN_NDEBUG
+                //                 cv::resize(frame, frame, cv::Size(1280, 720));
+                // #endif
                 cv::imshow("display", frame);
                 cv::waitKey(int(1000.f / fps));
                 Frame *delete_frame;
@@ -907,9 +923,9 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             std::cout << "显示器：正常模式 显示帧数： " << displaying_idx << std::endl;
             cv::putText(result_img, std::to_string(displaying_idx), cv::Point(20, 20), 1, 1, cv::Scalar(255, 255, 255));
 #endif
-#ifdef TRASHBIN_NDEBUG
-            cv::resize(result_img, result_img, cv::Size(1280, 720));
-#endif
+            // #ifdef TRASHBIN_NDEBUG
+            //             cv::resize(result_img, result_img, cv::Size(1280, 720));
+            // #endif
             cv::imshow("display", result_img);
             cv::waitKey(10);
 #ifndef TRASHBIN_NDEBUG
