@@ -108,28 +108,15 @@ bool Serial::blockSend(const char *data, int size, std::chrono::milliseconds tim
         {
             SERIAL_ERROR("没有收到回传");
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            auto end = std::chrono::high_resolution_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+            if (duration > timeout)
+                return false;
         }
         SERIAL_INFO("收到回传" + std::string(temp));
         if (!strcmp(data, temp))
             return true;
-        auto end = std::chrono::high_resolution_clock::now();
-        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        if (duration > timeout)
+        else
             return false;
     }
-    // while (1)
-    // {
-    //     if (receiveData(temp, size))
-    //     {
-    //         std::cout << "blockSend中" << std::string(temp) << std::endl;
-    //         // 没有下面这句delay就不行，非常离谱
-    //         std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    //         if (!strcmp(data, temp))
-    //             return true;
-    //     };
-    //     auto end = std::chrono::high_resolution_clock::now();
-    //     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-    //     if (duration > timeout)
-    //         return false;
-    // }
 }

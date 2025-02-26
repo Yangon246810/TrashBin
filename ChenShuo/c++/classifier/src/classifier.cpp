@@ -166,7 +166,7 @@ void Classifier::showResults(std::vector<Result> Results, const cv::Mat &RawImg)
 
 void Classifier::drawResults(std::vector<Result> Results, cv::Mat &RawImg)
 {
-    cv::resize(RawImg, RawImg, cv::Size(640, 640));
+    
     for (auto result : Results)
     {
         cv::putText(RawImg, labels[static_cast<int>(result.id)], cv::Point(result.x, result.y), 1, 1, cv::Scalar(255, 255, 255));

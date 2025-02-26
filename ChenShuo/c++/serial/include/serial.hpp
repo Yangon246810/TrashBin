@@ -14,10 +14,10 @@
 #define SINGLE "q"
 #define READY "r"
 
-#define HARMFUL "1"
-#define KITCHEN "2"
-#define OTHER "3"
-#define RECYCLABLE "4"
+#define HARMFUL "H"
+#define KITCHEN "K"
+#define OTHER "O"
+#define RECYCLABLE "R"
 
 class Serial
 {

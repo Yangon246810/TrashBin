@@ -1,25 +1,13 @@
-*.mp4
-*.jpg
-*.txt
-*.json
-*.png
-*.jpeg
-*.engine
-*.onnx
+*.cache
 
 build
-runs*
 install
 
+ChenShuo/python原代码（包括训练代码）/train/runs*
+ChenShuo/python原代码（包括训练代码）/train/dataset*
+
 .idea
+__pycache__
 .vscode
 
-!资料/垃圾分类.mp4
 !CMakeLists.txt
-
-!ChenShuo/c++代码/ref/labels.txt
-!ChenShuo/c++代码/ref/model.engine
-!ChenShuo/c++代码/ref/model.onnx
-
-ChenShuo/python源代码（包括训练代码）/train/dataset
-
