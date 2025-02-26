@@ -140,7 +140,7 @@ int main(void)
 	laser_init();
 	#endif
 	now=0;																						//¿¨ª¯Õ∞≥ı ºŒª÷√
-	initQueue(&rubbish);
+//	initQueue(&rubbish);
 	Low_Filter_Init(&sound_filter, 1000 / task_sound_period,50);
 	
   /* USER CODE END 2 */

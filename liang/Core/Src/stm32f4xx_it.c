@@ -285,39 +285,50 @@ void USART1_IRQHandler(void)
 	
  if (__HAL_UART_GET_FLAG(&huart1,UART_FLAG_IDLE)!=RESET)																	//这里的总体逻辑：有垃圾信息发过来，就将垃圾信息入队，警告模式直接判定
     {
+				int num=100;
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart1);//清除中断标志位
 			 HAL_UART_DMAStop(&huart1);//停止DMA
 			  len1=20-__HAL_DMA_GET_COUNTER(huart1.hdmarx);//求数据长度
-				
-				switch(usart1_buffer[0])//回传
+				if(len1==1)		
 				{
-					case '1':HAL_UART_Transmit(&huart1, (uint8_t *)"1", 1, HAL_MAX_DELAY);garbage='1';break;										//有害垃圾
-					case '2':HAL_UART_Transmit(&huart1, (uint8_t *)"2", 1, HAL_MAX_DELAY);garbage='2';break;										//厨余垃圾
-					case '3':HAL_UART_Transmit(&huart1, (uint8_t *)"3", 1, HAL_MAX_DELAY);garbage='3';break;										//其他垃圾
-					case '4':HAL_UART_Transmit(&huart1, (uint8_t *)"4", 1, HAL_MAX_DELAY);garbage='4';break;										//可回收垃圾
-					case 'w':HAL_UART_Transmit(&huart1, (uint8_t *)"w", 1, HAL_MAX_DELAY);																			//警告
-									 HAL_UART_Transmit(&huart2, (uint8_t *)"w\n",2, HAL_MAX_DELAY);
-									 now_mode=2;									 
-									 break;
-					case 'e':HAL_UART_Transmit(&huart1, (uint8_t *)"e", 1, HAL_MAX_DELAY);break;																//错误,存放的上一个垃圾编号应该出队并清零
-					case 'q':HAL_UART_Transmit(&huart1, (uint8_t *)"q", 1, HAL_MAX_DELAY);																			//正常
-									 HAL_UART_Transmit(&huart2, (uint8_t *)"q\n",2, HAL_MAX_DELAY);
-									if(now_mode!=2)
-									{ now_mode=1;}
-									 break;		
-					case 'f':HAL_UART_Transmit(&huart1, (uint8_t *)"f", 1, HAL_MAX_DELAY);																			//模式完成
-									 HAL_UART_Transmit(&huart2, (uint8_t *)"f\n",2, HAL_MAX_DELAY);
-									 now_mode=0;
-									 break;
-					case 'r':HAL_UART_Transmit(&huart1, (uint8_t *)"r", 1, HAL_MAX_DELAY);																			//等待开机信号
-									 HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);
-									 now_mode=0;
-									 break;				
-					default:usart1_buffer[0]=0;break;
+					
+					switch(usart1_buffer[0])//回传
+					{
+						case 'H':enqueue(&head, rubbishnum,'1');rubbishnum++;break;										//有害垃圾   入队
+						case 'K':enqueue(&head, rubbishnum,'2');rubbishnum++;break;										//厨余垃圾
+						case 'O':enqueue(&head, rubbishnum,'3');rubbishnum++;break;										//其他垃圾
+						case 'R':enqueue(&head, rubbishnum,'4');rubbishnum++;break;										//可回收垃圾
+						case 'w':HAL_UART_Transmit(&huart2, (uint8_t *)"w\n",2, HAL_MAX_DELAY);
+										 now_mode=2;									 
+										 break;																		//警告									 
+						case 'e':break;																//错误,存放的上一个垃圾编号应该出队并清零
+						case 'q':HAL_UART_Transmit(&huart2, (uint8_t *)"q\n",2, HAL_MAX_DELAY);
+										if(now_mode!=2)
+										{ now_mode=1;}
+										 break;																				//正常									 
+						case 'f': HAL_UART_Transmit(&huart2, (uint8_t *)"f\n",2, HAL_MAX_DELAY);
+										 now_mode=0;
+										 break;																	//模式完成									
+						case 'r':HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);
+										 now_mode=0;
+										 break;																			//等待开机信号									 			
+						default:num=get_num(usart1_buffer[0]);							//接收到数字的字符，出队相应的垃圾
+										if(num<11)
+										dequeue(&head,num);
+										break;
+					 }
+				 }
+				else if(len1==2)																			//两位数的字符
+				{
+					num=get_num(usart1_buffer[0])*10+get_num(usart1_buffer[1]);
+					if(num<99)
+					dequeue(&head,num);
 				}
-			usart1_buffer[0]='0';
-			HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
-			// HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//发送收到的数据
+			
+			 HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//回传
+			 HAL_UART_Transmit_DMA(&huart2,usart1_buffer,len1);
+			 usart1_buffer[0]='0';
+			 usart1_buffer[1]='0';
        HAL_UART_Receive_DMA(&huart1,usart1_buffer,20); //重新开启，继续接收
     }
   /* USER CODE END USART1_IRQn 0 */
@@ -443,14 +454,6 @@ if (__HAL_UART_GET_FLAG(&huart6,UART_FLAG_IDLE)!=RESET)
 			 HAL_UART_DMAStop(&huart6);//停止DMA
 			  len6=20-__HAL_DMA_GET_COUNTER(huart6.hdmarx);//求数据长度
 				
-			if (len6 == sizeof(expected_response) &&
-            memcmp(usart6_buffer, expected_response, sizeof(expected_response)) == 0) {
-            // 接收正确
-        } else {
-            // 错误命令，发送错误响应
-            HAL_UART_Transmit(&huart2, (uint8_t *)"error", sizeof("error"), HAL_MAX_DELAY);
-        }
-
 	
 			
 //			 HAL_UART_Transmit_DMA(&huart6,usart6_buffer,len6);//发送收到的数据

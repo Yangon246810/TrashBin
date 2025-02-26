@@ -2,8 +2,8 @@
 #define __dutsbin_H__
 #include "main.h"
 #include <stdbool.h>
-extern int warnning;
 
+extern int isfinish;
 #define MAX_SIZE 		100  			//  队列的最大容量
 
 #define Recyclable 	0				//  可回收垃圾
@@ -19,14 +19,24 @@ typedef struct
     int rear;             //  队列尾索引
     int size;             //  队列当前大小
 } Queue;
+typedef struct rubbish
+{
+    int number;//垃圾编号
+		uint8_t type;//垃圾种类
+		bool finish;//是否处理完成
+		struct rubbish * next;//下一个垃圾
+} rubbish_num;
 
-extern Queue rubbish;
+int get_num(uint8_t c);
+extern rubbish_num *head;
+extern uint8_t rubbishnum;
 extern char garbage;
-extern int sound_detect;
+void enqueue(rubbish_num **head, int number,uint8_t type);
+void dequeue(rubbish_num **head, int number);
 void initQueue(Queue* q);
-bool isQueueEmpty(Queue* q);
-bool enqueue(Queue* q, char garbage);
-int getQueueSize(Queue* q); 
+
+
+ 
 void StandBy(void);
 void normal(void);
 void warning(void);

@@ -9,6 +9,8 @@
 #include "laser.h"
 #include "sound.h"
 #include "period.h"
+#include <stdlib.h>
+
 // 此文件存放垃圾处理的函数
 // 普通情况：收到分类数据之后，判断并回传，传送带1停止（一段时间之后重新启动），根据垃圾种类将垃圾桶转到指定位置，在垃圾到达激光模块并被检测到之后，延时一段时间，保证垃圾掉下去，
 // 再发送‘f'给视觉
@@ -21,63 +23,85 @@
 uint8_t below_threshold_count = 0;  																	// 超声波模块记录连续小于阈值的次数
 uint16_t idle_count=0;																								// 空闲任务计数，用于计算超声波检测运行的时间
 char garbage='0';									// 代表当前垃圾的字符
+uint8_t rubbishnum=0;
+rubbish_num *head = NULL;  // 链表头
+rubbish_num *now_rubbish;
+// 入队操作，将新垃圾添加到链表尾部
+void enqueue(rubbish_num **head, int number,uint8_t type)
+{
+    rubbish_num *new_rubbish = (rubbish_num *)malloc(sizeof(rubbish_num));
+    if (new_rubbish == NULL) {
+        // 内存分配失败的处理
+        return;
+    }
 
-Queue rubbish;
-//  初始化队列
-void initQueue(Queue* q) {
-    q->front = 0;
-    q->rear = -1;
-    q->size = 0;
-}
-
-//  判断队列是否为空
-bool isQueueEmpty(Queue* q) {
-    return q->size == 0;
-}
-
-//  判断队列是否已满
-bool isQueueFull(Queue* q) {
-    return q->size == MAX_SIZE;
-}
-
-//  入队操作
-bool enqueue(Queue* q, char garbage) {
-    if (isQueueFull(q))
+    new_rubbish->number = number;
+    new_rubbish->finish = false;  // 新垃圾默认未处理完成
+    new_rubbish->next = NULL;
+		new_rubbish->type = type;
+    if (*head == NULL)
 		{
-        
-        return false;
+        *head = new_rubbish;  // 链表为空时，新垃圾成为头节点
+    } 
+		else 
+		{
+        rubbish_num *temp = *head;
+        while (temp->next != NULL) 
+				{
+            temp = temp->next;
+        }
+        temp->next = new_rubbish;  // 将新垃圾添加到链表尾部
     }
-
-    //  循环队列：尾索引需要取模以保持在数组范围内
-    q->rear = (q->rear + 1) % MAX_SIZE;
-    q->data[q->rear] = garbage;
-    q->size++;
-
-    
-    return true;
 }
 
-//  出队操作
-bool dequeue(Queue* q, char* garbage) {
-    if (isQueueEmpty(q)) {
-       
-        return false;
+// 出队操作，处理完成的垃圾
+void dequeue(rubbish_num **head, int number) {
+    rubbish_num *temp = *head;
+    rubbish_num *prev = NULL;
+
+    // 查找指定编号的垃圾
+    while (temp != NULL && temp->number != number) {
+        prev = temp;
+        temp = temp->next;
     }
 
-    //  取出队头元素
-    *garbage = q->data[q->front];
+    if (temp == NULL) {
+        return;  // 找不到指定编号的垃圾
+    }
 
-    //  循环队列：头索引需要取模以保持在数组范围内
-    q->front = (q->front + 1) % MAX_SIZE;
-    q->size--;
+    // 标记垃圾为已处理
+    temp->finish = true;
 
-//    HAL_UART_Transmit(&huart2, (uint8_t *)"dequeue",sizeof("dequeue"), HAL_MAX_DELAY);
-    return true;
+    // 如果是头节点
+    if (prev == NULL)
+		{
+        *head = temp->next;
+    } 
+		else
+		{
+        prev->next = temp->next;
+    }
+
+    free(temp);  // 释放处理完成的垃圾
 }
 
-// 获取队列中当前元素个数
-int getQueueSize(Queue* q) {
-    return q->size;
+int get_num(uint8_t c)
+{
+	switch(c)
+	{
+		case '0':return 0;
+		case '1':return 1;
+		case '2':return 2;
+		case '3':return 3;
+		case '4':return 4;
+		case '5':return 5;
+		case '6':return 6;
+		case '7':return 7;
+		case '8':return 8;
+		case '9':return 9;
+		default:return 100;
+	}
+	
 }
 
 // usart1_buffer[0]不为空时调用这个函数
@@ -152,7 +176,9 @@ void normal(void)
 	motor_stop1();
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"normal",sizeof("normal"), HAL_MAX_DELAY);
 //	HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
-	switch (garbage)
+	
+	if(head->finish==false)
+	switch (head->type)
 	{
 		case'1':motor_setangle(Hazardous);Stop(now_mode);now=Hazardous;break;																				// 有害垃圾
 		case'2':motor_setangle(Food);Stop(now_mode);now=Food;break;																							// 厨余垃圾
@@ -161,7 +187,7 @@ void normal(void)
 		default:break;
 		
 	}
-	garbage='0';
+	
 	
 }
 
@@ -170,15 +196,15 @@ void warning(void)
 {
 	motor_stop1();
 	motor_setspeed2(900,59999);	
-	switch (garbage)							
-	{							
-		case'1':motor_setangle(Hazardous);Stop(now_mode);now=Hazardous;break;																// 有害垃圾
-		case'2':motor_setangle(Food);Stop(now_mode);now=Food;break;																			// 厨余垃圾
-		case'3':motor_setangle(Other);Stop(now_mode);now=Other;break;																		// 其他垃圾
-		case'4':motor_setangle(Recyclable);Stop(now_mode);now=Recyclable;break;																// 可回收垃圾
+	if(head->finish==false)
+	switch (head->type)
+	{
+		case'1':motor_setangle(Hazardous);Stop(now_mode);now=Hazardous;break;																				// 有害垃圾
+		case'2':motor_setangle(Food);Stop(now_mode);now=Food;break;																							// 厨余垃圾
+		case'3':motor_setangle(Other);Stop(now_mode);now=Other;break;																						// 其他垃圾
+		case'4':motor_setangle(Recyclable);Stop(now_mode);now=Recyclable;break;																				// 可回收垃圾
 		default:break;
 		
 	}
-	garbage='0';	
 	
 }
