@@ -7,7 +7,7 @@ model = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/python
 model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs/train/exp/weights/best.pt')
 # model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',
 #             imgsz=640,
-#             epochs=20,
+#             epochs=100,
 #             batch=16,
 #             workers=14,
 #             device='cuda',
@@ -19,7 +19,7 @@ model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代�
 #             single_cls=False,
 #             cache=True,
 #             exist_ok = True,
-#             lr0 = 0.001,
+#             lr0 = 0.005,
 #             lrf = 0.01,
 #             cls=3,
 #             augment=True,
@@ -47,16 +47,16 @@ model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代�
 # result[0].show()
 
 # 将模型导出为 ONNX 格式
-# path = model.export(format="onnx")  # 返回导出模型的路径
+path = model.export(format="onnx")  # 返回导出模型的路径
 
-# 加载模型
-model = onnx.load("model.onnx")
-
-# 简化模型
-model_simp, check = simplify(model)
-
-# 检查模型是否有效
-assert check, "Simplified ONNX model could not be validated"
-
-# 保存简化后的模型
-onnx.save(model_simp, "simplified.onnx")
+# # 加载模型
+# model = onnx.load("model_last.onnx")
+#
+# # 简化模型
+# model_simp, check = simplify(model)
+#
+# # 检查模型是否有效
+# assert check, "Simplified ONNX model could not be validated"
+#
+# # 保存简化后的模型
+# onnx.save(model_simp, "simplified.onnx")
