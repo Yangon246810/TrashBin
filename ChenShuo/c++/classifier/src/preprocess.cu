@@ -24,7 +24,7 @@ __global__ void pixelPreprocess(uint8_t *__restrict Input, const int ImgW, const
         temp[i] /= 255.0;
     }
 
-    // HWC->CHW + bgr->rgb
+    // HWC->CHW
     int output_idx = pixel_y * 640 + pixel_x;
     Output[output_idx] = temp[2];
     Output[output_idx + 640 * 640] = temp[1];
