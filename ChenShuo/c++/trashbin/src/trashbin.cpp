@@ -46,6 +46,12 @@ TrashBin::TrashBin(const std::string &TestVideoPath)
 
 void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const float &Gamma)
 {
+    cv::Mat lut(1, 256, CV_8UC1);
+    for (int i = 0; i < 256; i++)
+    {
+        lut.at<uchar>(i) = cv::saturate_cast<uchar>(i * 1.15);
+    }
+
     auto camera = new Camera();
     while (!camera->open())
     {
@@ -71,6 +77,14 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
         auto start = std::chrono::high_resolution_clock::now();
 #endif
         fetch_img = camera->getOneFrame();
+
+        cv::cvtColor(fetch_img, fetch_img, cv::COLOR_RGB2HSV);
+        std::vector<cv::Mat> hsvChannels;
+        cv::split(fetch_img, hsvChannels);
+        cv::LUT(hsvChannels[1], lut, hsvChannels[1]);
+        cv::merge(hsvChannels, fetch_img);
+        cv::cvtColor(fetch_img, fetch_img, cv::COLOR_HSV2RGB);
+
         auto temp = new Frame();
         temp->idx = frame_idx;
         temp->img = fetch_img.clone();
