@@ -26,9 +26,9 @@ __global__ void pixelPreprocess(uint8_t *__restrict Input, const int ImgW, const
 
     // HWC->CHW
     int output_idx = pixel_y * 640 + pixel_x;
-    Output[output_idx] = temp[2];
+    Output[output_idx] = temp[0];
     Output[output_idx + 640 * 640] = temp[1];
-    Output[output_idx + 640 * 640 * 2] = temp[0];
+    Output[output_idx + 640 * 640 * 2] = temp[2];
 }
 
 void Classifier::preprocess(const cv::Mat &RawImg)
