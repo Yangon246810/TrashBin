@@ -194,19 +194,19 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
         lock.unlock();
         // 如果出现多垃圾现象,超过五次，就置标志位
         // mode.store(lastMode.load(std::memory_order_acquire), std::memory_order_release);
-        if (raw_results.size() > 1 && mode.load(std::memory_order_acquire) != 2)
+        if (raw_results.size() > 1)
         {
             multi_trash_times++;
             no_trash_times = single_trash_times = 0;
             std::cout << "multi_trash_times = " << multi_trash_times << std::endl;
         }
-        else if (raw_results.size() == 1 && mode.load(std::memory_order_acquire) != 1)
+        else if (raw_results.size() == 1)
         {
             single_trash_times++;
             no_trash_times = multi_trash_times = 0;
             std::cout << "single_trash_times = " << single_trash_times << std::endl;
         }
-        else if (raw_results.size() == 0 && mode.load(std::memory_order_acquire) != 0)
+        else if (raw_results.size() == 0)
         {
             no_trash_times++;
             single_trash_times = multi_trash_times = 0;
@@ -442,8 +442,12 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             {
                 to_decide_trash->isVanish = true;
             }
+            if (to_decide_trash->isLost && to_decide_trash->result.size() < 8)
+            {
+                to_decide_trash->isVanish = true;
+            }
             // 可以发送的
-            if (!to_decide_trash->canSend && to_decide_trash->result.size() > 15 && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
+            if (!to_decide_trash->canSend && to_decide_trash->result.size() > 35 && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
                 to_decide_trash->canSend = true;
             if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 620 || to_decide_trash->isLost))
                 to_decide_trash->isFinish = true;
@@ -591,7 +595,10 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
             if (sent_trash->isFinish && !sent_trash->sentFinish)
             {
                 if (serial.blockSend(std::to_string(sent_trash->sendIdx).c_str(), std::to_string(sent_trash->sendIdx).size(), std::chrono::milliseconds(500)))
-                    sent_trash->sentFinish == true;
+                {
+                    sent_trash->sentFinish = true;
+                    continue;
+                }
             }
             // 能发还没发的
             if (sent_trash->canSend && !sent_trash->isSend)

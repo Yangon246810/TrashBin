@@ -26,10 +26,12 @@ void TrashBin::TrashList::show()
           << std::setw(10) << std::left << "idx"
           << std::setw(10) << std::left << "sendIdx"
           << std::setw(10) << std::left << "isVanish"
+          << std::setw(10) << std::left << "isLost"
           << std::setw(10) << std::left << "isUpdate"
           << std::setw(10) << std::left << "canSend"
           << std::setw(10) << std::left << "isSend"
-          << std::setw(10) << std::left << "isFinish";
+          << std::setw(10) << std::left << "isFinish"
+          << std::setw(10) << std::left << "sentFinish";
     cv::putText(mat, title.str(), cv::Point(20, 20), 2, 0.8, cv::Scalar(0, 0, 0));
     auto processing_trash = this->getTail();
     auto start_line = 40;
@@ -41,10 +43,12 @@ void TrashBin::TrashList::show()
                   << std::setw(10) << std::left << processing_trash->idx
                   << std::setw(10) << std::left << processing_trash->sendIdx
                   << std::setw(10) << std::left << processing_trash->isVanish
+                  << std::setw(10) << std::left << processing_trash->isLost
                   << std::setw(10) << std::left << processing_trash->isUpdate
                   << std::setw(10) << std::left << processing_trash->canSend
                   << std::setw(10) << std::left << processing_trash->isSend
-                  << std::setw(10) << std::left << processing_trash->isFinish;
+                  << std::setw(10) << std::left << processing_trash->isFinish
+                  << std::setw(10) << std::left << processing_trash->sentFinish;
         cv::putText(mat, show_text.str(), cv::Point(20, start_line), 2, 0.8, cv::Scalar(0, 0, 0));
         start_line += 30;
         processing_trash = processing_trash->lastTrash;
