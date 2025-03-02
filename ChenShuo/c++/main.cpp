@@ -9,7 +9,7 @@ int main(int argc, char **argv)
                                 "./src/model.engine",
                                 "./src/labels.txt",
                                 0.3, 0.4);
-    std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, &mytrashbin, std::placeholders::_1, std::placeholders::_2,std::placeholders::_3), 50000.f, 5.f,0.6);
+    std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, &mytrashbin, std::placeholders::_1, std::placeholders::_2,std::placeholders::_3), 65000.f, 6.f,0.6);
     std::thread thread_match(std::bind(&TrashBin::match, &mytrashbin, std::placeholders::_1, std::placeholders::_2,
                                        std::placeholders::_3, std::placeholders::_4),
                              0.5, 80, 1.25, 0.8);

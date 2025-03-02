@@ -347,7 +347,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 for (auto result : processed_frame->results)
                 {
                     // 过滤掉太靠后的垃圾
-                    if ((mode.load(std::memory_order_acquire) == 1 && result.x > 580) || (mode.load(std::memory_order_acquire) == 2 && result.x > 540))
+                    if (result.y > 600 || (mode.load(std::memory_order_acquire) == 1 && result.x > 580) || (mode.load(std::memory_order_acquire) == 2 && result.x > 540))
                         continue;
                     // 重新置零
                     std::shared_lock<std::shared_mutex> lock(trashListMutex);
@@ -461,9 +461,9 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 to_decide_trash->isVanish = true;
             }
             // 可以发送的
-            if (!to_decide_trash->canSend && to_decide_trash->result.size() > 35 && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
+            if (!to_decide_trash->isVanish && !to_decide_trash->canSend && (to_decide_trash->result.size() > 35 || (to_decide_trash->result.size() > 20 && to_decide_trash->result.front().x > 300 && to_decide_trash->result.back().x < 580)) && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
                 to_decide_trash->canSend = true;
-            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 620 || to_decide_trash->isLost))
+            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 660 || to_decide_trash->result.back().x > 620|| to_decide_trash->isLost))
                 to_decide_trash->isFinish = true;
             to_decide_trash = to_decide_trash->nextTrash;
         }
@@ -640,6 +640,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                     {
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
+                        send_num++;
                     }
                     break;
                 case 4:
@@ -653,13 +654,14 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     }
                     SERIAL_INFO("收到回传" + std::string(ret));
-                    if (!strcmp(ret, KITCHEN))
+                    if (strcmp(ret, KITCHEN))
                         serial.blockSend(ERROR, 1, std::chrono::milliseconds(1000));
                     else
 #endif
                     {
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
+                        send_num++;
                     }
                     break;
                 case 7:
@@ -680,6 +682,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                     {
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
+                        send_num++;
                     }
                     break;
                 case 2:
@@ -700,12 +703,13 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                     {
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
+                        send_num++;
                     }
                     break;
                 default:
                     break;
                 }
-                send_num++;
+                
             }
             else
             {
