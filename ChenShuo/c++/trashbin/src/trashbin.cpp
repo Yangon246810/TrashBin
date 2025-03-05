@@ -330,7 +330,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                     temp->isFinish = false;
                     temp->sentFinish = false;
                     temp->isUpdate = true;
-                    temp->lastTime = std::chrono::system_clock::now();
+                    temp->lostNum = 0;
                     temp->idx = trashList.getTail() ? trashList.getTail()->idx + 1 : 0;
                     std::unique_lock<std::shared_mutex> lock(frameListMutex);
                     trashList.append(temp);
@@ -346,16 +346,17 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 Trash *to_match_trash;
                 for (auto result : processed_frame->results)
                 {
-                    // 过滤掉太靠后的垃圾
-                    if (result.y > 600 || (mode.load(std::memory_order_acquire) == 1 && result.x > 580) || (mode.load(std::memory_order_acquire) == 2 && result.x > 540))
-                        continue;
+                    // // 过滤掉太靠后的垃圾
+                    // 新改的逻辑会自动填充假垃圾，应该不会再出现在后面的垃圾列表被误匹配的状况了
+                    // if (result.y > 600 || (mode.load(std::memory_order_acquire) == 1 && result.x > 580) || (mode.load(std::memory_order_acquire) == 2 && result.x > 540))
+                    //     continue;
                     // 重新置零
                     std::shared_lock<std::shared_mutex> lock(trashListMutex);
                     to_match_trash = trashList.getTail();
                     lock.unlock();
                     bool is_matched = false;
                     // 轮询到已经没有上一项，如果找到匹配项
-                    while (!(to_match_trash == nullptr))
+                    while (to_match_trash)
                     {
                         // 没有消失也没有更新
                         if (!(to_match_trash->isVanish || to_match_trash->isUpdate))
@@ -377,7 +378,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                                 to_match_trash->result.push_back(result);
                                 to_match_trash->isUpdate = true;
                                 to_match_trash->isLost = false;
-                                to_match_trash->lastTime = std::chrono::system_clock::now();
+                                to_match_trash->lostNum = 0;
                                 to_match_trash = to_match_trash->lastTrash;
                                 is_matched = true;
                                 break;
@@ -397,7 +398,7 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                         temp->isFinish = false;
                         temp->sentFinish = false;
                         temp->isUpdate = true;
-                        temp->lastTime = std::chrono::system_clock::now();
+                        temp->lostNum = 0;
                         temp->result.push_back(result);
                         std::unique_lock<std::shared_mutex> lock(trashListMutex);
                         temp->idx = trashList.getTail()->idx + 1;
@@ -425,17 +426,18 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
             // 有更新的
             if (to_decide_trash->isUpdate)
             {
+                to_decide_trash->lostNum = 0;
                 to_decide_trash->isUpdate = false;
                 std::map<int, int> freq_map;
                 for (auto result : to_decide_trash->result)
                 {
                     freq_map[result.id]++;
                 }
-                int max_freq_c = 0;
+                int max_freq_c = -1;
                 int max_freq = 0;
                 for (auto pair : freq_map)
                 {
-                    if (pair.second > max_freq)
+                    if (pair.second > max_freq && pair.first != -1)
                     {
                         max_freq_c = pair.first;
                         max_freq = pair.second;
@@ -443,27 +445,38 @@ void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit
                 }
                 to_decide_trash->c = max_freq_c;
             }
-            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now() - to_decide_trash->lastTime);
-            // 已经消失的
+            else if (!to_decide_trash->isLost)
+            {
+                to_decide_trash->lostNum++;
+                auto padding = to_decide_trash->result.back();
+                padding.id = -1;
+                padding.conf = 0;
+                if (mode.load(std::memory_order_acquire) != 2)
+                    padding.x += 10;
+                if (mode.load(std::memory_order_acquire) == 2)
+                    padding.x += 5;
+                to_decide_trash->result.push_back(padding);
+            }
+            // 填充太多判已经跟丢的
             if ((mode.load(std::memory_order_acquire) != 2 &&
-                 duration > std::chrono::milliseconds(1500)) ||
+                 to_decide_trash->lostNum > 12) ||
                 (mode.load(std::memory_order_acquire) == 2 &&
-                 duration > std::chrono::milliseconds(3500)))
+                 to_decide_trash->lostNum > 24))
             {
                 to_decide_trash->isLost = true;
             }
+            // 跟丢且已经发送成功即为已经消失
             if (to_decide_trash->isLost && to_decide_trash->isFinish)
             {
                 to_decide_trash->isVanish = true;
             }
-            if (to_decide_trash->isLost && to_decide_trash->result.size() < 8)
-            {
-                to_decide_trash->isVanish = true;
-            }
-            // 可以发送的
-            if (!to_decide_trash->isVanish && !to_decide_trash->canSend && (to_decide_trash->result.size() > 35 || (to_decide_trash->result.size() > 20 && to_decide_trash->result.front().x > 300 && to_decide_trash->result.back().x < 580)) && to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500)
+            // 可以发送的、没有消失的
+            // 有效垃圾大于5
+            // 掉到前面的垃圾：在垃圾最右侧超过500的位置，掉到后面的垃圾：在垃圾最右侧超过580的位置
+            if (!to_decide_trash->isVanish && !to_decide_trash->canSend && to_decide_trash->result.size()-to_decide_trash->lostNum > 5 &&
+                (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500 || to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 580 && to_decide_trash->result.front().x > 300))
                 to_decide_trash->canSend = true;
-            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 660 || to_decide_trash->result.back().x > 620|| to_decide_trash->isLost))
+            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 660 || to_decide_trash->result.back().x > 620 || to_decide_trash->isLost))
                 to_decide_trash->isFinish = true;
             to_decide_trash = to_decide_trash->nextTrash;
         }
@@ -709,7 +722,6 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 default:
                     break;
                 }
-                
             }
             else
             {
