@@ -174,4 +174,9 @@ void Classifier::drawResults(std::vector<Result> Results, cv::Mat &RawImg)
         cv::circle(RawImg, cv::Point(result.x, result.y), 2, cv::Scalar(255, 255, 255), 2);
         cv::rectangle(RawImg, cv::Point2f(result.x - result.w / 2.f, result.y - result.h / 2.f), cv::Point2f(result.x + result.w / 2.f, result.y + result.h / 2.f), cv::Scalar(255, 255, 255), 2);
     }
+    double start_x = 0;
+    while(start_x <= 640){
+        cv::line(RawImg,cv::Point(start_x,0),cv::Point(start_x,640),cv::Scalar(255,0,0),1);
+        start_x += 8;
+    }
 }
