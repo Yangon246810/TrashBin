@@ -642,7 +642,6 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 {
                 case 0:
                 case 1:
-                case 11:
                 case 12:
                     serial.sendData(HARMFUL, 1);
 #ifdef TRASHBIN_NDEBUG
@@ -707,6 +706,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 2:
                 case 3:
                 case 9:
+                case 11:
                     serial.sendData(RECYCLABLE, 1);
 #ifdef TRASHBIN_NDEBUG
                     while (!serial.receiveData(ret, 1))
@@ -879,7 +879,6 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     {
                     case 0:
                     case 1:
-                    case 11:
                     case 12:
                         c_string = "有害垃圾  ";
                         break;
@@ -896,6 +895,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     case 2:
                     case 3:
                     case 9:
+                    case 11:
                         c_string = "可回收垃圾";
                         break;
                     default:
