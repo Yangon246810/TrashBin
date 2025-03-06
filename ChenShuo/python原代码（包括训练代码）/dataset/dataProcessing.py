@@ -518,7 +518,6 @@ def packager(directory_path,dataset_path):
         img_path = os.path.join(path,"img")
         label_path = os.path.join(path,"label")
         txt_path = os.path.join(path,"txt")
-        yolo_label_path = os.path.join(path,"txt")
         transformer_of_batch_processing(label_path,txt_path)
         filter_of_batch_processing(txt_path)
         deleter(img_path,txt_path)
