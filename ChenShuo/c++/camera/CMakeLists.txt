@@ -3,7 +3,7 @@ set(HIK_MVS_PATH /opt/MVS)
 add_library(camera src/camera.cpp)
 
 target_include_directories(camera PUBLIC ${HIK_MVS_PATH}/include ${OpenCV_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/include)
-if(NANO)
+if(NANO OR ORIN_NANO)
     target_link_directories(camera PUBLIC ${HIK_MVS_PATH}/lib/aarch64/)
 else()
     target_link_directories(camera PUBLIC ${HIK_MVS_PATH}/lib/64)

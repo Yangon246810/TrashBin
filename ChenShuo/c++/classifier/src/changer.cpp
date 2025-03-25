@@ -51,23 +51,25 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         temp_logger.log(CLogger::Severity::kERROR, "无法创建config");
         delete pparser, pnetwork, pbuilder;
         return false;
-        
     }
 
     //! 运行脚本可求最优参
-    size_t memory = 1 << 27;// 128MiB
+    size_t memory = 1 << 27; // 128MiB
 #ifdef NANO
-    pconfig->setMaxWorkspaceSize(memory); 
+    pconfig->setMaxWorkspaceSize(memory);
 #else
-    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, memory); 
+    pconfig->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, memory);
 #endif
     temp_logger.log(CLogger::Severity::kINFO, (std::string("分配工作空间大小") + std::to_string(1 << (27 - 20)) + std::string("MB")).c_str());
 #ifdef FP16
     pconfig->setFlag(nvinfer1::BuilderFlag::kFP16);
     temp_logger.log(CLogger::Severity::kINFO, "平台支持FP16精度，已使用");
+#elif defined(INT8)
+    pconfig->setFlag(nvinfer1::BuilderFlag::kINT8);
+    temp_logger.log(CLogger::Severity::kINFO, "平台支持INT8精度，已使用");
 #endif
 
-#ifdef NANO
+#if defined(NANO) || defined(ORIN_NANO)
     nvinfer1::IHostMemory *pengineData = pbuilder->buildSerializedNetwork(*pnetwork, *pconfig);
 #else
     nvinfer1::ICudaEngine *pengine = pbuilder->buildEngineWithConfig(*pnetwork, *pconfig);
