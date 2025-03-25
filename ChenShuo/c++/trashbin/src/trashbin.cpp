@@ -3,17 +3,18 @@
 
 TrashBin::TrashBin(const std::string &param_file)
 {
-    cv::FileStorage params(param_file,cv::FileStorage::READ);
-    if(params.isOpened()){
-        readParam(params["rawW"],rawW);
-        readParam(params["rawH"],rawH);
-        readParam(params["ExposureTime"],ExposureTime);
-        readParam(params["Gain"],Gain);
-        readParam(params["Gamma"],Gamma);
-        readParam(params["rawW"],rawW);
-        readParam(params["rawW"],rawW);
-        readParam(params["rawW"],rawW);
-        readParam(params["rawW"],rawW);
+    cv::FileStorage params(param_file, cv::FileStorage::READ);
+    if (params.isOpened())
+    {
+        readParam(params["RawW"], RawW);
+        readParam(params["RawH"], RawH);
+        readParam(params["ExposureTime"], ExposureTime);
+        readParam(params["Gain"], Gain);
+        readParam(params["Gamma"], Gamma);
+        readParam(params["multiTrashTimesTh"], multiTrashTimesTh);
+        readParam(params["singleTrashTimesTh"], singleTrashTimesTh);
+        readParam(params["noTrashTimesTh"], noTrashTimesTh);
+        readParam(params["RawW"], RawW);
     }
     isStandby.store(true, std::memory_order_release);
     mode.store(0, std::memory_order_release);
@@ -47,8 +48,8 @@ void TrashBin::fetchImg()
     camera->setGamma(Gamma);
     camera->setExposureTime(ExposureTime);
     camera->setGain(Gain);
-    // camera->getWidth(rawW);
-    // camera->getHeight(rawH);
+    // camera->getWidth(RawW);
+    // camera->getHeight(RawH);
     camera->start();
     cv::Mat fetch_img;
     int frame_idx = 0;
@@ -106,7 +107,9 @@ void TrashBin::classify(const std::string &EngineSavePath,
     static int no_trash_times = 0;
     static int single_trash_times = 0;
     static int multi_trash_times = 0;
-    Classifier classifier = Classifier(InputName, OutputName, rawW, rawH, EngineSavePath, ClassSavePath);
+    constexpr const char *inputName = "images";
+    constexpr const char *outputName = "output0";
+    Classifier classifier = Classifier(inputName, outputName, RawW, RawH, EngineSavePath, ClassSavePath);
     Frame *processed_frame;
 #ifndef TRASHBIN_NDEBUG
     std::cout << "分类器：启动" << std::endl;
@@ -142,7 +145,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
         auto raw_results = classifier.getResult(processed_frame->img, nmsLimit, confLimit);
         // 首轮过滤：过大过小都不是真垃圾
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
-                                         { return x.w * x.h < 100 || x.w * x.h > 0.9 * 640 * 640; }),
+                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea; }),
                           raw_results.end());
         cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
 #ifndef TRASHBIN_NDEBUG
@@ -155,8 +158,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
         processed_frame->isProcessed = true;
         processed_frame->results = raw_results;
         lock.unlock();
-        // 如果出现多垃圾现象,超过五次，就置标志位
-        // mode.store(lastMode.load(std::memory_order_acquire), std::memory_order_release);
+        // 模式切换判断，三个times值只有一个有效，其他全为0
         if (raw_results.size() > 1)
         {
             multi_trash_times++;
@@ -175,21 +177,21 @@ void TrashBin::classify(const std::string &EngineSavePath,
             single_trash_times = multi_trash_times = 0;
             std::cout << "no_trash_times = " << no_trash_times << std::endl;
         }
-        if (multi_trash_times >= 3 && mode.load(std::memory_order_acquire) != 0)
+        if (multi_trash_times >= multiTrashTimesTh && mode.load(std::memory_order_acquire) != 2)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             assert(!processed_frame->results.empty() && "没有成功将结果写入帧");
             mode.store(2, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
         }
-        if (single_trash_times >= 3)
+        if (single_trash_times >= singleTrashTimesTh && mode.load(std::memory_order_acquire) != 1)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             assert(!processed_frame->results.empty() && "没有成功将结果写入帧");
             mode.store(1, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
         }
-        if (no_trash_times >= 25)
+        if (no_trash_times >= noTrashTimesTh && mode.load(std::memory_order_acquire) != 0)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             mode.store(0, std::memory_order_release);
@@ -314,15 +316,15 @@ void TrashBin::match()
                             auto area_pro = to_match_trash->result.back().w * to_match_trash->result.back().h / (result.w * result.h);
                             auto temp_iou = Classifier::iou(to_match_trash->result.back(), result);
                             auto temp_dis = std::pow(std::pow((to_match_trash->result.back().x - result.x), 2) + std::pow((to_match_trash->result.back().y - result.y), 2), 0.5);
-                            // 已经跟丢的垃圾
-                            bool condition1 = to_match_trash->isLost && to_match_trash->result.back().x <= result.x + 50 &&
-                                              area_pro <= MatchMaxAreaPro && area_pro >= MatchMinAreaPro;
+                            // 已经跟丢的垃圾（理论上可以不用上这个判断，但是对padding的控制有高要求，只能说padding的意义就是让更多垃圾倾向于条件2判断，而不是条件1，意义不大，所以先注释）
+                            // bool condition1 = to_match_trash->isLost && to_match_trash->result.back().x <= result.x + MatchFrontDistance &&
+                            //                   area_pro <= MatchMaxAreaPro && area_pro >= MatchMinAreaPro;
                             // 正常的垃圾
-                            bool condition2 = !to_match_trash->isLost &&
+                            bool condition = !to_match_trash->isLost &&
                                               temp_iou >= MatchIouLimit &&
                                               temp_dis <= MatchDistanceLimit &&
                                               area_pro <= MatchMaxAreaPro && area_pro >= MatchMinAreaPro;
-                            if (condition1 || condition2)
+                            if (condition)
                             {
                                 to_match_trash->result.push_back(result);
                                 to_match_trash->isUpdate = true;
@@ -377,6 +379,7 @@ void TrashBin::match()
             {
                 to_decide_trash->lostNum = 0;
                 to_decide_trash->isUpdate = false;
+                // 每更新一次，计算最大可能的类别
                 std::map<int, int> freq_map;
                 for (auto result : to_decide_trash->result)
                 {
@@ -396,43 +399,42 @@ void TrashBin::match()
             }
             else
             {
-                // 在垃圾要掉落的区域用填充来弥补，方便后面的isVanish的判断，同时限制lostNum和padding的无限增长
-                if (!to_decide_trash->isLost || to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 610 && to_decide_trash->result.back().x < 1600)
+                to_decide_trash->lostNum++;
+                // 通过lostNum位来判断垃圾的消失帧数，未消失的垃圾，padding填充
+                if (!to_decide_trash->isLost)
                 {
-                    to_decide_trash->lostNum++;
                     auto padding = to_decide_trash->result.back();
                     padding.id = -1;
                     padding.conf = 0;
                     if (mode.load(std::memory_order_acquire) != 2)
-                        padding.x += 8;
+                        padding.x += SingleModePaddingDis;
                     if (mode.load(std::memory_order_acquire) == 2)
-                        padding.x += 4;
+                        padding.x += MultiModePaddingDis;
                     to_decide_trash->result.push_back(padding);
                 }
             }
-            // 填充太多判已经跟丢的
+            // 识别不到太多次数，判已经跟丢的
             if ((mode.load(std::memory_order_acquire) != 2 &&
-                 to_decide_trash->lostNum > 12) ||
+                 to_decide_trash->lostNum > SingleModeMaxLostNum) ||
                 (mode.load(std::memory_order_acquire) == 2 &&
-                 to_decide_trash->lostNum > 24))
+                 to_decide_trash->lostNum > MultiModeMaxLostNum))
             {
                 to_decide_trash->isLost = true;
             }
-            // 跟丢且已经发送成功即为已经消失
-            if ((((to_decide_trash->result.back().x - to_decide_trash->result.back().w / 2) > 1040 && mode.load(std::memory_order_acquire) != 2) ||
-                 ((to_decide_trash->result.back().x - to_decide_trash->result.back().w / 2) > 1840 && mode.load(std::memory_order_acquire) == 2)) &&
-                to_decide_trash->isFinish)
+            // 垃圾最右侧超过SendBoundaryPos的位置且有效垃圾数超过SendValidResultNum，判为可以发送
+            // 如果SendValidResultNum被置为0，也就是基本上只要检测到过的垃圾，能到发送位置的，都能发送，召回率高（对掉到后面的垃圾比较友好）
+            if (!to_decide_trash->canSend && (to_decide_trash->result.size() - to_decide_trash->lostNum) > SendValidResultNum &&
+                (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > SendBoundaryPos))
+                to_decide_trash->canSend = true;
+            // 已经发送，且垃圾最右侧超过FinishBoundaryPos或者且已经跟丢，判为已经完成
+            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > FinishBoundaryPos || to_decide_trash->isLost))
+                to_decide_trash->isFinish = true;
+            // 已经通过padding填到一定位置，且已经完成，判为已经消失
+            if (to_decide_trash-> isLost && to_decide_trash->isFinish)
             {
                 to_decide_trash->isVanish = true;
             }
-            // 可以发送的、没有消失的
-            // 有效垃圾大于5
-            // 掉到前面的垃圾：在垃圾最右侧超过500的位置，掉到后面的垃圾：在垃圾最右侧超过580的位置
-            if (!to_decide_trash->isVanish && !to_decide_trash->canSend && to_decide_trash->result.size() - to_decide_trash->lostNum > 8 &&
-                (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 610))
-                to_decide_trash->canSend = true;
-            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 660 || to_decide_trash->result.back().x > 620 || to_decide_trash->isLost))
-                to_decide_trash->isFinish = true;
+            // 下一个
             to_decide_trash = to_decide_trash->nextTrash;
         }
         lock1.unlock();
@@ -531,7 +533,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         if (mode.load(std::memory_order_acquire) == 2 && lastMode.load(std::memory_order_acquire) != 2)
         {
             SERIAL_INFO("发送：多垃圾");
-            bool ret = serial.blockSend(WARNING, 1, std::chrono::milliseconds(10000));
+            bool ret = serial.blockSend(WARNING, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("多垃圾回传成功！");
@@ -545,7 +547,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         else if (mode.load(std::memory_order_acquire) == 1 && lastMode.load(std::memory_order_acquire) != 1)
         {
             SERIAL_INFO("发送：单垃圾");
-            bool ret = serial.blockSend(SINGLE, 1, std::chrono::milliseconds(10000));
+            bool ret = serial.blockSend(SINGLE, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("单垃圾回传成功！");
@@ -559,7 +561,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         else if (mode.load(std::memory_order_acquire) == 0 && lastMode.load(std::memory_order_acquire) != 0)
         {
             SERIAL_INFO("发送：返回初始状态");
-            bool ret = serial.blockSend(FINISH, 1, std::chrono::milliseconds(10000));
+            bool ret = serial.blockSend(FINISH, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("初始状态回传成功！");
@@ -944,4 +946,17 @@ TrashBin::~TrashBin()
 
 void TrashBin::run()
 {
+    std::thread thread_classify(std::bind(&TrashBin::classify, this, std::placeholders::_1, std::placeholders::_2),
+                                "./src/model.engine",
+                                "./src/labels.txt");
+    std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, this));
+    std::thread thread_match(std::bind(&TrashBin::match, this));
+    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyUSB0", B115200);
+    std::thread thread_display(std::bind(&TrashBin::display, this, std::placeholders::_1),
+                               "./src/standby.avi");
+    thread_fetchImg.join();
+    thread_classify.join();
+    thread_match.join();
+    thread_message.join();
+    thread_display.join();
 }
