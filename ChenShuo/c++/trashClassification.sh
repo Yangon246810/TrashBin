@@ -4,4 +4,5 @@ xhost +
 export GDK_BACKEND=x11
 export DISPLAY=:0
 sudo chmod 666 /dev/ttyUSB0
-exec ./exe/main
+./exe/main
+# sudo shutdown -h now

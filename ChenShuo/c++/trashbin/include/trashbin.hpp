@@ -15,16 +15,26 @@ public:
     struct Trash
     {
         std::vector<Classifier::Result> result;
+        // 在每次确定被update的时候都会重新计算这个值，结果是除了-1（填充）之外的最大次数类别
         int c;
+        // 检测到的垃圾序号，包括了误识别的
         int idx;
+        // 发送的垃圾序号，也是显示的
         int sendIdx;
-        std::chrono::system_clock::time_point lastTime;
+        int lostNum;
+        // 已经完成的且已经跟丢的，判为消失
         bool isVanish;
+        // 消失超过一段时间，判为跟丢
         bool isLost;
+        // 放一个新的有效垃圾时会被置true
         bool isUpdate;
+        // 次数够多且已经到传送带中后端的，判为可以发送
         bool canSend;
+        // 能够发送，串口发完的置已经发送
         bool isSend;
+        // 已经完成的且已经跟丢的，判为消失
         bool isFinish;
+        // 已经完成，且串口发完的置发送完成
         bool sentFinish;
         Trash *nextTrash;
         Trash *lastTrash;
