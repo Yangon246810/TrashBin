@@ -90,7 +90,7 @@ void TrashBin::fetchImg()
         while (frameList.getTail()->idx - frameList.getHead()->idx >= 3)
         {
             lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
             lock.lock();
         }
         lock.unlock();
@@ -297,8 +297,8 @@ void TrashBin::match()
                 {
                     // // 过滤掉太靠后的垃圾
                     // 新改的逻辑会自动填充假垃圾，应该不会再出现在后面的垃圾列表被误匹配的状况了
-                    // if (result.y > 600 || (mode.load(std::memory_order_acquire) == 1 && result.x > 580) || (mode.load(std::memory_order_acquire) == 2 && result.x > 540))
-                    //     continue;
+                    if (result.y > 600 || result.x + result.w / 2 > 600)
+                        continue;
                     // 重新置零
                     std::shared_lock<std::shared_mutex> lock(trashListMutex);
                     to_match_trash = trashList.getTail();
@@ -308,7 +308,7 @@ void TrashBin::match()
                     while (to_match_trash)
                     {
                         // 没有消失也没有更新
-                        if (!(to_match_trash->isVanish || to_match_trash->isUpdate))
+                        if (!to_match_trash->isUpdate && !to_match_trash->isLost)
                         {
                             assert(!to_match_trash->result.empty() && "要匹配的垃圾数据为空");
                             auto area_pro = to_match_trash->result.back().w * to_match_trash->result.back().h / (result.w * result.h);
@@ -394,17 +394,21 @@ void TrashBin::match()
                 }
                 to_decide_trash->c = max_freq_c;
             }
-            else if (!to_decide_trash->isLost)
+            else
             {
-                to_decide_trash->lostNum++;
-                auto padding = to_decide_trash->result.back();
-                padding.id = -1;
-                padding.conf = 0;
-                if (mode.load(std::memory_order_acquire) != 2)
-                    padding.x += 10;
-                if (mode.load(std::memory_order_acquire) == 2)
-                    padding.x += 5;
-                to_decide_trash->result.push_back(padding);
+                // 在垃圾要掉落的区域用填充来弥补，方便后面的isVanish的判断，同时限制lostNum和padding的无限增长
+                if (!to_decide_trash->isLost || to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 610 && to_decide_trash->result.back().x < 1600)
+                {
+                    to_decide_trash->lostNum++;
+                    auto padding = to_decide_trash->result.back();
+                    padding.id = -1;
+                    padding.conf = 0;
+                    if (mode.load(std::memory_order_acquire) != 2)
+                        padding.x += 8;
+                    if (mode.load(std::memory_order_acquire) == 2)
+                        padding.x += 4;
+                    to_decide_trash->result.push_back(padding);
+                }
             }
             // 填充太多判已经跟丢的
             if ((mode.load(std::memory_order_acquire) != 2 &&
@@ -415,15 +419,17 @@ void TrashBin::match()
                 to_decide_trash->isLost = true;
             }
             // 跟丢且已经发送成功即为已经消失
-            if (to_decide_trash->isLost && to_decide_trash->isFinish)
+            if ((((to_decide_trash->result.back().x - to_decide_trash->result.back().w / 2) > 1040 && mode.load(std::memory_order_acquire) != 2) ||
+                 ((to_decide_trash->result.back().x - to_decide_trash->result.back().w / 2) > 1840 && mode.load(std::memory_order_acquire) == 2)) &&
+                to_decide_trash->isFinish)
             {
                 to_decide_trash->isVanish = true;
             }
             // 可以发送的、没有消失的
             // 有效垃圾大于5
             // 掉到前面的垃圾：在垃圾最右侧超过500的位置，掉到后面的垃圾：在垃圾最右侧超过580的位置
-            if (!to_decide_trash->isVanish && !to_decide_trash->canSend && to_decide_trash->result.size()-to_decide_trash->lostNum > 5 &&
-                (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 500 || to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 580 && to_decide_trash->result.front().x > 300))
+            if (!to_decide_trash->isVanish && !to_decide_trash->canSend && to_decide_trash->result.size() - to_decide_trash->lostNum > 8 &&
+                (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 610))
                 to_decide_trash->canSend = true;
             if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > 660 || to_decide_trash->result.back().x > 620 || to_decide_trash->isLost))
                 to_decide_trash->isFinish = true;
@@ -585,7 +591,6 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 {
                 case 0:
                 case 1:
-                case 11:
                 case 12:
                     serial.sendData(HARMFUL, 1);
 #ifdef TRASHBIN_NDEBUG
@@ -650,6 +655,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 2:
                 case 3:
                 case 9:
+                case 11:
                     serial.sendData(RECYCLABLE, 1);
 #ifdef TRASHBIN_NDEBUG
                     while (!serial.receiveData(ret, 1))
@@ -822,7 +828,6 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     {
                     case 0:
                     case 1:
-                    case 11:
                     case 12:
                         c_string = "有害垃圾  ";
                         break;
@@ -839,6 +844,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     case 2:
                     case 3:
                     case 9:
+                    case 11:
                         c_string = "可回收垃圾";
                         break;
                     default:
@@ -894,7 +900,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     }
 #endif
                     std::string text = std::to_string(processed_trash->sendIdx) + "   " + c_string + " 1   " +
-                                       ((processed_trash->isFinish && processed_trash->isVanish) ? "OK!" : " ");
+                                       (processed_trash->isVanish ? "OK!" : " ");
                     ft2->putText(data_img, text, cv::Point(10, start_row + processed_trash->sendIdx * 30), fontHeight,
                                  cv::Scalar(0, 0, 0), thickness, linestyle, true);
                 }
@@ -914,6 +920,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             // #endif
             cv::imshow("display", result_img);
             cv::waitKey(10);
+            // std::this_thread::sleep_for(std::chrono::milliseconds(10));
 #ifndef TRASHBIN_NDEBUG
             trashList.show();
 #endif
