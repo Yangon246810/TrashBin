@@ -3,29 +3,33 @@ import cv2
 import onnx
 from onnxsim import simplify
 
-# model = YOLO(model="/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/model.yaml")
-# model.load('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs2/train/exp/weights/last.pt')
-# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',
-#             imgsz=640,
-#             epochs=100,
-#             batch=16,
-#             workers=14,
-#             device='cuda',
-#             optimizer='SGD',
-#             close_mosaic=3,
-#             resume=True,
-#             project='runs4/train',
-#             name='exp',
-#             single_cls=False,
-#             cache=True,
-#             exist_ok = True,
-#             lr0 = 0.001,
-#             lrf = 0.001,
-#             cls=3,
-#             augment=True,
-#             pretrained=True,
-#             amp=True
-# )
+model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs5/train/exp/weights/last.pt')
+model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',
+            imgsz=640,
+            epochs=100,
+            batch=12,
+            workers=14,
+            device='cuda',
+            optimizer='SGD',
+            close_mosaic=3,
+            # mixup = 0.0,
+            # mosaic = 0.1,
+            # degrees = 15,
+            # scale = 0.2,
+            # flipud = 0.5,
+            # resume=True,
+            project='runs6/train',
+            name='exp',
+            single_cls=False,
+            cache=True,
+            exist_ok = True,
+            lr0 = 0.0005,
+            lrf = 0.001,
+            cls=3,
+            augment=True,
+            pretrained=True,
+            amp=True
+)
 
 # model.val(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',device="cuda")
 
@@ -50,15 +54,3 @@ from onnxsim import simplify
 
 # # 将模型导出为 ONNX 格式
 # path = model.export(format="onnx")  # 返回导出模型的路径
-
-# 加载模型
-model = onnx.load("model.onnx")
-
-# 简化模型
-model_simp, check = simplify(model)
-
-# 检查模型是否有效
-assert check, "Simplified ONNX model could not be validated"
-
-# 保存简化后的模型
-onnx.save(model_simp, "model.onnx")

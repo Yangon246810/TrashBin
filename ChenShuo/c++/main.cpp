@@ -2,20 +2,15 @@
 
 int main(int argc, char **argv)
 {
-    TrashBin mytrashbin = TrashBin();
-    std::thread thread_classify(std::bind(&TrashBin::classify, &mytrashbin, std::placeholders::_1, std::placeholders::_2,
-                                          std::placeholders::_3, std::placeholders::_4, std::placeholders::_5, std::placeholders::_6),
-                                "images", "output0",
+    TrashBin mytrashbin = TrashBin("./src/param.yml");
+    std::thread thread_classify(std::bind(&TrashBin::classify, &mytrashbin, std::placeholders::_1, std::placeholders::_2),
                                 "./src/model.engine",
-                                "./src/labels.txt",
-                                0.3, 0.4);
-    std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, &mytrashbin, std::placeholders::_1, std::placeholders::_2,std::placeholders::_3), 65000.f, 6.f,0.6);
-    std::thread thread_match(std::bind(&TrashBin::match, &mytrashbin, std::placeholders::_1, std::placeholders::_2,
-                                       std::placeholders::_3, std::placeholders::_4),
-                             0.5, 80, 1.25, 0.8);
+                                "./src/labels.txt");
+    std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, &mytrashbin));
+    std::thread thread_match(std::bind(&TrashBin::match, &mytrashbin));
     std::thread thread_message(std::bind(&TrashBin::message, &mytrashbin, std::placeholders::_1, std::placeholders::_2), "/dev/ttyUSB0", B115200);
     std::thread thread_display(std::bind(&TrashBin::display, &mytrashbin, std::placeholders::_1),
-                               "/home/jetson/Desktop/trash-classification/ChenShuo/c++/install/src/standby.avi");
+                               "./src/standby.avi");
     thread_fetchImg.join();
     thread_classify.join();
     thread_match.join();

@@ -87,13 +87,10 @@ public:
         void pop();
     } frameList;
 
-    TrashBin();
-    TrashBin(const std::string &TestVideoPath);
-    void fetchImg(const float &ExposureTime, const float &Gain, const float &Gamma);
-    void fetchTestImg();
-    void classify(const char *InputName, const char *OutputName, const std::string &EngineSavePath,
-                  const std::string &ClassSavePath, const float &nms_limit, const float &conf_limit);
-    void match(const float &MatchIouLimit, const float &MatchDistanceLimit, const float &MatchMaxAreaPro, const float &MatchMinAreaPro);
+    TrashBin(const std::string &param_file);
+    void fetchImg();
+    void classify(const std::string &EngineSavePath, const std::string &ClassSavePath);
+    void match();
     void message(const std::string &TtyName, const speed_t &BaudRate);
     void display(const std::string &DisplayVideoPath);
     void run();
@@ -116,6 +113,25 @@ private:
 
     Camera *camera;
     cv::VideoCapture testVideo;
-    int rawW;
-    int rawH;
+    // 相机相关参数
+    int rawW = 1024;
+    int rawH = 1280;
+    float ExposureTime = 35000;
+    float Gain = 6;
+    float Gamma = 0.6;
+    // 识别相关参数
+    const char *InputName = "images";
+    const char *OutputName = "output0";
+    float nmsLimit = 0.3;
+    float confLimit = 0.4;
+    // 匹配相关参数
+    float MatchIouLimit = 0.5;
+    float MatchDistanceLimit = 80;
+    float MatchMaxAreaPro = 1.25;
+    float MatchMinAreaPro = 0.8;
+    template <typename T>
+    inline void readParam(cv::FileNode paramNode, T &param)
+    {
+        paramNode.isNone() ? void(0) : paramNode >> param;
+    }
 };

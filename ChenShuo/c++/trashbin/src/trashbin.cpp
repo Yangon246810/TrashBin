@@ -1,8 +1,20 @@
 #include "trashbin.hpp"
 #include <opencv2/freetype.hpp>
 
-TrashBin::TrashBin()
+TrashBin::TrashBin(const std::string &param_file)
 {
+    cv::FileStorage params(param_file,cv::FileStorage::READ);
+    if(params.isOpened()){
+        readParam(params["rawW"],rawW);
+        readParam(params["rawH"],rawH);
+        readParam(params["ExposureTime"],ExposureTime);
+        readParam(params["Gain"],Gain);
+        readParam(params["Gamma"],Gamma);
+        readParam(params["rawW"],rawW);
+        readParam(params["rawW"],rawW);
+        readParam(params["rawW"],rawW);
+        readParam(params["rawW"],rawW);
+    }
     isStandby.store(true, std::memory_order_release);
     mode.store(0, std::memory_order_release);
     lastMode.store(0, std::memory_order_release);
@@ -12,39 +24,13 @@ TrashBin::TrashBin()
     isSerialInit.store(false, std::memory_order_release);
     isClassifierInit.store(false, std::memory_order_release);
     isDisplayerInit.store(false, std::memory_order_release);
-    rawH = 1024;
-    rawW = 1280;
 
 #ifndef TRASHBIN_NDEBUG
     std::cout << "初始化成功" << std::endl;
 #endif
 }
 
-TrashBin::TrashBin(const std::string &TestVideoPath)
-{
-    testVideo = cv::VideoCapture(TestVideoPath);
-    cv::Mat fetch_img;
-    int frame_idx = 0;
-    if (!testVideo.isOpened())
-    {
-        (testVideo.isOpened() && "读取器：打开测试视频失败");
-    }
-    rawW = testVideo.get(cv::CAP_PROP_FRAME_WIDTH);
-    rawH = testVideo.get(cv::CAP_PROP_FRAME_HEIGHT);
-    isCameraInit.store(true, std::memory_order_release);
-    isSerialInit.store(true, std::memory_order_release);
-    isStandby.store(true, std::memory_order_release);
-    mode.store(0, std::memory_order_release);
-    lastMode.store(0, std::memory_order_release);
-    isRun.store(true, std::memory_order_release);
-    isFull.store(false, std::memory_order_release);
-
-#ifndef TRASHBIN_NDEBUG
-    std::cout << "初始化成功" << std::endl;
-#endif
-}
-
-void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const float &Gamma)
+void TrashBin::fetchImg()
 {
     cv::Mat lut(1, 256, CV_8UC1);
     for (int i = 0; i < 256; i++)
@@ -114,45 +100,8 @@ void TrashBin::fetchImg(const float &ExposureTime, const float &Gain, const floa
     camera->close();
 }
 
-void TrashBin::fetchTestImg()
-{
-    cv::Mat fetch_img;
-    int frame_idx = 0;
-    while (isRun.load(std::memory_order_acquire))
-    {
-#ifndef TRASHBIN_NDEBUG
-        auto start = std::chrono::high_resolution_clock::now();
-#endif
-        testVideo >> fetch_img;
-        if (fetch_img.empty())
-        {
-#ifndef TRASHBIN_NDEBUG
-            std::cout << "图像采集完毕，共" << frame_idx + 1 << "张图片";
-#endif
-            break;
-        }
-        auto temp = new Frame();
-        temp->idx = frame_idx;
-        temp->img = fetch_img.clone();
-        temp->isDisplayed = false;
-        temp->isProcessed = false;
-        temp->isDecided = false;
-        std::unique_lock<std::shared_mutex> lock(frameListMutex);
-        frameList.append(temp);
-        lock.unlock();
-        frame_idx++;
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-#ifndef TRASHBIN_NDEBUG
-        auto end = std::chrono::high_resolution_clock::now();
-        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-        std::cout << "读取一帧" << frame_idx - 1 << "所需时间（us）：" + std::to_string(duration.count()) << std::endl;
-#endif
-    }
-    testVideo.release();
-}
-
-void TrashBin::classify(const char *InputName, const char *OutputName, const std::string &EngineSavePath,
-                        const std::string &ClassSavePath, const float &nms_limit, const float &conf_limit)
+void TrashBin::classify(const std::string &EngineSavePath,
+                        const std::string &ClassSavePath)
 {
     static int no_trash_times = 0;
     static int single_trash_times = 0;
@@ -190,7 +139,7 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
         auto start = std::chrono::high_resolution_clock::now();
 #endif
         // 直接分类（因为下面的阻塞已经确保了再进入循环时一定是一个还未处理分类的帧且不是空帧）
-        auto raw_results = classifier.getResult(processed_frame->img, nms_limit, conf_limit);
+        auto raw_results = classifier.getResult(processed_frame->img, nmsLimit, confLimit);
         // 首轮过滤：过大过小都不是真垃圾
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
                                          { return x.w * x.h < 100 || x.w * x.h > 0.9 * 640 * 640; }),
@@ -240,7 +189,7 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
             mode.store(1, std::memory_order_release);
             isStandby.store(false, std::memory_order_release);
         }
-        if (no_trash_times >= 30)
+        if (no_trash_times >= 25)
         {
             no_trash_times = single_trash_times = multi_trash_times = 0;
             mode.store(0, std::memory_order_release);
@@ -274,7 +223,7 @@ void TrashBin::classify(const char *InputName, const char *OutputName, const std
     classifier.~Classifier();
 }
 
-void TrashBin::match(const float &MatchIouLimit, const float &MatchDistanceLimit, const float &MatchMaxAreaPro, const float &MatchMinAreaPro)
+void TrashBin::match()
 {
     Frame *processed_frame;
 #ifndef TRASHBIN_NDEBUG
