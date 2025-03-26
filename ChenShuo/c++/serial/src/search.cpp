@@ -12,6 +12,9 @@ std::vector<std::string> Serial::autoSearch(){
         if(!strncmp(ent->d_name,"ttyUSB",6)){
             ret.push_back("/dev/"+std::string(ent->d_name));
         }
+        if(!strncmp(ent->d_name,"ttyCH341USB0",12)){
+            ret.push_back("/dev/"+std::string(ent->d_name));
+        }
     }
     assert(!ret.empty() && "找不到串口！");
     return std::move(ret);

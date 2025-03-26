@@ -24,7 +24,10 @@ set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
 option(NANO OFF)
 option(ORIN_NANO ON)
 
-option(SHOW OFF)
+option(RUNTIME OFF)
+option(FEEDBACK OFF)
+option(SHOW_DETAILS ON)
+
 option(TEST OFF)
 option(TEST_CAMERA ON)
 option(TEST_CLASSIFIER ON)
@@ -54,9 +57,16 @@ if(ORIN_NANO)
     add_compile_definitions(INT8)
 endif()
 
-if(SHOW)
-else()
+if(RUNTIME)
     add_compile_definitions(TRASHBIN_NDEBUG)
+endif()
+
+if(FEEDBACK)
+    add_compile_definitions(FEEDBACK)
+endif()
+
+if(SHOW_DETAILS)
+    add_compile_definitions(SHOW_DETAILS)
 endif()
 
 if(TEST)
@@ -79,4 +89,5 @@ message("build add_executable main succeed!")
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/ref/model.engine
     ${CMAKE_CURRENT_SOURCE_DIR}/ref/labels.txt
     ${CMAKE_CURRENT_SOURCE_DIR}/ref/standby.avi
+    ${CMAKE_CURRENT_SOURCE_DIR}/ref/param.yml
     DESTINATION ${CMAKE_SOURCE_DIR}/install/src)

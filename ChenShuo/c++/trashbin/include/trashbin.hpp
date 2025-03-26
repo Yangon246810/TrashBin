@@ -139,7 +139,7 @@ private:
     int SendValidResultNum = 8;
     int SendBoundaryPos = 610;
     // 已完成
-    int FinishBoundaryPos = 660;
+    int LostBoundaryPos = 660;
     // padding长度
     int SingleModePaddingDis = 8;
     int MultiModePaddingDis = 4;

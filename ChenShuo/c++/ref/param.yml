@@ -1,11 +1,11 @@
 %YAML:1.0
 ---
 # 相机相关参数
-RawW: 4.
-RawH: 15.
-ExposureTime: 2.
-Gain: 90
-Gamma: 15
+RawW: 1280
+RawH: 1024
+ExposureTime: 45000
+Gain: 6
+Gamma: 0.6
 # 识别相关参数
 nmsLimit: 0.5
 confLimit: 0.5
@@ -22,13 +22,13 @@ MatchMaxAreaPro: 1.25
 MatchMinAreaPro: 0.8
 # 决策相关参数
 # 可发送
-SendValidResultNum: 8
+SendValidResultNum: 16
 SendBoundaryPos: 610
 # 已完成
-FinishBoundaryPos: 660
+LostBoundaryPos: 700
 # padding长度
 SingleModePaddingDis: 8
-MultiModePaddingDis: 4
+MultiModePaddingDis: 1
 # 已消失
-SingleModeMaxLostNum: 12
-MultiModeMaxLostNum: 24
+SingleModeMaxLostNum: 60
+MultiModeMaxLostNum: 120
