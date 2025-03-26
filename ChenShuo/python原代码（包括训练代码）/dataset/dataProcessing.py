@@ -2,7 +2,6 @@ import os
 import json
 import cv2
 import random
-import shutil
 
 def imager(input_file_path,output_files_path):
     if not os.path.exists(input_file_path):
@@ -501,6 +500,17 @@ def spliter(imgs_path,labels_path,output_path,train_prop=0.9):
             continue
         os.rename(img_path,os.path.join(output_path,"images","val",img))
         os.rename(label_path,os.path.join(output_path,"labels","val",os.path.splitext(img)[0]+'.txt'))
+
+def augmenter(img_path,txt_path):
+    raw = cv2.imread(img_path)
+    with open(txt_path) as file:
+        lines = [line.strip().split() for line in file.readlines()]
+
+    flip_x = cv2.flip(raw,1)
+    flip_x_txt = os.path.join(os.path.dirname(txt_path))
+    flip_y = cv2.flip(raw, 0)
+    flip_xy = cv2.flip(raw, -1)
+
 
 def packager(directory_path,dataset_path):
     """

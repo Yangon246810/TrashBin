@@ -1,15 +1,5 @@
 cmake_minimum_required(VERSION 3.16) # 3.8开始支持cuda，建议3.20以上，不然可能报兼容error
 
-project(TrashClassification LANGUAGES CUDA CXX)
-
-option(NANO ON)
-option(SHOW OFF)
-option(TEST OFF)
-option(TEST_CAMERA ON)
-option(TEST_CLASSIFIER ON)
-option(TEST_SERIAL ON)
-option(TEST_TRASHBIN ON)
-
 set(CMAKE_CXX_STANDARD 17) # 有印象的最新特性是用到了17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -24,17 +14,44 @@ else()
 endif()
 set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
+set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
+set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
+
+project(TrashClassification LANGUAGES CUDA CXX)
 set(CMAKE_BUILD_TYPE "Debug") # 构建类型debug
 # set(CMAKE_BUILD_TYPE "Release") # 构建类型Release
 
-set(CMAKE_C_COMPILER "/usr/bin/gcc-11")
-set(CMAKE_CXX_COMPILER "/usr/bin/g++-11")
+option(NANO OFF)
+option(ORIN_NANO ON)
+
+option(SHOW OFF)
+option(TEST OFF)
+option(TEST_CAMERA ON)
+option(TEST_CLASSIFIER ON)
+option(TEST_SERIAL ON)
+option(TEST_TRASHBIN ON)
+
+option(INT8 ON)
+option(FP16 OFF)
+
+if(NANO AND ORIN_NANO)
+    message(FATAL_ERROR "不能同时打开NANO和ORIN_NANO选项！")
+endif()
+
+if(INT8 AND FP16)
+    message(FATAL_ERROR "不能同时使用INT8和FP16精度！")
+endif()
 
 find_package(OpenCV REQUIRED)
 message("find OpenCV VERISION " ${OpenCV_VERSION})
 
 if(NANO)
     add_compile_definitions(NANO)
+endif()
+
+if(ORIN_NANO)
+    add_compile_definitions(ORIN_NANO)
+    add_compile_definitions(INT8)
 endif()
 
 if(SHOW)

@@ -21,6 +21,7 @@ public:
         int idx;
         // 发送的垃圾序号，也是显示的
         int sendIdx;
+        // 快掉落区域专用的消失数
         int lostNum;
         // 已经完成的且已经跟丢的，判为消失
         bool isVanish;
@@ -87,13 +88,10 @@ public:
         void pop();
     } frameList;
 
-    TrashBin();
-    TrashBin(const std::string &TestVideoPath);
-    void fetchImg(const float &ExposureTime, const float &Gain, const float &Gamma);
-    void fetchTestImg();
-    void classify(const char *InputName, const char *OutputName, const std::string &EngineSavePath,
-                  const std::string &ClassSavePath, const float &nms_limit, const float &conf_limit);
-    void match(const float &MatchIouLimit, const float &MatchDistanceLimit, const float &MatchMaxAreaPro, const float &MatchMinAreaPro);
+    TrashBin(const std::string &param_file);
+    void fetchImg();
+    void classify(const std::string &EngineSavePath, const std::string &ClassSavePath);
+    void match();
     void message(const std::string &TtyName, const speed_t &BaudRate);
     void display(const std::string &DisplayVideoPath);
     void run();
@@ -116,6 +114,41 @@ private:
 
     Camera *camera;
     cv::VideoCapture testVideo;
-    int rawW;
-    int rawH;
+    // 相机相关参数
+    int RawW = 1024;
+    int RawH = 1280;
+    float ExposureTime = 35000;
+    float Gain = 6;
+    float Gamma = 0.6;
+    // 识别相关参数
+    float nmsLimit = 0.3;
+    float confLimit = 0.4;
+    float minResultArea = 100;
+    float maxResultArea = 368640;
+    // 模式匹配参数
+    int multiTrashTimesTh = 3;
+    int singleTrashTimesTh = 3;
+    int noTrashTimesTh = 25;
+    // 匹配相关参数
+    float MatchIouLimit = 0.5;
+    int MatchDistanceLimit = 80;
+    float MatchMaxAreaPro = 1.25;
+    float MatchMinAreaPro = 0.8;
+    // 决策相关参数
+    // 可发送
+    int SendValidResultNum = 8;
+    int SendBoundaryPos = 610;
+    // 已完成
+    int FinishBoundaryPos = 660;
+    // padding长度
+    int SingleModePaddingDis = 8;
+    int MultiModePaddingDis = 4;
+    // 已消失
+    int SingleModeMaxLostNum = 12;
+    int MultiModeMaxLostNum = 24;
+    template <typename T>
+    inline void readParam(cv::FileNode paramNode, T &param)
+    {
+        paramNode.isNone() ? void(0) : paramNode >> param;
+    }
 };
