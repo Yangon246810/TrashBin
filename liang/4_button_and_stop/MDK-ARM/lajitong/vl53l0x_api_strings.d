@@ -1,0 +1,16 @@
+lajitong\vl53l0x_api_strings.o: ..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\src\vl53l0x_api_strings.c
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc/vl53l0x_api.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc/vl53l0x_api_strings.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc/vl53l0x_def.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc/vl53l0x_device.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_types.h
+lajitong\vl53l0x_api_strings.o: D:\C51\ARM\ARMCC\Bin\..\include\stdint.h
+lajitong\vl53l0x_api_strings.o: D:\C51\ARM\ARMCC\Bin\..\include\stddef.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_platform.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_platform_log.h
+lajitong\vl53l0x_api_strings.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
+lajitong\vl53l0x_api_strings.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_i2c_platform.h
+lajitong\vl53l0x_api_strings.o: D:\C51\ARM\ARMCC\Bin\..\include\stdarg.h
+lajitong\vl53l0x_api_strings.o: ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc/vl53l0x_api_core.h
+lajitong\vl53l0x_api_strings.o: D:\C51\ARM\ARMCC\Bin\..\include\stdlib.h
