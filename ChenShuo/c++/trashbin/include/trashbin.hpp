@@ -15,6 +15,8 @@ public:
     struct Trash
     {
         std::vector<Classifier::Result> result;
+        // 有效垃圾个数
+        int validResultSize;
         // 在每次确定被update的时候都会重新计算这个值，结果是除了-1（填充）之外的最大次数类别
         int c;
         // 检测到的垃圾序号，包括了误识别的
@@ -37,6 +39,8 @@ public:
         bool isFinish;
         // 已经完成，且串口发完的置发送完成
         bool sentFinish;
+        // 最新的有效垃圾
+        Classifier::Result lastValidTrash;
         Trash *nextTrash;
         Trash *lastTrash;
     };

@@ -19,11 +19,12 @@ TrashBin::TrashList::~TrashList()
 
 void TrashBin::TrashList::show()
 {
-    cv::Mat mat(1080, 1440, CV_8UC1, cv::Scalar(255));
+    cv::Mat mat(540, 1080, CV_8UC1, cv::Scalar(255));
     std::ostringstream title;
     title << std::setw(4) << std::left << "c"
-          << std::setw(10) << std::left << "resultSize"
-          << std::setw(8) << std::left << "idx"
+          << std::setw(11) << std::left << "resultSize"
+          << std::setw(11) << std::left << "validSize"
+          << std::setw(4) << std::left << "idx"
           << std::setw(8) << std::left << "sendIdx"
           << std::setw(8) << std::left << "isVanish"
           << std::setw(8) << std::left << "isLost"
@@ -33,15 +34,16 @@ void TrashBin::TrashList::show()
           << std::setw(8) << std::left << "isSend"
           << std::setw(8) << std::left << "isFinish"
           << std::setw(8) << std::left << "sentFinish";
-    cv::putText(mat, title.str(), cv::Point(20, 20), 2, 0.8, cv::Scalar(0, 0, 0));
+    cv::putText(mat, title.str(), cv::Point(20, 20), 2, 0.6, cv::Scalar(0, 0, 0));
     auto processing_trash = this->getTail();
     auto start_line = 40;
     while (processing_trash)
     {
         std::ostringstream show_text;
         show_text << std::setw(4) << std::left << processing_trash->c
-                  << std::setw(10) << std::left << processing_trash->result.size()
-                  << std::setw(8) << std::left << processing_trash->idx
+                  << std::setw(11) << std::left << processing_trash->result.size()
+                  << std::setw(11) << std::left << processing_trash->validResultSize
+                  << std::setw(4) << std::left << processing_trash->idx
                   << std::setw(8) << std::left << processing_trash->sendIdx
                   << std::setw(8) << std::left << processing_trash->isVanish
                   << std::setw(8) << std::left << processing_trash->isLost
@@ -51,8 +53,8 @@ void TrashBin::TrashList::show()
                   << std::setw(8) << std::left << processing_trash->isSend
                   << std::setw(8) << std::left << processing_trash->isFinish
                   << std::setw(8) << std::left << processing_trash->sentFinish;
-        cv::putText(mat, show_text.str(), cv::Point(20, start_line), 2, 0.8, cv::Scalar(0, 0, 0));
-        start_line += 30;
+        cv::putText(mat, show_text.str(), cv::Point(20, start_line), 2, 0.6, cv::Scalar(0, 0, 0));
+        start_line += 25;
         processing_trash = processing_trash->lastTrash;
         if (start_line > 1080)
             break;

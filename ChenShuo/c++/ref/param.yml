@@ -22,13 +22,13 @@ MatchMaxAreaPro: 1.25
 MatchMinAreaPro: 0.8
 # 决策相关参数
 # 可发送
-SendValidResultNum: 16
+SendValidResultNum: 26
 SendBoundaryPos: 610
 # 已完成
 LostBoundaryPos: 700
 # padding长度
 SingleModePaddingDis: 8
-MultiModePaddingDis: 1
+MultiModePaddingDis: 4
 # 已消失
 SingleModeMaxLostNum: 60
 MultiModeMaxLostNum: 120
