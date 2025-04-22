@@ -6,15 +6,38 @@ TrashBin::TrashBin(const std::string &param_file)
     cv::FileStorage params(param_file, cv::FileStorage::READ);
     if (params.isOpened())
     {
+        // 相机相关参数
         readParam(params["RawW"], RawW);
         readParam(params["RawH"], RawH);
         readParam(params["ExposureTime"], ExposureTime);
         readParam(params["Gain"], Gain);
         readParam(params["Gamma"], Gamma);
+        // 识别相关参数
+        readParam(params["nmsLimit"], nmsLimit);
+        readParam(params["confLimit"], confLimit);
+        readParam(params["minResultArea"], minResultArea);
+        readParam(params["maxResultArea"], maxResultArea);
+        // 模式匹配参数
         readParam(params["multiTrashTimesTh"], multiTrashTimesTh);
         readParam(params["singleTrashTimesTh"], singleTrashTimesTh);
         readParam(params["noTrashTimesTh"], noTrashTimesTh);
-        readParam(params["RawW"], RawW);
+        // 匹配相关参数
+        readParam(params["MatchIouLimit"], MatchIouLimit);
+        readParam(params["MatchDistanceLimit"], MatchDistanceLimit);
+        readParam(params["MatchMaxAreaPro"], MatchMaxAreaPro);
+        readParam(params["MatchMinAreaPro"], MatchMinAreaPro);
+        // 决策相关参数
+        // 可发送
+        readParam(params["SendValidResultNum"], SendValidResultNum);
+        readParam(params["SendBoundaryPos"], SendBoundaryPos);
+        // 已完成
+        readParam(params["LostBoundaryPos"], LostBoundaryPos);
+        // padding长度
+        readParam(params["SingleModePaddingDis"], SingleModePaddingDis);
+        readParam(params["MultiModePaddingDis"], MultiModePaddingDis);
+        // 已消失
+        readParam(params["SingleModeMaxLostNum"], SingleModeMaxLostNum);
+        readParam(params["MultiModeMaxLostNum"], MultiModeMaxLostNum);
     }
     isStandby.store(true, std::memory_order_release);
     mode.store(0, std::memory_order_release);
@@ -299,7 +322,7 @@ void TrashBin::match()
                 {
                     // // 过滤掉太靠后的垃圾
                     // 新改的逻辑会自动填充假垃圾，应该不会再出现在后面的垃圾列表被误匹配的状况了
-                    if (result.y > 600 || result.x + result.w / 2 > 600)
+                    if (result.y > 600 || result.x + result.w / 2 > 650)
                         continue;
                     // 重新置零
                     std::shared_lock<std::shared_mutex> lock(trashListMutex);
@@ -321,9 +344,9 @@ void TrashBin::match()
                             //                   area_pro <= MatchMaxAreaPro && area_pro >= MatchMinAreaPro;
                             // 正常的垃圾
                             bool condition = !to_match_trash->isLost &&
-                                              temp_iou >= MatchIouLimit &&
-                                              temp_dis <= MatchDistanceLimit &&
-                                              area_pro <= MatchMaxAreaPro && area_pro >= MatchMinAreaPro;
+                                             temp_iou >= MatchIouLimit &&
+                                             temp_dis <= MatchDistanceLimit &&
+                                             area_pro <= MatchMaxAreaPro && area_pro >= MatchMinAreaPro;
                             if (condition)
                             {
                                 to_match_trash->result.push_back(result);
@@ -396,6 +419,9 @@ void TrashBin::match()
                     }
                 }
                 to_decide_trash->c = max_freq_c;
+                to_decide_trash->validResultSize++;
+                to_decide_trash->lastValidTrash = to_decide_trash->result.back();
+                assert(to_decide_trash->result.back().id != -1 && "更新后最新结果不为有效结果！");
             }
             else
             {
@@ -417,20 +443,22 @@ void TrashBin::match()
             if ((mode.load(std::memory_order_acquire) != 2 &&
                  to_decide_trash->lostNum > SingleModeMaxLostNum) ||
                 (mode.load(std::memory_order_acquire) == 2 &&
-                 to_decide_trash->lostNum > MultiModeMaxLostNum))
+                 to_decide_trash->lostNum > MultiModeMaxLostNum) ||
+                to_decide_trash->result.back().x - to_decide_trash->result.back().w / 2 > LostBoundaryPos)
             {
                 to_decide_trash->isLost = true;
             }
             // 垃圾最右侧超过SendBoundaryPos的位置且有效垃圾数超过SendValidResultNum，判为可以发送
             // 如果SendValidResultNum被置为0，也就是基本上只要检测到过的垃圾，能到发送位置的，都能发送，召回率高（对掉到后面的垃圾比较友好）
-            if (!to_decide_trash->canSend && (to_decide_trash->result.size() - to_decide_trash->lostNum) > SendValidResultNum &&
-                (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > SendBoundaryPos))
+            // 有效最后位置
+            if (!to_decide_trash->canSend && to_decide_trash->validResultSize > SendValidResultNum &&
+                (to_decide_trash->lastValidTrash.x + to_decide_trash->lastValidTrash.w / 2 > SendBoundaryPos))
                 to_decide_trash->canSend = true;
-            // 已经发送，且垃圾最右侧超过FinishBoundaryPos或者且已经跟丢，判为已经完成
-            if (!to_decide_trash->isFinish && to_decide_trash->isSend && (to_decide_trash->result.back().x + to_decide_trash->result.back().w / 2 > FinishBoundaryPos || to_decide_trash->isLost))
+            // 已经发送，且垃圾最右侧超过LostBoundaryPos或者且已经跟丢，判为已经完成
+            if (!to_decide_trash->isFinish && to_decide_trash->isSend && to_decide_trash->isLost)
                 to_decide_trash->isFinish = true;
             // 已经通过padding填到一定位置，且已经完成，判为已经消失
-            if (to_decide_trash-> isLost && to_decide_trash->isFinish)
+            if (to_decide_trash->isLost && to_decide_trash->isFinish)
             {
                 to_decide_trash->isVanish = true;
             }
@@ -595,7 +623,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 1:
                 case 12:
                     serial.sendData(HARMFUL, 1);
-#ifdef TRASHBIN_NDEBUG
+#ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
@@ -616,7 +644,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 5:
                 case 6:
                     serial.sendData(KITCHEN, 1);
-#ifdef TRASHBIN_NDEBUG
+#ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
@@ -637,7 +665,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 8:
                 case 10:
                     serial.sendData(OTHER, 1);
-#ifdef TRASHBIN_NDEBUG
+#ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
@@ -659,7 +687,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 9:
                 case 11:
                     serial.sendData(RECYCLABLE, 1);
-#ifdef TRASHBIN_NDEBUG
+#ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
@@ -747,6 +775,9 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                 // #ifdef TRASHBIN_NDEBUG
                 //                 cv::resize(frame, frame, cv::Size(1280, 720));
                 // #endif
+                if (isFull.load(std::memory_order_acquire))
+                    ft2->putText(frame, "已满载", cv::Point(10, 30), fontHeight,
+                                 cv::Scalar(0, 255, 255), thickness, linestyle, true);
                 cv::imshow("display", frame);
                 cv::waitKey(int(1000.f / fps));
                 Frame *delete_frame;
@@ -812,15 +843,18 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                 displaying_frame = displaying_frame->lastFrame;
             }
             // 比较粗暴的写法，每一次都全部重写
-            Trash *processed_trash = trashList.getHead();
+            Trash *processed_trash = trashList.getTail();
             int start_row = 60;
 
             ft2->putText(data_img, title, cv::Point(10, 20), fontHeight,
                          cv::Scalar(0, 0, 0), thickness, linestyle, true);
 
             std::shared_lock<std::shared_mutex> lock2(trashListMutex);
+            int i = 0;
             while (processed_trash)
             {
+                if (start_row + i * 30 > 1080)
+                    break;
                 if (processed_trash->isSend)
                 {
                     std::string c_string;
@@ -903,15 +937,16 @@ void TrashBin::display(const std::string &DisplayVideoPath)
 #endif
                     std::string text = std::to_string(processed_trash->sendIdx) + "   " + c_string + " 1   " +
                                        (processed_trash->isVanish ? "OK!" : " ");
-                    ft2->putText(data_img, text, cv::Point(10, start_row + processed_trash->sendIdx * 30), fontHeight,
+                    ft2->putText(data_img, text, cv::Point(10, start_row + i * 30), fontHeight,
                                  cv::Scalar(0, 0, 0), thickness, linestyle, true);
+                    i++;
                 }
-                processed_trash = processed_trash->nextTrash;
+                processed_trash = processed_trash->lastTrash;
             }
             lock2.unlock();
             if (isFull.load(std::memory_order_acquire))
-                ft2->putText(data_img, "已满载", cv::Point(10, 30), fontHeight,
-                             cv::Scalar(0, 0, 0), thickness, linestyle, true);
+                ft2->putText(raw_img, "已满载", cv::Point(10, 620), fontHeight,
+                             cv::Scalar(0, 255, 255), thickness, linestyle, true);
             cv::hconcat(std::vector<cv::Mat>{raw_img, data_img}, result_img);
 #ifndef TRASHBIN_NDEBUG
             std::cout << "显示器：正常模式 显示帧数： " << displaying_idx << std::endl;
@@ -923,7 +958,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             cv::imshow("display", result_img);
             cv::waitKey(10);
             // std::this_thread::sleep_for(std::chrono::milliseconds(10));
-#ifndef TRASHBIN_NDEBUG
+#ifdef SHOW_DETAILS
             trashList.show();
 #endif
             displaying_frame->isDisplayed;
@@ -951,7 +986,7 @@ void TrashBin::run()
                                 "./src/labels.txt");
     std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, this));
     std::thread thread_match(std::bind(&TrashBin::match, this));
-    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyUSB0", B115200);
+    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyCH341USB0", B115200);
     std::thread thread_display(std::bind(&TrashBin::display, this, std::placeholders::_1),
                                "./src/standby.avi");
     thread_fetchImg.join();

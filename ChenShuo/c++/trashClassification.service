@@ -3,9 +3,9 @@ Description=Trash Classification
 After=default.target
 
 [Service]
-ExecStart=/home/jetson/Desktop/trash-classification/ChenShuo/c++/trashClassification.sh
-WorkingDirectory=/home/jetson/Desktop/trash-classification/ChenShuo/c++/install
-User=jetson
+ExecStart=/home/nano/Desktop/trash-classification/ChenShuo/c++/trashClassification.sh
+WorkingDirectory=/home/nano/Desktop/trash-classification/ChenShuo/c++/install
+User=nano
 Restart=on-failure
 RestartSec=5s
 StartLimitIntervalSec=120
