@@ -27,7 +27,19 @@ Project File Date:  05/08/2025
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 5 (build 528)', folder: 'D:\C51\ARM\ARMCC\Bin'
 Build target 'lajitong'
-"lajitong\lajitong.axf" - 0 Error(s), 0 Warning(s).
+compiling main.c...
+../Core/Src/main.c(166): warning:  #223-D: function "open_the_door" declared implicitly
+  		open_the_door();
+../Core/Src/main.c: 1 warning, 0 errors
+compiling servo.c...
+..\hardware\servo.c(30): warning:  #1-D: last line of file ends without a newline
+  }
+..\hardware\servo.c: 1 warning, 0 errors
+compiling task.c...
+linking...
+Program Size: Code=28714 RO-data=470 RW-data=1288 ZI-data=3072  
+FromELF: creating hex file...
+"lajitong\lajitong.axf" - 0 Error(s), 2 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -51,7 +63,7 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE@6.1.0
       Include file:  CMSIS/Core/Include/tz_context.h
-Build Time Elapsed:  00:00:00
+Build Time Elapsed:  00:00:02
 </pre>
 </body>
 </html>

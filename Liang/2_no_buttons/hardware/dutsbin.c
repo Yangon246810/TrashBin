@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include "fulldetect.h"
 #include "control.h"
+#include "servo.h"
 // 此文件存放垃圾处理的函数
 // 普通情况：收到分类数据之后，判断并回传，传送带1停止（一段时间之后重新启动），根据垃圾种类将垃圾桶转到指定位置，在垃圾到达激光模块并被检测到之后，延时一段时间，保证垃圾掉下去，
 // 再发送‘f'给视觉
@@ -242,9 +243,9 @@ void Full_Detect(void)
 //		Vofa_data(laser_distence, below_threshold_count,0,0,0,MAX_LASER_DISTENCE);
 		if(laser_distence<MAX_LASER_DISTENCE)																		// 进入满载模式,其它所有任务停止
 		{
-//				below_threshold_count++;
-//				if (below_threshold_count >= SAMPLE_COUNT)													//检测距离小于正常值的次数超过一定值
-//				{full=1;putter_count=0;below_threshold_count = 0;return;} 				  // 重置计数器
+				below_threshold_count++;
+				if (below_threshold_count >= SAMPLE_COUNT)													//检测距离小于正常值的次数超过一定值
+				{full=1;putter_count=0;below_threshold_count = 0;return;} 				  // 重置计数器
 //					
 		}
 		else 
@@ -264,12 +265,14 @@ void normal(void)
 	{
 		motor_stop2();
 		det=1;
-		HAL_TIM_Base_Stop_IT(&htim9);																					
+		
+		HAL_TIM_Base_Stop_IT(&htim9);				//等转过桶																	
 		int i=21474847;
 		i=i*2;
 		while(i)
 		{i--;}
 		HAL_TIM_Base_Start_IT(&htim9);	
+		
 		buttom_motor_set_angle(2);					//转回边缘准备分类
 		now-=90;														//当前桶位变化
 		if(now<0)
@@ -290,10 +293,10 @@ void normal(void)
 		
 		switch (head->type)
 		{
-			case'1':motor_setangle_relatively(now,Hazardous);Stop(now_mode);motor_setspeed2(900,12999,1);now=Hazardous;break;																		// 有害垃圾
-			case'2':motor_setangle_relatively(now,Food);Stop(now_mode);motor_setspeed2(900,12999,1);now=Food;break;																							// 厨余垃圾
-			case'3':motor_setangle_relatively(now,Other);Stop(now_mode);motor_setspeed2(900,12999,1);now=Other;break;																						// 其他垃圾
-			case'4':motor_setangle_relatively(now,Recyclable);Stop(now_mode);motor_setspeed2(900,12999,1);now=Recyclable;break;																	// 可回收垃圾
+			case'1':motor_setangle_relatively(now,Hazardous);Stop(now_mode);motor_setspeed2(900,12999,1);now=Hazardous;open_the_door();break;																		// 有害垃圾
+			case'2':motor_setangle_relatively(now,Food);Stop(now_mode);motor_setspeed2(900,12999,1);now=Food;open_the_door();break;																							// 厨余垃圾
+			case'3':motor_setangle_relatively(now,Other);Stop(now_mode);motor_setspeed2(900,12999,1);now=Other;open_the_door();break;																						// 其他垃圾
+			case'4':motor_setangle_relatively(now,Recyclable);Stop(now_mode);motor_setspeed2(900,12999,1);now=Recyclable;open_the_door();break;																	// 可回收垃圾
 			default:break;
 			
 		}
@@ -334,10 +337,10 @@ void warning(void)
 		
 		switch (head->type)
 		{
-			case'1':motor_setangle_relatively(now,Hazardous);Stop(now_mode);now=Hazardous;break;																				// 有害垃圾
-			case'2':motor_setangle_relatively(now,Food);Stop(now_mode);now=Food;break;																							// 厨余垃圾
-			case'3':motor_setangle_relatively(now,Other);Stop(now_mode);now=Other;break;																						// 其他垃圾
-			case'4':motor_setangle_relatively(now,Recyclable);Stop(now_mode);now=Recyclable;break;																				// 可回收垃圾
+			case'1':motor_setangle_relatively(now,Hazardous);Stop(now_mode);now=Hazardous;open_the_door();break;																				// 有害垃圾
+			case'2':motor_setangle_relatively(now,Food);Stop(now_mode);now=Food;open_the_door();break;																							// 厨余垃圾
+			case'3':motor_setangle_relatively(now,Other);Stop(now_mode);now=Other;open_the_door();break;																						// 其他垃圾
+			case'4':motor_setangle_relatively(now,Recyclable);Stop(now_mode);now=Recyclable;open_the_door();break;																				// 可回收垃圾
 			default:break;
 		}
 		head->detect=1;

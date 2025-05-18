@@ -45,3 +45,4 @@ lajitong\dutsbin.o: ..\hardware\period.h
 lajitong\dutsbin.o: D:\C51\ARM\ARMCC\Bin\..\include\stdlib.h
 lajitong\dutsbin.o: ..\hardware\fulldetect.h
 lajitong\dutsbin.o: ..\hardware\control.h
+lajitong\dutsbin.o: ..\hardware\servo.h

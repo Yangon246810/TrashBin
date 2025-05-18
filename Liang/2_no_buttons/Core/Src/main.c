@@ -36,6 +36,7 @@
 #include "low_fliter.h"
 #include "period.h"
 #include "init.h"
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -162,8 +163,10 @@ int main(void)
 	motor_enable();
 	HAL_TIM_Base_Start_IT(&htim9);
 	buttom_motor_set_angle(4);						//一开始就转到边缘
+	open_the_door();
   while (1)
   {
+
 		
 		TaskProcess();
 				

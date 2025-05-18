@@ -163,7 +163,7 @@ int main(void)
 	
   while (1)
   {
-		
+		open_the_door();
 		TaskProcess();
 				
 		

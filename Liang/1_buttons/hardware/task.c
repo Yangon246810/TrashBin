@@ -55,7 +55,7 @@
 // B10---SDA(绿色)
 
 // 收到信号，第一个电机停止，一段时间之后再运行
-#define   putter_period					25//20																		// 推杆运行时间，单位为秒
+#define   putter_period					5//20																		// 推杆运行时间，单位为秒
 
 
 int now=0;																														// 记录当前垃圾桶的位置	
@@ -150,6 +150,12 @@ void task_oled(void)
 		
 		motor_setangle_relatively(now,Other);
 		buttom_motor_set_angle(2);	
+		HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
+		int i=21474847;
+		i=i*2;
+		while(i)
+		{i--;}
+		HAL_TIM_Base_Start_IT(&htim9);
 			
 		HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);
 		}									// 满载发m

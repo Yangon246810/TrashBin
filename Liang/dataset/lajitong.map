@@ -61,6 +61,7 @@ Section Cross References
     main.o(i.main) refers to motor.o(i.motor_setspeed3) for motor_setspeed3
     main.o(i.main) refers to motor.o(i.motor_enable) for motor_enable
     main.o(i.main) refers to stm32f4xx_hal_tim.o(i.HAL_TIM_Base_Start_IT) for HAL_TIM_Base_Start_IT
+    main.o(i.main) refers to servo.o(i.open_the_door) for open_the_door
     main.o(i.main) refers to control.o(i.TaskProcess) for TaskProcess
     main.o(i.main) refers to tim.o(.bss) for htim4
     main.o(i.main) refers to usart.o(.bss) for usart1_buffer
@@ -581,6 +582,8 @@ Section Cross References
     task.o(i.task_vision) refers to task.o(.data) for .data
     servo.o(i.Servo_SetAngle1) refers to tim.o(.bss) for htim4
     servo.o(i.Servo_SetAngle2) refers to tim.o(.bss) for htim4
+    servo.o(i.close_the_door) refers to servo.o(i.Servo_SetAngle1) for Servo_SetAngle1
+    servo.o(i.open_the_door) refers to servo.o(i.Servo_SetAngle1) for Servo_SetAngle1
     sound.o(i.HAL_TIM_IC_CaptureCallback) refers to stm32f4xx_hal_tim.o(i.HAL_TIM_ReadCapturedValue) for HAL_TIM_ReadCapturedValue
     sound.o(i.HAL_TIM_IC_CaptureCallback) refers to stm32f4xx_hal_tim.o(i.HAL_TIM_IC_Stop_IT) for HAL_TIM_IC_Stop_IT
     sound.o(i.HAL_TIM_IC_CaptureCallback) refers to sound.o(.data) for .data
@@ -1687,8 +1690,8 @@ Removing Unused input sections from the image.
     Removing servo.o(.rev16_text), (4 bytes).
     Removing servo.o(.revsh_text), (4 bytes).
     Removing servo.o(.rrx_text), (6 bytes).
-    Removing servo.o(i.Servo_SetAngle1), (52 bytes).
     Removing servo.o(i.Servo_SetAngle2), (52 bytes).
+    Removing servo.o(i.close_the_door), (12 bytes).
     Removing sound.o(.rev16_text), (4 bytes).
     Removing sound.o(.revsh_text), (4 bytes).
     Removing sound.o(.rrx_text), (6 bytes).
@@ -1871,7 +1874,7 @@ Removing Unused input sections from the image.
     Removing mysys.o(i.sys_stm32_clock_init), (148 bytes).
     Removing mysys.o(i.sys_wfi_set), (4 bytes).
 
-570 unused section(s) (total 35997 bytes) removed from the image.
+570 unused section(s) (total 35957 bytes) removed from the image.
 
 ==============================================================================
 
@@ -1905,30 +1908,30 @@ Image Symbol Table
     ../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.c 0x00000000   Number         0  stm32f4xx_hal_tim.o ABSOLUTE
     ../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.c 0x00000000   Number         0  stm32f4xx_hal_tim_ex.o ABSOLUTE
     ../Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c 0x00000000   Number         0  stm32f4xx_hal_uart.o ABSOLUTE
-    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardshut.o ABSOLUTE
     ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit1.o ABSOLUTE
     ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit2.o ABSOLUTE
     ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit3.o ABSOLUTE
+    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardshut.o ABSOLUTE
     ../clib/angel/dczerorl2.s                0x00000000   Number         0  __dczerorl2.o ABSOLUTE
     ../clib/angel/handlers.s                 0x00000000   Number         0  __scatter_zi.o ABSOLUTE
-    ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry.o ABSOLUTE
+    ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry4.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry2.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit.o ABSOLUTE
+    ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit2.o ABSOLUTE
-    ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry4.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  rt_heap_descriptor_intlibspace.o ABSOLUTE
-    ../clib/angel/rt.s                       0x00000000   Number         0  rt_raise.o ABSOLUTE
-    ../clib/angel/rt.s                       0x00000000   Number         0  aeabi_ldiv0.o ABSOLUTE
-    ../clib/angel/rt.s                       0x00000000   Number         0  rt_div0.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  aeabi_ldiv0_sigfpe.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  rt_heap_descriptor.o ABSOLUTE
+    ../clib/angel/rt.s                       0x00000000   Number         0  aeabi_ldiv0.o ABSOLUTE
+    ../clib/angel/rt.s                       0x00000000   Number         0  rt_raise.o ABSOLUTE
+    ../clib/angel/rt.s                       0x00000000   Number         0  rt_div0.o ABSOLUTE
     ../clib/angel/scatter.s                  0x00000000   Number         0  __scatter.o ABSOLUTE
     ../clib/angel/startup.s                  0x00000000   Number         0  __main.o ABSOLUTE
+    ../clib/angel/sys.s                      0x00000000   Number         0  indicate_semi.o ABSOLUTE
+    ../clib/angel/sys.s                      0x00000000   Number         0  sys_stackheap_outer.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  use_no_semi.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  mutex_dummy.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  libspace.o ABSOLUTE
-    ../clib/angel/sys.s                      0x00000000   Number         0  sys_stackheap_outer.o ABSOLUTE
-    ../clib/angel/sys.s                      0x00000000   Number         0  indicate_semi.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_exit.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_wrch.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_command.o ABSOLUTE
@@ -1937,54 +1940,54 @@ Image Symbol Table
     ../clib/armsys.c                         0x00000000   Number         0  _get_argv.o ABSOLUTE
     ../clib/armsys.c                         0x00000000   Number         0  no_argv.o ABSOLUTE
     ../clib/armsys.c                         0x00000000   Number         0  _get_argv_nomalloc.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_free.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_init.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_init_mt.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_free_mt.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_alloc.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_alloc_mt.o ABSOLUTE
     ../clib/heap1.c                          0x00000000   Number         0  h1_extend_mt.o ABSOLUTE
+    ../clib/heap1.c                          0x00000000   Number         0  h1_extend.o ABSOLUTE
     ../clib/heap1.c                          0x00000000   Number         0  h1_final.o ABSOLUTE
     ../clib/heap1.c                          0x00000000   Number         0  h1_final_mt.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_extend.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_init_mt.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_init.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_alloc.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_free_mt.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_free.o ABSOLUTE
-    ../clib/heap1.c                          0x00000000   Number         0  h1_alloc_mt.o ABSOLUTE
     ../clib/heap2.c                          0x00000000   Number         0  fdtree.o ABSOLUTE
-    ../clib/heap2.c                          0x00000000   Number         0  heap2.o ABSOLUTE
     ../clib/heap2.c                          0x00000000   Number         0  heap2mt.o ABSOLUTE
+    ../clib/heap2.c                          0x00000000   Number         0  heap2.o ABSOLUTE
     ../clib/heapalloc.c                      0x00000000   Number         0  heapstubs.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  term_alloc.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  hguard.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc2.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc2.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  malloc.o ABSOLUTE
     ../clib/heapalloc.c                      0x00000000   Number         0  init_alloc.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc2.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc1.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  malloc.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc2.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc1.o ABSOLUTE
     ../clib/heapalloc.c                      0x00000000   Number         0  free.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc1.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  hguard.o ABSOLUTE
+    ../clib/heapalloc.c                      0x00000000   Number         0  term_alloc.o ABSOLUTE
     ../clib/heapalloc.c                      0x00000000   Number         0  hrguard.o ABSOLUTE
-    ../clib/heapalloc.c                      0x00000000   Number         0  maybetermalloc1.o ABSOLUTE
     ../clib/heapaux.c                        0x00000000   Number         0  heapauxa.o ABSOLUTE
     ../clib/heapaux.c                        0x00000000   Number         0  heapauxi.o ABSOLUTE
-    ../clib/libinit.s                        0x00000000   Number         0  libinit2.o ABSOLUTE
-    ../clib/libinit.s                        0x00000000   Number         0  libinit.o ABSOLUTE
-    ../clib/libinit.s                        0x00000000   Number         0  libshutdown2.o ABSOLUTE
     ../clib/libinit.s                        0x00000000   Number         0  libshutdown.o ABSOLUTE
+    ../clib/libinit.s                        0x00000000   Number         0  libinit.o ABSOLUTE
+    ../clib/libinit.s                        0x00000000   Number         0  libinit2.o ABSOLUTE
+    ../clib/libinit.s                        0x00000000   Number         0  libshutdown2.o ABSOLUTE
     ../clib/longlong.s                       0x00000000   Number         0  lludivv7m.o ABSOLUTE
-    ../clib/memcpset.s                       0x00000000   Number         0  rt_memcpy_w.o ABSOLUTE
     ../clib/memcpset.s                       0x00000000   Number         0  rt_memclr_w.o ABSOLUTE
+    ../clib/memcpset.s                       0x00000000   Number         0  rt_memcpy_w.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_formal.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_formal.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_outer.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_inner.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_general.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  __raise.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_abrt_inner.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_exit.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_segv_inner.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_other.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_cppl_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_pvfn_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_stak_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtred_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_abrt_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_general.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  __raise.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_formal.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_outer.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_outer.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_exit.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_formal.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_other.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_inner.o ABSOLUTE
     ../clib/signal.s                         0x00000000   Number         0  defsig.o ABSOLUTE
     ../clib/stdlib.c                         0x00000000   Number         0  exit.o ABSOLUTE
@@ -2132,8 +2135,8 @@ Image Symbol Table
     .text                                    0x08000604   Section        0  h1_extend.o(.text)
     .text                                    0x08000638   Section        0  defsig_rtmem_outer.o(.text)
     .text                                    0x08000646   Section        2  use_no_semi.o(.text)
-    .text                                    0x08000648   Section       74  sys_stackheap_outer.o(.text)
     .text                                    0x08000648   Section        0  indicate_semi.o(.text)
+    .text                                    0x08000648   Section       74  sys_stackheap_outer.o(.text)
     .text                                    0x08000692   Section        0  exit.o(.text)
     .text                                    0x080006a4   Section        0  defsig_exit.o(.text)
     .text                                    0x080006b0   Section        0  defsig_rtmem_inner.o(.text)
@@ -2229,221 +2232,223 @@ Image Symbol Table
     i.NMI_Handler                            0x080029f8   Section        0  stm32f4xx_it.o(i.NMI_Handler)
     i.PendSV_Handler                         0x080029fa   Section        0  stm32f4xx_it.o(i.PendSV_Handler)
     i.SVC_Handler                            0x080029fc   Section        0  stm32f4xx_it.o(i.SVC_Handler)
-    i.StandBy                                0x080029fe   Section        0  dutsbin.o(i.StandBy)
-    i.Start                                  0x08002a1e   Section        0  dutsbin.o(i.Start)
-    i.SysTick_Handler                        0x08002a40   Section        0  stm32f4xx_it.o(i.SysTick_Handler)
-    i.SystemClock_Config                     0x08002a44   Section        0  main.o(i.SystemClock_Config)
-    i.SystemInit                             0x08002ad8   Section        0  system_stm32f4xx.o(i.SystemInit)
-    i.TIM1_BRK_TIM9_IRQHandler               0x08002ae8   Section        0  stm32f4xx_it.o(i.TIM1_BRK_TIM9_IRQHandler)
-    i.TIM4_IRQHandler                        0x08002af4   Section        0  stm32f4xx_it.o(i.TIM4_IRQHandler)
-    i.TIM5_IRQHandler                        0x08002b00   Section        0  stm32f4xx_it.o(i.TIM5_IRQHandler)
-    i.TIM_Base_SetConfig                     0x08002b0c   Section        0  stm32f4xx_hal_tim.o(i.TIM_Base_SetConfig)
-    i.TIM_CCxChannelCmd                      0x08002bb0   Section        0  stm32f4xx_hal_tim.o(i.TIM_CCxChannelCmd)
-    i.TIM_ETR_SetConfig                      0x08002bca   Section        0  stm32f4xx_hal_tim.o(i.TIM_ETR_SetConfig)
-    i.TIM_ITRx_SetConfig                     0x08002bde   Section        0  stm32f4xx_hal_tim.o(i.TIM_ITRx_SetConfig)
-    TIM_ITRx_SetConfig                       0x08002bdf   Thumb Code    16  stm32f4xx_hal_tim.o(i.TIM_ITRx_SetConfig)
-    i.TIM_OC1_SetConfig                      0x08002bf0   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC1_SetConfig)
-    TIM_OC1_SetConfig                        0x08002bf1   Thumb Code    74  stm32f4xx_hal_tim.o(i.TIM_OC1_SetConfig)
-    i.TIM_OC2_SetConfig                      0x08002c40   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC2_SetConfig)
-    i.TIM_OC3_SetConfig                      0x08002c98   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC3_SetConfig)
-    TIM_OC3_SetConfig                        0x08002c99   Thumb Code    82  stm32f4xx_hal_tim.o(i.TIM_OC3_SetConfig)
-    i.TIM_OC4_SetConfig                      0x08002cf0   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC4_SetConfig)
-    TIM_OC4_SetConfig                        0x08002cf1   Thumb Code    64  stm32f4xx_hal_tim.o(i.TIM_OC4_SetConfig)
-    i.TIM_TI1_ConfigInputStage               0x08002d34   Section        0  stm32f4xx_hal_tim.o(i.TIM_TI1_ConfigInputStage)
-    TIM_TI1_ConfigInputStage                 0x08002d35   Thumb Code    34  stm32f4xx_hal_tim.o(i.TIM_TI1_ConfigInputStage)
-    i.TIM_TI2_ConfigInputStage               0x08002d56   Section        0  stm32f4xx_hal_tim.o(i.TIM_TI2_ConfigInputStage)
-    TIM_TI2_ConfigInputStage                 0x08002d57   Thumb Code    36  stm32f4xx_hal_tim.o(i.TIM_TI2_ConfigInputStage)
-    i.TaskProcess                            0x08002d7c   Section        0  control.o(i.TaskProcess)
-    i.TaskRemarks                            0x08002db0   Section        0  control.o(i.TaskRemarks)
-    i.Task_Item_init                         0x08002de4   Section        0  control.o(i.Task_Item_init)
-    i.UART_DMAAbortOnError                   0x08002df0   Section        0  stm32f4xx_hal_uart.o(i.UART_DMAAbortOnError)
-    UART_DMAAbortOnError                     0x08002df1   Thumb Code    16  stm32f4xx_hal_uart.o(i.UART_DMAAbortOnError)
-    i.UART_DMAError                          0x08002e00   Section        0  stm32f4xx_hal_uart.o(i.UART_DMAError)
-    UART_DMAError                            0x08002e01   Thumb Code    74  stm32f4xx_hal_uart.o(i.UART_DMAError)
-    i.UART_DMAReceiveCplt                    0x08002e4a   Section        0  stm32f4xx_hal_uart.o(i.UART_DMAReceiveCplt)
-    UART_DMAReceiveCplt                      0x08002e4b   Thumb Code   134  stm32f4xx_hal_uart.o(i.UART_DMAReceiveCplt)
-    i.UART_DMARxHalfCplt                     0x08002ed0   Section        0  stm32f4xx_hal_uart.o(i.UART_DMARxHalfCplt)
-    UART_DMARxHalfCplt                       0x08002ed1   Thumb Code    30  stm32f4xx_hal_uart.o(i.UART_DMARxHalfCplt)
-    i.UART_DMATransmitCplt                   0x08002eee   Section        0  stm32f4xx_hal_uart.o(i.UART_DMATransmitCplt)
-    UART_DMATransmitCplt                     0x08002eef   Thumb Code    66  stm32f4xx_hal_uart.o(i.UART_DMATransmitCplt)
-    i.UART_DMATxHalfCplt                     0x08002f30   Section        0  stm32f4xx_hal_uart.o(i.UART_DMATxHalfCplt)
-    UART_DMATxHalfCplt                       0x08002f31   Thumb Code    10  stm32f4xx_hal_uart.o(i.UART_DMATxHalfCplt)
-    i.UART_EndRxTransfer                     0x08002f3a   Section        0  stm32f4xx_hal_uart.o(i.UART_EndRxTransfer)
-    UART_EndRxTransfer                       0x08002f3b   Thumb Code    78  stm32f4xx_hal_uart.o(i.UART_EndRxTransfer)
-    i.UART_EndTxTransfer                     0x08002f88   Section        0  stm32f4xx_hal_uart.o(i.UART_EndTxTransfer)
-    UART_EndTxTransfer                       0x08002f89   Thumb Code    28  stm32f4xx_hal_uart.o(i.UART_EndTxTransfer)
-    i.UART_Receive_IT                        0x08002fa4   Section        0  stm32f4xx_hal_uart.o(i.UART_Receive_IT)
-    UART_Receive_IT                          0x08002fa5   Thumb Code   194  stm32f4xx_hal_uart.o(i.UART_Receive_IT)
-    i.UART_SetConfig                         0x08003068   Section        0  stm32f4xx_hal_uart.o(i.UART_SetConfig)
-    UART_SetConfig                           0x08003069   Thumb Code   258  stm32f4xx_hal_uart.o(i.UART_SetConfig)
-    i.UART_Start_Receive_DMA                 0x08003174   Section        0  stm32f4xx_hal_uart.o(i.UART_Start_Receive_DMA)
-    i.UART_WaitOnFlagUntilTimeout            0x08003204   Section        0  stm32f4xx_hal_uart.o(i.UART_WaitOnFlagUntilTimeout)
-    UART_WaitOnFlagUntilTimeout              0x08003205   Thumb Code   114  stm32f4xx_hal_uart.o(i.UART_WaitOnFlagUntilTimeout)
-    i.USART1_IRQHandler                      0x08003278   Section        0  stm32f4xx_it.o(i.USART1_IRQHandler)
-    i.USART2_IRQHandler                      0x080033e0   Section        0  stm32f4xx_it.o(i.USART2_IRQHandler)
-    i.USART6_IRQHandler                      0x0800344c   Section        0  stm32f4xx_it.o(i.USART6_IRQHandler)
-    i.UsageFault_Handler                     0x08003494   Section        0  stm32f4xx_it.o(i.UsageFault_Handler)
-    i.VL53L0X_CheckAndLoadInterruptSettings  0x08003498   Section        0  vl53l0x_api.o(i.VL53L0X_CheckAndLoadInterruptSettings)
-    i.VL53L0X_ClearInterruptMask             0x08003514   Section        0  vl53l0x_api.o(i.VL53L0X_ClearInterruptMask)
-    i.VL53L0X_DataInit                       0x08003560   Section        0  vl53l0x_api.o(i.VL53L0X_DataInit)
-    i.VL53L0X_GetDeviceParameters            0x080036ec   Section        0  vl53l0x_api.o(i.VL53L0X_GetDeviceParameters)
-    i.VL53L0X_GetFractionEnable              0x0800376c   Section        0  vl53l0x_api.o(i.VL53L0X_GetFractionEnable)
-    i.VL53L0X_GetInterMeasurementPeriodMilliSeconds 0x08003786   Section        0  vl53l0x_api.o(i.VL53L0X_GetInterMeasurementPeriodMilliSeconds)
-    i.VL53L0X_GetInterruptMaskStatus         0x080037bc   Section        0  vl53l0x_api.o(i.VL53L0X_GetInterruptMaskStatus)
-    i.VL53L0X_GetInterruptThresholds         0x080037de   Section        0  vl53l0x_api.o(i.VL53L0X_GetInterruptThresholds)
-    i.VL53L0X_GetLimitCheckEnable            0x08003812   Section        0  vl53l0x_api.o(i.VL53L0X_GetLimitCheckEnable)
-    i.VL53L0X_GetLimitCheckValue             0x0800382c   Section        0  vl53l0x_api.o(i.VL53L0X_GetLimitCheckValue)
-    i.VL53L0X_GetMeasurementDataReady        0x080038a6   Section        0  vl53l0x_api.o(i.VL53L0X_GetMeasurementDataReady)
-    i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds 0x080038e0   Section        0  vl53l0x_api.o(i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds)
-    i.VL53L0X_GetOffsetCalibrationDataMicroMeter 0x080038e4   Section        0  vl53l0x_api.o(i.VL53L0X_GetOffsetCalibrationDataMicroMeter)
-    i.VL53L0X_GetRangingMeasurementData      0x080038e8   Section        0  vl53l0x_api.o(i.VL53L0X_GetRangingMeasurementData)
-    i.VL53L0X_GetSequenceStepEnables         0x08003a14   Section        0  vl53l0x_api.o(i.VL53L0X_GetSequenceStepEnables)
-    i.VL53L0X_GetVcselPulsePeriod            0x08003a86   Section        0  vl53l0x_api.o(i.VL53L0X_GetVcselPulsePeriod)
-    i.VL53L0X_GetWrapAroundCheckEnable       0x08003a8a   Section        0  vl53l0x_api.o(i.VL53L0X_GetWrapAroundCheckEnable)
-    i.VL53L0X_GetXTalkCompensationEnable     0x08003ab6   Section        0  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationEnable)
-    i.VL53L0X_GetXTalkCompensationRateMegaCps 0x08003ac0   Section        0  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationRateMegaCps)
-    i.VL53L0X_PerformRefCalibration          0x08003aec   Section        0  vl53l0x_api.o(i.VL53L0X_PerformRefCalibration)
-    i.VL53L0X_PerformRefSpadManagement       0x08003af2   Section        0  vl53l0x_api.o(i.VL53L0X_PerformRefSpadManagement)
-    i.VL53L0X_PerformSingleMeasurement       0x08003af6   Section        0  vl53l0x_api.o(i.VL53L0X_PerformSingleMeasurement)
-    i.VL53L0X_PerformSingleRangingMeasurement 0x08003b18   Section        0  vl53l0x_api.o(i.VL53L0X_PerformSingleRangingMeasurement)
-    i.VL53L0X_PollingDelay                   0x08003b4c   Section        0  vl53l0x_platform.o(i.VL53L0X_PollingDelay)
-    i.VL53L0X_RdByte                         0x08003b5e   Section        0  vl53l0x_platform.o(i.VL53L0X_RdByte)
-    i.VL53L0X_RdDWord                        0x08003b74   Section        0  vl53l0x_platform.o(i.VL53L0X_RdDWord)
-    i.VL53L0X_RdWord                         0x08003b8a   Section        0  vl53l0x_platform.o(i.VL53L0X_RdWord)
-    i.VL53L0X_ReadMulti                      0x08003ba0   Section        0  vl53l0x_platform.o(i.VL53L0X_ReadMulti)
-    i.VL53L0X_SetDeviceAddress               0x08003bbe   Section        0  vl53l0x_api.o(i.VL53L0X_SetDeviceAddress)
-    i.VL53L0X_SetDeviceMode                  0x08003bc6   Section        0  vl53l0x_api.o(i.VL53L0X_SetDeviceMode)
-    i.VL53L0X_SetGpioConfig                  0x08003bea   Section        0  vl53l0x_api.o(i.VL53L0X_SetGpioConfig)
-    i.VL53L0X_SetLimitCheckEnable            0x08003d24   Section        0  vl53l0x_api.o(i.VL53L0X_SetLimitCheckEnable)
-    i.VL53L0X_SetLimitCheckValue             0x08003da6   Section        0  vl53l0x_api.o(i.VL53L0X_SetLimitCheckValue)
-    i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds 0x08003df6   Section        0  vl53l0x_api.o(i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds)
-    i.VL53L0X_SetSequenceStepEnable          0x08003dfa   Section        0  vl53l0x_api.o(i.VL53L0X_SetSequenceStepEnable)
-    i.VL53L0X_SetVcselPulsePeriod            0x08003ea8   Section        0  vl53l0x_api.o(i.VL53L0X_SetVcselPulsePeriod)
-    i.VL53L0X_StartMeasurement               0x08003eac   Section        0  vl53l0x_api.o(i.VL53L0X_StartMeasurement)
-    i.VL53L0X_StaticInit                     0x08003f80   Section        0  vl53l0x_api.o(i.VL53L0X_StaticInit)
-    i.VL53L0X_UpdateByte                     0x080040f4   Section        0  vl53l0x_platform.o(i.VL53L0X_UpdateByte)
-    i.VL53L0X_WrByte                         0x08004136   Section        0  vl53l0x_platform.o(i.VL53L0X_WrByte)
-    i.VL53L0X_WrWord                         0x0800414c   Section        0  vl53l0x_platform.o(i.VL53L0X_WrWord)
-    i.VL53L0X_WriteMulti                     0x08004162   Section        0  vl53l0x_platform.o(i.VL53L0X_WriteMulti)
-    i.VL53L0X_calc_dmax                      0x08004180   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_dmax)
-    i.VL53L0X_calc_macro_period_ps           0x08004258   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_macro_period_ps)
-    i.VL53L0X_calc_sigma_estimate            0x08004268   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_sigma_estimate)
-    i.VL53L0X_calc_timeout_mclks             0x08004490   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_mclks)
-    i.VL53L0X_calc_timeout_us                0x080044b2   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_us)
-    i.VL53L0X_decode_timeout                 0x080044d4   Section        0  vl53l0x_api_core.o(i.VL53L0X_decode_timeout)
-    i.VL53L0X_decode_vcsel_period            0x080044e0   Section        0  vl53l0x_api_core.o(i.VL53L0X_decode_vcsel_period)
-    i.VL53L0X_device_read_strobe             0x080044e8   Section        0  vl53l0x_api_core.o(i.VL53L0X_device_read_strobe)
-    i.VL53L0X_encode_timeout                 0x08004532   Section        0  vl53l0x_api_core.o(i.VL53L0X_encode_timeout)
-    i.VL53L0X_encode_vcsel_period            0x08004550   Section        0  vl53l0x_api_core.o(i.VL53L0X_encode_vcsel_period)
-    i.VL53L0X_get_info_from_device           0x0800455a   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_info_from_device)
-    i.VL53L0X_get_measurement_timing_budget_micro_seconds 0x08004a82   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_measurement_timing_budget_micro_seconds)
-    i.VL53L0X_get_offset_calibration_data_micro_meter 0x08004b46   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_get_offset_calibration_data_micro_meter)
-    i.VL53L0X_get_pal_range_status           0x08004b7c   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_pal_range_status)
-    i.VL53L0X_get_total_signal_rate          0x08004d62   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_total_signal_rate)
-    i.VL53L0X_get_total_xtalk_rate           0x08004d7e   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_total_xtalk_rate)
-    i.VL53L0X_get_vcsel_pulse_period         0x08004dac   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_vcsel_pulse_period)
-    i.VL53L0X_isqrt                          0x08004ddc   Section        0  vl53l0x_api_core.o(i.VL53L0X_isqrt)
-    i.VL53L0X_load_tuning_settings           0x08004e08   Section        0  vl53l0x_api_core.o(i.VL53L0X_load_tuning_settings)
-    i.VL53L0X_measurement_poll_for_completion 0x08004eac   Section        0  vl53l0x_api_core.o(i.VL53L0X_measurement_poll_for_completion)
-    i.VL53L0X_perform_phase_calibration      0x08004ee2   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_phase_calibration)
-    i.VL53L0X_perform_ref_calibration        0x08004f56   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_calibration)
-    i.VL53L0X_perform_ref_spad_management    0x08004f96   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_spad_management)
-    i.VL53L0X_perform_single_ref_calibration 0x080051b4   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_single_ref_calibration)
-    i.VL53L0X_perform_vhv_calibration        0x080051ec   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_vhv_calibration)
-    i.VL53L0X_read_data                      0x08005260   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_data)
-    i.VL53L0X_read_dword                     0x08005266   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_dword)
-    i.VL53L0X_read_multi                     0x08005292   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_multi)
-    i.VL53L0X_read_nbyte                     0x080052a8   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_nbyte)
-    i.VL53L0X_read_word                      0x0800530e   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_word)
-    i.VL53L0X_ref_calibration_io             0x0800532a   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_ref_calibration_io)
-    i.VL53L0X_set_measurement_timing_budget_micro_seconds 0x080053dc   Section        0  vl53l0x_api_core.o(i.VL53L0X_set_measurement_timing_budget_micro_seconds)
-    i.VL53L0X_set_reference_spads            0x0800549e   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_set_reference_spads)
-    i.VL53L0X_set_vcsel_pulse_period         0x08005544   Section        0  vl53l0x_api_core.o(i.VL53L0X_set_vcsel_pulse_period)
-    i.VL53L0X_write_data                     0x08005764   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_data)
-    i.VL53L0X_write_multi                    0x08005770   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_multi)
-    i.VL53L0X_write_nbyte                    0x08005786   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_nbyte)
-    i.VL53L0X_write_word                     0x080057cc   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_word)
-    i.__NVIC_SetPriority                     0x080057fe   Section        0  stm32f4xx_hal_cortex.o(i.__NVIC_SetPriority)
-    __NVIC_SetPriority                       0x080057ff   Thumb Code    32  stm32f4xx_hal_cortex.o(i.__NVIC_SetPriority)
-    i.atk_ms53l0m_iic_ack                    0x08005820   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_ack)
-    i.atk_ms53l0m_iic_init                   0x08005874   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_init)
-    i.atk_ms53l0m_iic_nack                   0x080058dc   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_nack)
-    i.atk_ms53l0m_iic_read_byte              0x0800591c   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_read_byte)
-    i.atk_ms53l0m_iic_send_byte              0x08005984   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_send_byte)
-    i.atk_ms53l0m_iic_start                  0x080059e8   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_start)
-    i.atk_ms53l0m_iic_stop                   0x08005a34   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_stop)
-    i.atk_ms53l0m_iic_wait_ack               0x08005a74   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_wait_ack)
-    i.atk_ms53l0m_init                       0x08005adc   Section        0  atk_ms53l0m.o(i.atk_ms53l0m_init)
-    i.buttom_motor_set_angle                 0x08005aec   Section        0  motor.o(i.buttom_motor_set_angle)
-    i.clear_rubbish_queue                    0x08005b54   Section        0  dutsbin.o(i.clear_rubbish_queue)
-    i.data_init                              0x08005b6c   Section        0  control.o(i.data_init)
-    i.delay_ms                               0x08005ba0   Section        0  delay.o(i.delay_ms)
-    i.delay_us                               0x08005bd8   Section        0  delay.o(i.delay_us)
-    i.demo_config_device                     0x08005c0c   Section        0  laser.o(i.demo_config_device)
-    demo_config_device                       0x08005c0d   Thumb Code   118  laser.o(i.demo_config_device)
-    i.dequeue                                0x08005c88   Section        0  dutsbin.o(i.dequeue)
-    i.enable_ref_spads                       0x08005d30   Section        0  vl53l0x_api_calibration.o(i.enable_ref_spads)
-    i.enable_spad_bit                        0x08005dc4   Section        0  vl53l0x_api_calibration.o(i.enable_spad_bit)
-    i.enqueue                                0x08005df0   Section        0  dutsbin.o(i.enqueue)
-    i.get_next_good_spad                     0x08005e78   Section        0  vl53l0x_api_calibration.o(i.get_next_good_spad)
-    i.get_num                                0x08005ed4   Section        0  dutsbin.o(i.get_num)
-    i.get_ref_spad_map                       0x08005f14   Section        0  vl53l0x_api_calibration.o(i.get_ref_spad_map)
-    i.get_sequence_step_timeout              0x08005f1e   Section        0  vl53l0x_api_core.o(i.get_sequence_step_timeout)
-    i.is_aperture                            0x08006010   Section        0  vl53l0x_api_calibration.o(i.is_aperture)
-    i.laser_init                             0x08006028   Section        0  laser.o(i.laser_init)
-    i.laser_run                              0x08006080   Section        0  laser.o(i.laser_run)
-    i.main                                   0x08006184   Section        0  main.o(i.main)
-    i.motor_enable                           0x08006280   Section        0  motor.o(i.motor_enable)
-    i.motor_setangle                         0x080062b8   Section        0  motor.o(i.motor_setangle)
-    i.motor_setangle_relatively              0x080063a8   Section        0  motor.o(i.motor_setangle_relatively)
-    i.motor_setspeed1                        0x08006480   Section        0  motor.o(i.motor_setspeed1)
-    i.motor_setspeed2                        0x080064a0   Section        0  motor.o(i.motor_setspeed2)
-    i.motor_setspeed3                        0x080064d8   Section        0  motor.o(i.motor_setspeed3)
-    i.motor_stop1                            0x080064f0   Section        0  motor.o(i.motor_stop1)
-    i.motor_stop2                            0x080064fc   Section        0  motor.o(i.motor_stop2)
-    i.normal                                 0x08006508   Section        0  dutsbin.o(i.normal)
-    i.perform_ref_signal_measurement         0x080065d0   Section        0  vl53l0x_api_calibration.o(i.perform_ref_signal_measurement)
-    i.sequence_step_enabled                  0x08006634   Section        0  vl53l0x_api.o(i.sequence_step_enabled)
-    i.set_ref_spad_map                       0x0800666c   Section        0  vl53l0x_api_calibration.o(i.set_ref_spad_map)
-    i.set_sequence_step_timeout              0x08006676   Section        0  vl53l0x_api_core.o(i.set_sequence_step_timeout)
-    i.task_laser                             0x08006778   Section        0  task.o(i.task_laser)
-    i.task_oled                              0x080067cc   Section        0  task.o(i.task_oled)
-    i.task_run                               0x0800693c   Section        0  task.o(i.task_run)
-    i.task_sound                             0x08006964   Section        0  task.o(i.task_sound)
-    i.task_uart                              0x08006968   Section        0  task.o(i.task_uart)
-    i.task_vision                            0x0800698c   Section        0  task.o(i.task_vision)
-    i.warning                                0x080069d0   Section        0  dutsbin.o(i.warning)
-    x$fpl$d2f                                0x08006a6c   Section       98  d2f.o(x$fpl$d2f)
-    $v0                                      0x08006a6c   Number         0  d2f.o(x$fpl$d2f)
-    x$fpl$dadd                               0x08006ad0   Section      336  daddsub_clz.o(x$fpl$dadd)
-    $v0                                      0x08006ad0   Number         0  daddsub_clz.o(x$fpl$dadd)
-    _dadd1                                   0x08006ae1   Thumb Code     0  daddsub_clz.o(x$fpl$dadd)
-    x$fpl$dcmpinf                            0x08006c20   Section       24  dcmpi.o(x$fpl$dcmpinf)
-    $v0                                      0x08006c20   Number         0  dcmpi.o(x$fpl$dcmpinf)
-    x$fpl$deqf                               0x08006c38   Section      120  deqf.o(x$fpl$deqf)
-    $v0                                      0x08006c38   Number         0  deqf.o(x$fpl$deqf)
-    x$fpl$dmul                               0x08006cb0   Section      340  dmul.o(x$fpl$dmul)
-    $v0                                      0x08006cb0   Number         0  dmul.o(x$fpl$dmul)
-    x$fpl$dnaninf                            0x08006e04   Section      156  dnaninf.o(x$fpl$dnaninf)
-    $v0                                      0x08006e04   Number         0  dnaninf.o(x$fpl$dnaninf)
-    x$fpl$dretinf                            0x08006ea0   Section       12  dretinf.o(x$fpl$dretinf)
-    $v0                                      0x08006ea0   Number         0  dretinf.o(x$fpl$dretinf)
-    x$fpl$dsub                               0x08006eac   Section      468  daddsub_clz.o(x$fpl$dsub)
-    $v0                                      0x08006eac   Number         0  daddsub_clz.o(x$fpl$dsub)
-    _dsub1                                   0x08006ebd   Thumb Code     0  daddsub_clz.o(x$fpl$dsub)
-    x$fpl$f2d                                0x08007080   Section       86  f2d.o(x$fpl$f2d)
-    $v0                                      0x08007080   Number         0  f2d.o(x$fpl$f2d)
-    x$fpl$fnaninf                            0x080070d6   Section      140  fnaninf.o(x$fpl$fnaninf)
-    $v0                                      0x080070d6   Number         0  fnaninf.o(x$fpl$fnaninf)
-    x$fpl$fpinit                             0x08007162   Section       10  fpinit.o(x$fpl$fpinit)
-    $v0                                      0x08007162   Number         0  fpinit.o(x$fpl$fpinit)
-    x$fpl$fretinf                            0x0800716c   Section       10  fretinf.o(x$fpl$fretinf)
-    $v0                                      0x0800716c   Number         0  fretinf.o(x$fpl$fretinf)
-    .constdata                               0x08007176   Section        8  stm32f4xx_hal_dma.o(.constdata)
-    x$fpl$usenofp                            0x08007176   Section        0  usenofp.o(x$fpl$usenofp)
-    flagBitshiftOffset                       0x08007176   Data           8  stm32f4xx_hal_dma.o(.constdata)
-    .constdata                               0x0800717e   Section       16  system_stm32f4xx.o(.constdata)
-    .constdata                               0x0800718e   Section        8  system_stm32f4xx.o(.constdata)
+    i.Servo_SetAngle1                        0x08002a00   Section        0  servo.o(i.Servo_SetAngle1)
+    i.StandBy                                0x08002a34   Section        0  dutsbin.o(i.StandBy)
+    i.Start                                  0x08002a54   Section        0  dutsbin.o(i.Start)
+    i.SysTick_Handler                        0x08002a76   Section        0  stm32f4xx_it.o(i.SysTick_Handler)
+    i.SystemClock_Config                     0x08002a7c   Section        0  main.o(i.SystemClock_Config)
+    i.SystemInit                             0x08002b10   Section        0  system_stm32f4xx.o(i.SystemInit)
+    i.TIM1_BRK_TIM9_IRQHandler               0x08002b20   Section        0  stm32f4xx_it.o(i.TIM1_BRK_TIM9_IRQHandler)
+    i.TIM4_IRQHandler                        0x08002b2c   Section        0  stm32f4xx_it.o(i.TIM4_IRQHandler)
+    i.TIM5_IRQHandler                        0x08002b38   Section        0  stm32f4xx_it.o(i.TIM5_IRQHandler)
+    i.TIM_Base_SetConfig                     0x08002b44   Section        0  stm32f4xx_hal_tim.o(i.TIM_Base_SetConfig)
+    i.TIM_CCxChannelCmd                      0x08002be8   Section        0  stm32f4xx_hal_tim.o(i.TIM_CCxChannelCmd)
+    i.TIM_ETR_SetConfig                      0x08002c02   Section        0  stm32f4xx_hal_tim.o(i.TIM_ETR_SetConfig)
+    i.TIM_ITRx_SetConfig                     0x08002c16   Section        0  stm32f4xx_hal_tim.o(i.TIM_ITRx_SetConfig)
+    TIM_ITRx_SetConfig                       0x08002c17   Thumb Code    16  stm32f4xx_hal_tim.o(i.TIM_ITRx_SetConfig)
+    i.TIM_OC1_SetConfig                      0x08002c28   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC1_SetConfig)
+    TIM_OC1_SetConfig                        0x08002c29   Thumb Code    74  stm32f4xx_hal_tim.o(i.TIM_OC1_SetConfig)
+    i.TIM_OC2_SetConfig                      0x08002c78   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC2_SetConfig)
+    i.TIM_OC3_SetConfig                      0x08002cd0   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC3_SetConfig)
+    TIM_OC3_SetConfig                        0x08002cd1   Thumb Code    82  stm32f4xx_hal_tim.o(i.TIM_OC3_SetConfig)
+    i.TIM_OC4_SetConfig                      0x08002d28   Section        0  stm32f4xx_hal_tim.o(i.TIM_OC4_SetConfig)
+    TIM_OC4_SetConfig                        0x08002d29   Thumb Code    64  stm32f4xx_hal_tim.o(i.TIM_OC4_SetConfig)
+    i.TIM_TI1_ConfigInputStage               0x08002d6c   Section        0  stm32f4xx_hal_tim.o(i.TIM_TI1_ConfigInputStage)
+    TIM_TI1_ConfigInputStage                 0x08002d6d   Thumb Code    34  stm32f4xx_hal_tim.o(i.TIM_TI1_ConfigInputStage)
+    i.TIM_TI2_ConfigInputStage               0x08002d8e   Section        0  stm32f4xx_hal_tim.o(i.TIM_TI2_ConfigInputStage)
+    TIM_TI2_ConfigInputStage                 0x08002d8f   Thumb Code    36  stm32f4xx_hal_tim.o(i.TIM_TI2_ConfigInputStage)
+    i.TaskProcess                            0x08002db4   Section        0  control.o(i.TaskProcess)
+    i.TaskRemarks                            0x08002de8   Section        0  control.o(i.TaskRemarks)
+    i.Task_Item_init                         0x08002e1c   Section        0  control.o(i.Task_Item_init)
+    i.UART_DMAAbortOnError                   0x08002e28   Section        0  stm32f4xx_hal_uart.o(i.UART_DMAAbortOnError)
+    UART_DMAAbortOnError                     0x08002e29   Thumb Code    16  stm32f4xx_hal_uart.o(i.UART_DMAAbortOnError)
+    i.UART_DMAError                          0x08002e38   Section        0  stm32f4xx_hal_uart.o(i.UART_DMAError)
+    UART_DMAError                            0x08002e39   Thumb Code    74  stm32f4xx_hal_uart.o(i.UART_DMAError)
+    i.UART_DMAReceiveCplt                    0x08002e82   Section        0  stm32f4xx_hal_uart.o(i.UART_DMAReceiveCplt)
+    UART_DMAReceiveCplt                      0x08002e83   Thumb Code   134  stm32f4xx_hal_uart.o(i.UART_DMAReceiveCplt)
+    i.UART_DMARxHalfCplt                     0x08002f08   Section        0  stm32f4xx_hal_uart.o(i.UART_DMARxHalfCplt)
+    UART_DMARxHalfCplt                       0x08002f09   Thumb Code    30  stm32f4xx_hal_uart.o(i.UART_DMARxHalfCplt)
+    i.UART_DMATransmitCplt                   0x08002f26   Section        0  stm32f4xx_hal_uart.o(i.UART_DMATransmitCplt)
+    UART_DMATransmitCplt                     0x08002f27   Thumb Code    66  stm32f4xx_hal_uart.o(i.UART_DMATransmitCplt)
+    i.UART_DMATxHalfCplt                     0x08002f68   Section        0  stm32f4xx_hal_uart.o(i.UART_DMATxHalfCplt)
+    UART_DMATxHalfCplt                       0x08002f69   Thumb Code    10  stm32f4xx_hal_uart.o(i.UART_DMATxHalfCplt)
+    i.UART_EndRxTransfer                     0x08002f72   Section        0  stm32f4xx_hal_uart.o(i.UART_EndRxTransfer)
+    UART_EndRxTransfer                       0x08002f73   Thumb Code    78  stm32f4xx_hal_uart.o(i.UART_EndRxTransfer)
+    i.UART_EndTxTransfer                     0x08002fc0   Section        0  stm32f4xx_hal_uart.o(i.UART_EndTxTransfer)
+    UART_EndTxTransfer                       0x08002fc1   Thumb Code    28  stm32f4xx_hal_uart.o(i.UART_EndTxTransfer)
+    i.UART_Receive_IT                        0x08002fdc   Section        0  stm32f4xx_hal_uart.o(i.UART_Receive_IT)
+    UART_Receive_IT                          0x08002fdd   Thumb Code   194  stm32f4xx_hal_uart.o(i.UART_Receive_IT)
+    i.UART_SetConfig                         0x080030a0   Section        0  stm32f4xx_hal_uart.o(i.UART_SetConfig)
+    UART_SetConfig                           0x080030a1   Thumb Code   258  stm32f4xx_hal_uart.o(i.UART_SetConfig)
+    i.UART_Start_Receive_DMA                 0x080031ac   Section        0  stm32f4xx_hal_uart.o(i.UART_Start_Receive_DMA)
+    i.UART_WaitOnFlagUntilTimeout            0x0800323c   Section        0  stm32f4xx_hal_uart.o(i.UART_WaitOnFlagUntilTimeout)
+    UART_WaitOnFlagUntilTimeout              0x0800323d   Thumb Code   114  stm32f4xx_hal_uart.o(i.UART_WaitOnFlagUntilTimeout)
+    i.USART1_IRQHandler                      0x080032b0   Section        0  stm32f4xx_it.o(i.USART1_IRQHandler)
+    i.USART2_IRQHandler                      0x08003418   Section        0  stm32f4xx_it.o(i.USART2_IRQHandler)
+    i.USART6_IRQHandler                      0x08003484   Section        0  stm32f4xx_it.o(i.USART6_IRQHandler)
+    i.UsageFault_Handler                     0x080034cc   Section        0  stm32f4xx_it.o(i.UsageFault_Handler)
+    i.VL53L0X_CheckAndLoadInterruptSettings  0x080034d0   Section        0  vl53l0x_api.o(i.VL53L0X_CheckAndLoadInterruptSettings)
+    i.VL53L0X_ClearInterruptMask             0x0800354c   Section        0  vl53l0x_api.o(i.VL53L0X_ClearInterruptMask)
+    i.VL53L0X_DataInit                       0x08003598   Section        0  vl53l0x_api.o(i.VL53L0X_DataInit)
+    i.VL53L0X_GetDeviceParameters            0x08003724   Section        0  vl53l0x_api.o(i.VL53L0X_GetDeviceParameters)
+    i.VL53L0X_GetFractionEnable              0x080037a4   Section        0  vl53l0x_api.o(i.VL53L0X_GetFractionEnable)
+    i.VL53L0X_GetInterMeasurementPeriodMilliSeconds 0x080037be   Section        0  vl53l0x_api.o(i.VL53L0X_GetInterMeasurementPeriodMilliSeconds)
+    i.VL53L0X_GetInterruptMaskStatus         0x080037f4   Section        0  vl53l0x_api.o(i.VL53L0X_GetInterruptMaskStatus)
+    i.VL53L0X_GetInterruptThresholds         0x08003816   Section        0  vl53l0x_api.o(i.VL53L0X_GetInterruptThresholds)
+    i.VL53L0X_GetLimitCheckEnable            0x0800384a   Section        0  vl53l0x_api.o(i.VL53L0X_GetLimitCheckEnable)
+    i.VL53L0X_GetLimitCheckValue             0x08003864   Section        0  vl53l0x_api.o(i.VL53L0X_GetLimitCheckValue)
+    i.VL53L0X_GetMeasurementDataReady        0x080038de   Section        0  vl53l0x_api.o(i.VL53L0X_GetMeasurementDataReady)
+    i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds 0x08003918   Section        0  vl53l0x_api.o(i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds)
+    i.VL53L0X_GetOffsetCalibrationDataMicroMeter 0x0800391c   Section        0  vl53l0x_api.o(i.VL53L0X_GetOffsetCalibrationDataMicroMeter)
+    i.VL53L0X_GetRangingMeasurementData      0x08003920   Section        0  vl53l0x_api.o(i.VL53L0X_GetRangingMeasurementData)
+    i.VL53L0X_GetSequenceStepEnables         0x08003a4c   Section        0  vl53l0x_api.o(i.VL53L0X_GetSequenceStepEnables)
+    i.VL53L0X_GetVcselPulsePeriod            0x08003abe   Section        0  vl53l0x_api.o(i.VL53L0X_GetVcselPulsePeriod)
+    i.VL53L0X_GetWrapAroundCheckEnable       0x08003ac2   Section        0  vl53l0x_api.o(i.VL53L0X_GetWrapAroundCheckEnable)
+    i.VL53L0X_GetXTalkCompensationEnable     0x08003aee   Section        0  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationEnable)
+    i.VL53L0X_GetXTalkCompensationRateMegaCps 0x08003af8   Section        0  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationRateMegaCps)
+    i.VL53L0X_PerformRefCalibration          0x08003b24   Section        0  vl53l0x_api.o(i.VL53L0X_PerformRefCalibration)
+    i.VL53L0X_PerformRefSpadManagement       0x08003b2a   Section        0  vl53l0x_api.o(i.VL53L0X_PerformRefSpadManagement)
+    i.VL53L0X_PerformSingleMeasurement       0x08003b2e   Section        0  vl53l0x_api.o(i.VL53L0X_PerformSingleMeasurement)
+    i.VL53L0X_PerformSingleRangingMeasurement 0x08003b50   Section        0  vl53l0x_api.o(i.VL53L0X_PerformSingleRangingMeasurement)
+    i.VL53L0X_PollingDelay                   0x08003b84   Section        0  vl53l0x_platform.o(i.VL53L0X_PollingDelay)
+    i.VL53L0X_RdByte                         0x08003b96   Section        0  vl53l0x_platform.o(i.VL53L0X_RdByte)
+    i.VL53L0X_RdDWord                        0x08003bac   Section        0  vl53l0x_platform.o(i.VL53L0X_RdDWord)
+    i.VL53L0X_RdWord                         0x08003bc2   Section        0  vl53l0x_platform.o(i.VL53L0X_RdWord)
+    i.VL53L0X_ReadMulti                      0x08003bd8   Section        0  vl53l0x_platform.o(i.VL53L0X_ReadMulti)
+    i.VL53L0X_SetDeviceAddress               0x08003bf6   Section        0  vl53l0x_api.o(i.VL53L0X_SetDeviceAddress)
+    i.VL53L0X_SetDeviceMode                  0x08003bfe   Section        0  vl53l0x_api.o(i.VL53L0X_SetDeviceMode)
+    i.VL53L0X_SetGpioConfig                  0x08003c22   Section        0  vl53l0x_api.o(i.VL53L0X_SetGpioConfig)
+    i.VL53L0X_SetLimitCheckEnable            0x08003d5c   Section        0  vl53l0x_api.o(i.VL53L0X_SetLimitCheckEnable)
+    i.VL53L0X_SetLimitCheckValue             0x08003dde   Section        0  vl53l0x_api.o(i.VL53L0X_SetLimitCheckValue)
+    i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds 0x08003e2e   Section        0  vl53l0x_api.o(i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds)
+    i.VL53L0X_SetSequenceStepEnable          0x08003e32   Section        0  vl53l0x_api.o(i.VL53L0X_SetSequenceStepEnable)
+    i.VL53L0X_SetVcselPulsePeriod            0x08003ee0   Section        0  vl53l0x_api.o(i.VL53L0X_SetVcselPulsePeriod)
+    i.VL53L0X_StartMeasurement               0x08003ee4   Section        0  vl53l0x_api.o(i.VL53L0X_StartMeasurement)
+    i.VL53L0X_StaticInit                     0x08003fb8   Section        0  vl53l0x_api.o(i.VL53L0X_StaticInit)
+    i.VL53L0X_UpdateByte                     0x0800412c   Section        0  vl53l0x_platform.o(i.VL53L0X_UpdateByte)
+    i.VL53L0X_WrByte                         0x0800416e   Section        0  vl53l0x_platform.o(i.VL53L0X_WrByte)
+    i.VL53L0X_WrWord                         0x08004184   Section        0  vl53l0x_platform.o(i.VL53L0X_WrWord)
+    i.VL53L0X_WriteMulti                     0x0800419a   Section        0  vl53l0x_platform.o(i.VL53L0X_WriteMulti)
+    i.VL53L0X_calc_dmax                      0x080041b8   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_dmax)
+    i.VL53L0X_calc_macro_period_ps           0x08004290   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_macro_period_ps)
+    i.VL53L0X_calc_sigma_estimate            0x080042a0   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_sigma_estimate)
+    i.VL53L0X_calc_timeout_mclks             0x080044c8   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_mclks)
+    i.VL53L0X_calc_timeout_us                0x080044ea   Section        0  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_us)
+    i.VL53L0X_decode_timeout                 0x0800450c   Section        0  vl53l0x_api_core.o(i.VL53L0X_decode_timeout)
+    i.VL53L0X_decode_vcsel_period            0x08004518   Section        0  vl53l0x_api_core.o(i.VL53L0X_decode_vcsel_period)
+    i.VL53L0X_device_read_strobe             0x08004520   Section        0  vl53l0x_api_core.o(i.VL53L0X_device_read_strobe)
+    i.VL53L0X_encode_timeout                 0x0800456a   Section        0  vl53l0x_api_core.o(i.VL53L0X_encode_timeout)
+    i.VL53L0X_encode_vcsel_period            0x08004588   Section        0  vl53l0x_api_core.o(i.VL53L0X_encode_vcsel_period)
+    i.VL53L0X_get_info_from_device           0x08004592   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_info_from_device)
+    i.VL53L0X_get_measurement_timing_budget_micro_seconds 0x08004aba   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_measurement_timing_budget_micro_seconds)
+    i.VL53L0X_get_offset_calibration_data_micro_meter 0x08004b7e   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_get_offset_calibration_data_micro_meter)
+    i.VL53L0X_get_pal_range_status           0x08004bb4   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_pal_range_status)
+    i.VL53L0X_get_total_signal_rate          0x08004d9a   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_total_signal_rate)
+    i.VL53L0X_get_total_xtalk_rate           0x08004db6   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_total_xtalk_rate)
+    i.VL53L0X_get_vcsel_pulse_period         0x08004de4   Section        0  vl53l0x_api_core.o(i.VL53L0X_get_vcsel_pulse_period)
+    i.VL53L0X_isqrt                          0x08004e14   Section        0  vl53l0x_api_core.o(i.VL53L0X_isqrt)
+    i.VL53L0X_load_tuning_settings           0x08004e40   Section        0  vl53l0x_api_core.o(i.VL53L0X_load_tuning_settings)
+    i.VL53L0X_measurement_poll_for_completion 0x08004ee4   Section        0  vl53l0x_api_core.o(i.VL53L0X_measurement_poll_for_completion)
+    i.VL53L0X_perform_phase_calibration      0x08004f1a   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_phase_calibration)
+    i.VL53L0X_perform_ref_calibration        0x08004f8e   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_calibration)
+    i.VL53L0X_perform_ref_spad_management    0x08004fce   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_spad_management)
+    i.VL53L0X_perform_single_ref_calibration 0x080051ec   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_single_ref_calibration)
+    i.VL53L0X_perform_vhv_calibration        0x08005224   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_perform_vhv_calibration)
+    i.VL53L0X_read_data                      0x08005298   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_data)
+    i.VL53L0X_read_dword                     0x0800529e   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_dword)
+    i.VL53L0X_read_multi                     0x080052ca   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_multi)
+    i.VL53L0X_read_nbyte                     0x080052e0   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_nbyte)
+    i.VL53L0X_read_word                      0x08005346   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_read_word)
+    i.VL53L0X_ref_calibration_io             0x08005362   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_ref_calibration_io)
+    i.VL53L0X_set_measurement_timing_budget_micro_seconds 0x08005414   Section        0  vl53l0x_api_core.o(i.VL53L0X_set_measurement_timing_budget_micro_seconds)
+    i.VL53L0X_set_reference_spads            0x080054d6   Section        0  vl53l0x_api_calibration.o(i.VL53L0X_set_reference_spads)
+    i.VL53L0X_set_vcsel_pulse_period         0x0800557c   Section        0  vl53l0x_api_core.o(i.VL53L0X_set_vcsel_pulse_period)
+    i.VL53L0X_write_data                     0x0800579c   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_data)
+    i.VL53L0X_write_multi                    0x080057a8   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_multi)
+    i.VL53L0X_write_nbyte                    0x080057be   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_nbyte)
+    i.VL53L0X_write_word                     0x08005804   Section        0  vl53l0x_i2c_platform.o(i.VL53L0X_write_word)
+    i.__NVIC_SetPriority                     0x08005836   Section        0  stm32f4xx_hal_cortex.o(i.__NVIC_SetPriority)
+    __NVIC_SetPriority                       0x08005837   Thumb Code    32  stm32f4xx_hal_cortex.o(i.__NVIC_SetPriority)
+    i.atk_ms53l0m_iic_ack                    0x08005858   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_ack)
+    i.atk_ms53l0m_iic_init                   0x080058ac   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_init)
+    i.atk_ms53l0m_iic_nack                   0x08005914   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_nack)
+    i.atk_ms53l0m_iic_read_byte              0x08005954   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_read_byte)
+    i.atk_ms53l0m_iic_send_byte              0x080059bc   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_send_byte)
+    i.atk_ms53l0m_iic_start                  0x08005a20   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_start)
+    i.atk_ms53l0m_iic_stop                   0x08005a6c   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_stop)
+    i.atk_ms53l0m_iic_wait_ack               0x08005aac   Section        0  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_wait_ack)
+    i.atk_ms53l0m_init                       0x08005b14   Section        0  atk_ms53l0m.o(i.atk_ms53l0m_init)
+    i.buttom_motor_set_angle                 0x08005b24   Section        0  motor.o(i.buttom_motor_set_angle)
+    i.clear_rubbish_queue                    0x08005b8c   Section        0  dutsbin.o(i.clear_rubbish_queue)
+    i.data_init                              0x08005ba4   Section        0  control.o(i.data_init)
+    i.delay_ms                               0x08005bd8   Section        0  delay.o(i.delay_ms)
+    i.delay_us                               0x08005c10   Section        0  delay.o(i.delay_us)
+    i.demo_config_device                     0x08005c44   Section        0  laser.o(i.demo_config_device)
+    demo_config_device                       0x08005c45   Thumb Code   118  laser.o(i.demo_config_device)
+    i.dequeue                                0x08005cc0   Section        0  dutsbin.o(i.dequeue)
+    i.enable_ref_spads                       0x08005d68   Section        0  vl53l0x_api_calibration.o(i.enable_ref_spads)
+    i.enable_spad_bit                        0x08005dfc   Section        0  vl53l0x_api_calibration.o(i.enable_spad_bit)
+    i.enqueue                                0x08005e28   Section        0  dutsbin.o(i.enqueue)
+    i.get_next_good_spad                     0x08005eb0   Section        0  vl53l0x_api_calibration.o(i.get_next_good_spad)
+    i.get_num                                0x08005f0c   Section        0  dutsbin.o(i.get_num)
+    i.get_ref_spad_map                       0x08005f4c   Section        0  vl53l0x_api_calibration.o(i.get_ref_spad_map)
+    i.get_sequence_step_timeout              0x08005f56   Section        0  vl53l0x_api_core.o(i.get_sequence_step_timeout)
+    i.is_aperture                            0x08006048   Section        0  vl53l0x_api_calibration.o(i.is_aperture)
+    i.laser_init                             0x08006060   Section        0  laser.o(i.laser_init)
+    i.laser_run                              0x080060b8   Section        0  laser.o(i.laser_run)
+    i.main                                   0x080061bc   Section        0  main.o(i.main)
+    i.motor_enable                           0x080062bc   Section        0  motor.o(i.motor_enable)
+    i.motor_setangle                         0x080062f4   Section        0  motor.o(i.motor_setangle)
+    i.motor_setangle_relatively              0x080063e4   Section        0  motor.o(i.motor_setangle_relatively)
+    i.motor_setspeed1                        0x080064bc   Section        0  motor.o(i.motor_setspeed1)
+    i.motor_setspeed2                        0x080064dc   Section        0  motor.o(i.motor_setspeed2)
+    i.motor_setspeed3                        0x08006514   Section        0  motor.o(i.motor_setspeed3)
+    i.motor_stop1                            0x0800652c   Section        0  motor.o(i.motor_stop1)
+    i.motor_stop2                            0x08006538   Section        0  motor.o(i.motor_stop2)
+    i.normal                                 0x08006544   Section        0  dutsbin.o(i.normal)
+    i.open_the_door                          0x0800660c   Section        0  servo.o(i.open_the_door)
+    i.perform_ref_signal_measurement         0x08006618   Section        0  vl53l0x_api_calibration.o(i.perform_ref_signal_measurement)
+    i.sequence_step_enabled                  0x0800667c   Section        0  vl53l0x_api.o(i.sequence_step_enabled)
+    i.set_ref_spad_map                       0x080066b4   Section        0  vl53l0x_api_calibration.o(i.set_ref_spad_map)
+    i.set_sequence_step_timeout              0x080066be   Section        0  vl53l0x_api_core.o(i.set_sequence_step_timeout)
+    i.task_laser                             0x080067c0   Section        0  task.o(i.task_laser)
+    i.task_oled                              0x08006814   Section        0  task.o(i.task_oled)
+    i.task_run                               0x08006984   Section        0  task.o(i.task_run)
+    i.task_sound                             0x080069ac   Section        0  task.o(i.task_sound)
+    i.task_uart                              0x080069b0   Section        0  task.o(i.task_uart)
+    i.task_vision                            0x080069d4   Section        0  task.o(i.task_vision)
+    i.warning                                0x08006a18   Section        0  dutsbin.o(i.warning)
+    x$fpl$d2f                                0x08006ab4   Section       98  d2f.o(x$fpl$d2f)
+    $v0                                      0x08006ab4   Number         0  d2f.o(x$fpl$d2f)
+    x$fpl$dadd                               0x08006b18   Section      336  daddsub_clz.o(x$fpl$dadd)
+    $v0                                      0x08006b18   Number         0  daddsub_clz.o(x$fpl$dadd)
+    _dadd1                                   0x08006b29   Thumb Code     0  daddsub_clz.o(x$fpl$dadd)
+    x$fpl$dcmpinf                            0x08006c68   Section       24  dcmpi.o(x$fpl$dcmpinf)
+    $v0                                      0x08006c68   Number         0  dcmpi.o(x$fpl$dcmpinf)
+    x$fpl$deqf                               0x08006c80   Section      120  deqf.o(x$fpl$deqf)
+    $v0                                      0x08006c80   Number         0  deqf.o(x$fpl$deqf)
+    x$fpl$dmul                               0x08006cf8   Section      340  dmul.o(x$fpl$dmul)
+    $v0                                      0x08006cf8   Number         0  dmul.o(x$fpl$dmul)
+    x$fpl$dnaninf                            0x08006e4c   Section      156  dnaninf.o(x$fpl$dnaninf)
+    $v0                                      0x08006e4c   Number         0  dnaninf.o(x$fpl$dnaninf)
+    x$fpl$dretinf                            0x08006ee8   Section       12  dretinf.o(x$fpl$dretinf)
+    $v0                                      0x08006ee8   Number         0  dretinf.o(x$fpl$dretinf)
+    x$fpl$dsub                               0x08006ef4   Section      468  daddsub_clz.o(x$fpl$dsub)
+    $v0                                      0x08006ef4   Number         0  daddsub_clz.o(x$fpl$dsub)
+    _dsub1                                   0x08006f05   Thumb Code     0  daddsub_clz.o(x$fpl$dsub)
+    x$fpl$f2d                                0x080070c8   Section       86  f2d.o(x$fpl$f2d)
+    $v0                                      0x080070c8   Number         0  f2d.o(x$fpl$f2d)
+    x$fpl$fnaninf                            0x0800711e   Section      140  fnaninf.o(x$fpl$fnaninf)
+    $v0                                      0x0800711e   Number         0  fnaninf.o(x$fpl$fnaninf)
+    x$fpl$fpinit                             0x080071aa   Section       10  fpinit.o(x$fpl$fpinit)
+    $v0                                      0x080071aa   Number         0  fpinit.o(x$fpl$fpinit)
+    x$fpl$fretinf                            0x080071b4   Section       10  fretinf.o(x$fpl$fretinf)
+    $v0                                      0x080071b4   Number         0  fretinf.o(x$fpl$fretinf)
+    .constdata                               0x080071be   Section        8  stm32f4xx_hal_dma.o(.constdata)
+    x$fpl$usenofp                            0x080071be   Section        0  usenofp.o(x$fpl$usenofp)
+    flagBitshiftOffset                       0x080071be   Data           8  stm32f4xx_hal_dma.o(.constdata)
+    .constdata                               0x080071c6   Section       16  system_stm32f4xx.o(.constdata)
+    .constdata                               0x080071d6   Section        8  system_stm32f4xx.o(.constdata)
     .data                                    0x20000000   Section        1  usart.o(.data)
     .data                                    0x20000001   Section        1  usart.o(.data)
     .data                                    0x20000002   Section        1  usart.o(.data)
@@ -2737,177 +2742,179 @@ Image Symbol Table
     NMI_Handler                              0x080029f9   Thumb Code     2  stm32f4xx_it.o(i.NMI_Handler)
     PendSV_Handler                           0x080029fb   Thumb Code     2  stm32f4xx_it.o(i.PendSV_Handler)
     SVC_Handler                              0x080029fd   Thumb Code     2  stm32f4xx_it.o(i.SVC_Handler)
-    StandBy                                  0x080029ff   Thumb Code    32  dutsbin.o(i.StandBy)
-    Start                                    0x08002a1f   Thumb Code    34  dutsbin.o(i.Start)
-    SysTick_Handler                          0x08002a41   Thumb Code     4  stm32f4xx_it.o(i.SysTick_Handler)
-    SystemClock_Config                       0x08002a45   Thumb Code   140  main.o(i.SystemClock_Config)
-    SystemInit                               0x08002ad9   Thumb Code    12  system_stm32f4xx.o(i.SystemInit)
-    TIM1_BRK_TIM9_IRQHandler                 0x08002ae9   Thumb Code     6  stm32f4xx_it.o(i.TIM1_BRK_TIM9_IRQHandler)
-    TIM4_IRQHandler                          0x08002af5   Thumb Code     6  stm32f4xx_it.o(i.TIM4_IRQHandler)
-    TIM5_IRQHandler                          0x08002b01   Thumb Code     6  stm32f4xx_it.o(i.TIM5_IRQHandler)
-    TIM_Base_SetConfig                       0x08002b0d   Thumb Code   136  stm32f4xx_hal_tim.o(i.TIM_Base_SetConfig)
-    TIM_CCxChannelCmd                        0x08002bb1   Thumb Code    26  stm32f4xx_hal_tim.o(i.TIM_CCxChannelCmd)
-    TIM_ETR_SetConfig                        0x08002bcb   Thumb Code    20  stm32f4xx_hal_tim.o(i.TIM_ETR_SetConfig)
-    TIM_OC2_SetConfig                        0x08002c41   Thumb Code    84  stm32f4xx_hal_tim.o(i.TIM_OC2_SetConfig)
-    TaskProcess                              0x08002d7d   Thumb Code    46  control.o(i.TaskProcess)
-    TaskRemarks                              0x08002db1   Thumb Code    48  control.o(i.TaskRemarks)
-    Task_Item_init                           0x08002de5   Thumb Code    12  control.o(i.Task_Item_init)
-    UART_Start_Receive_DMA                   0x08003175   Thumb Code   130  stm32f4xx_hal_uart.o(i.UART_Start_Receive_DMA)
-    USART1_IRQHandler                        0x08003279   Thumb Code   314  stm32f4xx_it.o(i.USART1_IRQHandler)
-    USART2_IRQHandler                        0x080033e1   Thumb Code    92  stm32f4xx_it.o(i.USART2_IRQHandler)
-    USART6_IRQHandler                        0x0800344d   Thumb Code    60  stm32f4xx_it.o(i.USART6_IRQHandler)
-    UsageFault_Handler                       0x08003495   Thumb Code     2  stm32f4xx_it.o(i.UsageFault_Handler)
-    VL53L0X_CheckAndLoadInterruptSettings    0x08003499   Thumb Code   118  vl53l0x_api.o(i.VL53L0X_CheckAndLoadInterruptSettings)
-    VL53L0X_ClearInterruptMask               0x08003515   Thumb Code    76  vl53l0x_api.o(i.VL53L0X_ClearInterruptMask)
-    VL53L0X_DataInit                         0x08003561   Thumb Code   386  vl53l0x_api.o(i.VL53L0X_DataInit)
-    VL53L0X_GetDeviceParameters              0x080036ed   Thumb Code   128  vl53l0x_api.o(i.VL53L0X_GetDeviceParameters)
-    VL53L0X_GetFractionEnable                0x0800376d   Thumb Code    26  vl53l0x_api.o(i.VL53L0X_GetFractionEnable)
-    VL53L0X_GetInterMeasurementPeriodMilliSeconds 0x08003787   Thumb Code    54  vl53l0x_api.o(i.VL53L0X_GetInterMeasurementPeriodMilliSeconds)
-    VL53L0X_GetInterruptMaskStatus           0x080037bd   Thumb Code    34  vl53l0x_api.o(i.VL53L0X_GetInterruptMaskStatus)
-    VL53L0X_GetInterruptThresholds           0x080037df   Thumb Code    52  vl53l0x_api.o(i.VL53L0X_GetInterruptThresholds)
-    VL53L0X_GetLimitCheckEnable              0x08003813   Thumb Code    24  vl53l0x_api.o(i.VL53L0X_GetLimitCheckEnable)
-    VL53L0X_GetLimitCheckValue               0x0800382d   Thumb Code   122  vl53l0x_api.o(i.VL53L0X_GetLimitCheckValue)
-    VL53L0X_GetMeasurementDataReady          0x080038a7   Thumb Code    58  vl53l0x_api.o(i.VL53L0X_GetMeasurementDataReady)
-    VL53L0X_GetMeasurementTimingBudgetMicroSeconds 0x080038e1   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds)
-    VL53L0X_GetOffsetCalibrationDataMicroMeter 0x080038e5   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_GetOffsetCalibrationDataMicroMeter)
-    VL53L0X_GetRangingMeasurementData        0x080038e9   Thumb Code   300  vl53l0x_api.o(i.VL53L0X_GetRangingMeasurementData)
-    VL53L0X_GetSequenceStepEnables           0x08003a15   Thumb Code   114  vl53l0x_api.o(i.VL53L0X_GetSequenceStepEnables)
-    VL53L0X_GetVcselPulsePeriod              0x08003a87   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_GetVcselPulsePeriod)
-    VL53L0X_GetWrapAroundCheckEnable         0x08003a8b   Thumb Code    44  vl53l0x_api.o(i.VL53L0X_GetWrapAroundCheckEnable)
-    VL53L0X_GetXTalkCompensationEnable       0x08003ab7   Thumb Code    10  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationEnable)
-    VL53L0X_GetXTalkCompensationRateMegaCps  0x08003ac1   Thumb Code    44  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationRateMegaCps)
-    VL53L0X_PerformRefCalibration            0x08003aed   Thumb Code     6  vl53l0x_api.o(i.VL53L0X_PerformRefCalibration)
-    VL53L0X_PerformRefSpadManagement         0x08003af3   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_PerformRefSpadManagement)
-    VL53L0X_PerformSingleMeasurement         0x08003af7   Thumb Code    34  vl53l0x_api.o(i.VL53L0X_PerformSingleMeasurement)
-    VL53L0X_PerformSingleRangingMeasurement  0x08003b19   Thumb Code    52  vl53l0x_api.o(i.VL53L0X_PerformSingleRangingMeasurement)
-    VL53L0X_PollingDelay                     0x08003b4d   Thumb Code    18  vl53l0x_platform.o(i.VL53L0X_PollingDelay)
-    VL53L0X_RdByte                           0x08003b5f   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_RdByte)
-    VL53L0X_RdDWord                          0x08003b75   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_RdDWord)
-    VL53L0X_RdWord                           0x08003b8b   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_RdWord)
-    VL53L0X_ReadMulti                        0x08003ba1   Thumb Code    30  vl53l0x_platform.o(i.VL53L0X_ReadMulti)
-    VL53L0X_SetDeviceAddress                 0x08003bbf   Thumb Code     8  vl53l0x_api.o(i.VL53L0X_SetDeviceAddress)
-    VL53L0X_SetDeviceMode                    0x08003bc7   Thumb Code    36  vl53l0x_api.o(i.VL53L0X_SetDeviceMode)
-    VL53L0X_SetGpioConfig                    0x08003beb   Thumb Code   312  vl53l0x_api.o(i.VL53L0X_SetGpioConfig)
-    VL53L0X_SetLimitCheckEnable              0x08003d25   Thumb Code   130  vl53l0x_api.o(i.VL53L0X_SetLimitCheckEnable)
-    VL53L0X_SetLimitCheckValue               0x08003da7   Thumb Code    80  vl53l0x_api.o(i.VL53L0X_SetLimitCheckValue)
-    VL53L0X_SetMeasurementTimingBudgetMicroSeconds 0x08003df7   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds)
-    VL53L0X_SetSequenceStepEnable            0x08003dfb   Thumb Code   174  vl53l0x_api.o(i.VL53L0X_SetSequenceStepEnable)
-    VL53L0X_SetVcselPulsePeriod              0x08003ea9   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_SetVcselPulsePeriod)
-    VL53L0X_StartMeasurement                 0x08003ead   Thumb Code   212  vl53l0x_api.o(i.VL53L0X_StartMeasurement)
-    VL53L0X_StaticInit                       0x08003f81   Thumb Code   366  vl53l0x_api.o(i.VL53L0X_StaticInit)
-    VL53L0X_UpdateByte                       0x080040f5   Thumb Code    66  vl53l0x_platform.o(i.VL53L0X_UpdateByte)
-    VL53L0X_WrByte                           0x08004137   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_WrByte)
-    VL53L0X_WrWord                           0x0800414d   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_WrWord)
-    VL53L0X_WriteMulti                       0x08004163   Thumb Code    30  vl53l0x_platform.o(i.VL53L0X_WriteMulti)
-    VL53L0X_calc_dmax                        0x08004181   Thumb Code   212  vl53l0x_api_core.o(i.VL53L0X_calc_dmax)
-    VL53L0X_calc_macro_period_ps             0x08004259   Thumb Code    16  vl53l0x_api_core.o(i.VL53L0X_calc_macro_period_ps)
-    VL53L0X_calc_sigma_estimate              0x08004269   Thumb Code   540  vl53l0x_api_core.o(i.VL53L0X_calc_sigma_estimate)
-    VL53L0X_calc_timeout_mclks               0x08004491   Thumb Code    34  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_mclks)
-    VL53L0X_calc_timeout_us                  0x080044b3   Thumb Code    34  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_us)
-    VL53L0X_decode_timeout                   0x080044d5   Thumb Code    12  vl53l0x_api_core.o(i.VL53L0X_decode_timeout)
-    VL53L0X_decode_vcsel_period              0x080044e1   Thumb Code     8  vl53l0x_api_core.o(i.VL53L0X_decode_vcsel_period)
-    VL53L0X_device_read_strobe               0x080044e9   Thumb Code    74  vl53l0x_api_core.o(i.VL53L0X_device_read_strobe)
-    VL53L0X_encode_timeout                   0x08004533   Thumb Code    30  vl53l0x_api_core.o(i.VL53L0X_encode_timeout)
-    VL53L0X_encode_vcsel_period              0x08004551   Thumb Code    10  vl53l0x_api_core.o(i.VL53L0X_encode_vcsel_period)
-    VL53L0X_get_info_from_device             0x0800455b   Thumb Code  1320  vl53l0x_api_core.o(i.VL53L0X_get_info_from_device)
-    VL53L0X_get_measurement_timing_budget_micro_seconds 0x08004a83   Thumb Code   196  vl53l0x_api_core.o(i.VL53L0X_get_measurement_timing_budget_micro_seconds)
-    VL53L0X_get_offset_calibration_data_micro_meter 0x08004b47   Thumb Code    52  vl53l0x_api_calibration.o(i.VL53L0X_get_offset_calibration_data_micro_meter)
-    VL53L0X_get_pal_range_status             0x08004b7d   Thumb Code   486  vl53l0x_api_core.o(i.VL53L0X_get_pal_range_status)
-    VL53L0X_get_total_signal_rate            0x08004d63   Thumb Code    28  vl53l0x_api_core.o(i.VL53L0X_get_total_signal_rate)
-    VL53L0X_get_total_xtalk_rate             0x08004d7f   Thumb Code    46  vl53l0x_api_core.o(i.VL53L0X_get_total_xtalk_rate)
-    VL53L0X_get_vcsel_pulse_period           0x08004dad   Thumb Code    48  vl53l0x_api_core.o(i.VL53L0X_get_vcsel_pulse_period)
-    VL53L0X_isqrt                            0x08004ddd   Thumb Code    42  vl53l0x_api_core.o(i.VL53L0X_isqrt)
-    VL53L0X_load_tuning_settings             0x08004e09   Thumb Code   164  vl53l0x_api_core.o(i.VL53L0X_load_tuning_settings)
-    VL53L0X_measurement_poll_for_completion  0x08004ead   Thumb Code    54  vl53l0x_api_core.o(i.VL53L0X_measurement_poll_for_completion)
-    VL53L0X_perform_phase_calibration        0x08004ee3   Thumb Code   116  vl53l0x_api_calibration.o(i.VL53L0X_perform_phase_calibration)
-    VL53L0X_perform_ref_calibration          0x08004f57   Thumb Code    64  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_calibration)
-    VL53L0X_perform_ref_spad_management      0x08004f97   Thumb Code   542  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_spad_management)
-    VL53L0X_perform_single_ref_calibration   0x080051b5   Thumb Code    56  vl53l0x_api_calibration.o(i.VL53L0X_perform_single_ref_calibration)
-    VL53L0X_perform_vhv_calibration          0x080051ed   Thumb Code   116  vl53l0x_api_calibration.o(i.VL53L0X_perform_vhv_calibration)
-    VL53L0X_read_data                        0x08005261   Thumb Code     6  vl53l0x_i2c_platform.o(i.VL53L0X_read_data)
-    VL53L0X_read_dword                       0x08005267   Thumb Code    44  vl53l0x_i2c_platform.o(i.VL53L0X_read_dword)
-    VL53L0X_read_multi                       0x08005293   Thumb Code    22  vl53l0x_i2c_platform.o(i.VL53L0X_read_multi)
-    VL53L0X_read_nbyte                       0x080052a9   Thumb Code   102  vl53l0x_i2c_platform.o(i.VL53L0X_read_nbyte)
-    VL53L0X_read_word                        0x0800530f   Thumb Code    28  vl53l0x_i2c_platform.o(i.VL53L0X_read_word)
-    VL53L0X_ref_calibration_io               0x0800532b   Thumb Code   178  vl53l0x_api_calibration.o(i.VL53L0X_ref_calibration_io)
-    VL53L0X_set_measurement_timing_budget_micro_seconds 0x080053dd   Thumb Code   194  vl53l0x_api_core.o(i.VL53L0X_set_measurement_timing_budget_micro_seconds)
-    VL53L0X_set_reference_spads              0x0800549f   Thumb Code   166  vl53l0x_api_calibration.o(i.VL53L0X_set_reference_spads)
-    VL53L0X_set_vcsel_pulse_period           0x08005545   Thumb Code   544  vl53l0x_api_core.o(i.VL53L0X_set_vcsel_pulse_period)
-    VL53L0X_write_data                       0x08005765   Thumb Code    12  vl53l0x_i2c_platform.o(i.VL53L0X_write_data)
-    VL53L0X_write_multi                      0x08005771   Thumb Code    22  vl53l0x_i2c_platform.o(i.VL53L0X_write_multi)
-    VL53L0X_write_nbyte                      0x08005787   Thumb Code    70  vl53l0x_i2c_platform.o(i.VL53L0X_write_nbyte)
-    VL53L0X_write_word                       0x080057cd   Thumb Code    50  vl53l0x_i2c_platform.o(i.VL53L0X_write_word)
-    atk_ms53l0m_iic_ack                      0x08005821   Thumb Code    78  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_ack)
-    atk_ms53l0m_iic_init                     0x08005875   Thumb Code    96  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_init)
-    atk_ms53l0m_iic_nack                     0x080058dd   Thumb Code    58  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_nack)
-    atk_ms53l0m_iic_read_byte                0x0800591d   Thumb Code   100  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_read_byte)
-    atk_ms53l0m_iic_send_byte                0x08005985   Thumb Code    94  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_send_byte)
-    atk_ms53l0m_iic_start                    0x080059e9   Thumb Code    70  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_start)
-    atk_ms53l0m_iic_stop                     0x08005a35   Thumb Code    60  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_stop)
-    atk_ms53l0m_iic_wait_ack                 0x08005a75   Thumb Code   100  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_wait_ack)
-    atk_ms53l0m_init                         0x08005add   Thumb Code    16  atk_ms53l0m.o(i.atk_ms53l0m_init)
-    buttom_motor_set_angle                   0x08005aed   Thumb Code    50  motor.o(i.buttom_motor_set_angle)
-    clear_rubbish_queue                      0x08005b55   Thumb Code    24  dutsbin.o(i.clear_rubbish_queue)
-    data_init                                0x08005b6d   Thumb Code    42  control.o(i.data_init)
-    delay_ms                                 0x08005ba1   Thumb Code    54  delay.o(i.delay_ms)
-    delay_us                                 0x08005bd9   Thumb Code    48  delay.o(i.delay_us)
-    dequeue                                  0x08005c89   Thumb Code   102  dutsbin.o(i.dequeue)
-    enable_ref_spads                         0x08005d31   Thumb Code   148  vl53l0x_api_calibration.o(i.enable_ref_spads)
-    enable_spad_bit                          0x08005dc5   Thumb Code    42  vl53l0x_api_calibration.o(i.enable_spad_bit)
-    enqueue                                  0x08005df1   Thumb Code    92  dutsbin.o(i.enqueue)
-    get_next_good_spad                       0x08005e79   Thumb Code    92  vl53l0x_api_calibration.o(i.get_next_good_spad)
-    get_num                                  0x08005ed5   Thumb Code    64  dutsbin.o(i.get_num)
-    get_ref_spad_map                         0x08005f15   Thumb Code    10  vl53l0x_api_calibration.o(i.get_ref_spad_map)
-    get_sequence_step_timeout                0x08005f1f   Thumb Code   242  vl53l0x_api_core.o(i.get_sequence_step_timeout)
-    is_aperture                              0x08006011   Thumb Code    20  vl53l0x_api_calibration.o(i.is_aperture)
-    laser_init                               0x08006029   Thumb Code    82  laser.o(i.laser_init)
-    laser_run                                0x08006081   Thumb Code   222  laser.o(i.laser_run)
-    main                                     0x08006185   Thumb Code   214  main.o(i.main)
-    motor_enable                             0x08006281   Thumb Code    36  motor.o(i.motor_enable)
-    motor_setangle                           0x080062b9   Thumb Code   138  motor.o(i.motor_setangle)
-    motor_setangle_relatively                0x080063a9   Thumb Code   152  motor.o(i.motor_setangle_relatively)
-    motor_setspeed1                          0x08006481   Thumb Code    28  motor.o(i.motor_setspeed1)
-    motor_setspeed2                          0x080064a1   Thumb Code    46  motor.o(i.motor_setspeed2)
-    motor_setspeed3                          0x080064d9   Thumb Code    20  motor.o(i.motor_setspeed3)
-    motor_stop1                              0x080064f1   Thumb Code     8  motor.o(i.motor_stop1)
-    motor_stop2                              0x080064fd   Thumb Code     8  motor.o(i.motor_stop2)
-    normal                                   0x08006509   Thumb Code   188  dutsbin.o(i.normal)
-    perform_ref_signal_measurement           0x080065d1   Thumb Code   100  vl53l0x_api_calibration.o(i.perform_ref_signal_measurement)
-    sequence_step_enabled                    0x08006635   Thumb Code    56  vl53l0x_api.o(i.sequence_step_enabled)
-    set_ref_spad_map                         0x0800666d   Thumb Code    10  vl53l0x_api_calibration.o(i.set_ref_spad_map)
-    set_sequence_step_timeout                0x08006677   Thumb Code   258  vl53l0x_api_core.o(i.set_sequence_step_timeout)
-    task_laser                               0x08006779   Thumb Code    76  task.o(i.task_laser)
-    task_oled                                0x080067cd   Thumb Code   286  task.o(i.task_oled)
-    task_run                                 0x0800693d   Thumb Code    34  task.o(i.task_run)
-    task_sound                               0x08006965   Thumb Code     2  task.o(i.task_sound)
-    task_uart                                0x08006969   Thumb Code    22  task.o(i.task_uart)
-    task_vision                              0x0800698d   Thumb Code    46  task.o(i.task_vision)
-    warning                                  0x080069d1   Thumb Code   142  dutsbin.o(i.warning)
-    __aeabi_d2f                              0x08006a6d   Thumb Code     0  d2f.o(x$fpl$d2f)
-    _d2f                                     0x08006a6d   Thumb Code    98  d2f.o(x$fpl$d2f)
-    __aeabi_dadd                             0x08006ad1   Thumb Code     0  daddsub_clz.o(x$fpl$dadd)
-    _dadd                                    0x08006ad1   Thumb Code   332  daddsub_clz.o(x$fpl$dadd)
-    __fpl_dcmp_Inf                           0x08006c21   Thumb Code    24  dcmpi.o(x$fpl$dcmpinf)
-    __aeabi_cdcmpeq                          0x08006c39   Thumb Code     0  deqf.o(x$fpl$deqf)
-    _dcmpeq                                  0x08006c39   Thumb Code   120  deqf.o(x$fpl$deqf)
-    __aeabi_dmul                             0x08006cb1   Thumb Code     0  dmul.o(x$fpl$dmul)
-    _dmul                                    0x08006cb1   Thumb Code   332  dmul.o(x$fpl$dmul)
-    __fpl_dnaninf                            0x08006e05   Thumb Code   156  dnaninf.o(x$fpl$dnaninf)
-    __fpl_dretinf                            0x08006ea1   Thumb Code    12  dretinf.o(x$fpl$dretinf)
-    __aeabi_dsub                             0x08006ead   Thumb Code     0  daddsub_clz.o(x$fpl$dsub)
-    _dsub                                    0x08006ead   Thumb Code   464  daddsub_clz.o(x$fpl$dsub)
-    __aeabi_f2d                              0x08007081   Thumb Code     0  f2d.o(x$fpl$f2d)
-    _f2d                                     0x08007081   Thumb Code    86  f2d.o(x$fpl$f2d)
-    __fpl_fnaninf                            0x080070d7   Thumb Code   140  fnaninf.o(x$fpl$fnaninf)
-    _fp_init                                 0x08007163   Thumb Code    10  fpinit.o(x$fpl$fpinit)
-    __fplib_config_fpu_vfp                   0x0800716b   Thumb Code     0  fpinit.o(x$fpl$fpinit)
-    __fplib_config_pureend_doubles           0x0800716b   Thumb Code     0  fpinit.o(x$fpl$fpinit)
-    __fpl_fretinf                            0x0800716d   Thumb Code    10  fretinf.o(x$fpl$fretinf)
-    __I$use$fp                               0x08007176   Number         0  usenofp.o(x$fpl$usenofp)
-    AHBPrescTable                            0x0800717e   Data          16  system_stm32f4xx.o(.constdata)
-    APBPrescTable                            0x0800718e   Data           8  system_stm32f4xx.o(.constdata)
-    Region$$Table$$Base                      0x08007198   Number         0  anon$$obj.o(Region$$Table)
-    Region$$Table$$Limit                     0x080071b8   Number         0  anon$$obj.o(Region$$Table)
+    Servo_SetAngle1                          0x08002a01   Thumb Code    36  servo.o(i.Servo_SetAngle1)
+    StandBy                                  0x08002a35   Thumb Code    32  dutsbin.o(i.StandBy)
+    Start                                    0x08002a55   Thumb Code    34  dutsbin.o(i.Start)
+    SysTick_Handler                          0x08002a77   Thumb Code     4  stm32f4xx_it.o(i.SysTick_Handler)
+    SystemClock_Config                       0x08002a7d   Thumb Code   140  main.o(i.SystemClock_Config)
+    SystemInit                               0x08002b11   Thumb Code    12  system_stm32f4xx.o(i.SystemInit)
+    TIM1_BRK_TIM9_IRQHandler                 0x08002b21   Thumb Code     6  stm32f4xx_it.o(i.TIM1_BRK_TIM9_IRQHandler)
+    TIM4_IRQHandler                          0x08002b2d   Thumb Code     6  stm32f4xx_it.o(i.TIM4_IRQHandler)
+    TIM5_IRQHandler                          0x08002b39   Thumb Code     6  stm32f4xx_it.o(i.TIM5_IRQHandler)
+    TIM_Base_SetConfig                       0x08002b45   Thumb Code   136  stm32f4xx_hal_tim.o(i.TIM_Base_SetConfig)
+    TIM_CCxChannelCmd                        0x08002be9   Thumb Code    26  stm32f4xx_hal_tim.o(i.TIM_CCxChannelCmd)
+    TIM_ETR_SetConfig                        0x08002c03   Thumb Code    20  stm32f4xx_hal_tim.o(i.TIM_ETR_SetConfig)
+    TIM_OC2_SetConfig                        0x08002c79   Thumb Code    84  stm32f4xx_hal_tim.o(i.TIM_OC2_SetConfig)
+    TaskProcess                              0x08002db5   Thumb Code    46  control.o(i.TaskProcess)
+    TaskRemarks                              0x08002de9   Thumb Code    48  control.o(i.TaskRemarks)
+    Task_Item_init                           0x08002e1d   Thumb Code    12  control.o(i.Task_Item_init)
+    UART_Start_Receive_DMA                   0x080031ad   Thumb Code   130  stm32f4xx_hal_uart.o(i.UART_Start_Receive_DMA)
+    USART1_IRQHandler                        0x080032b1   Thumb Code   314  stm32f4xx_it.o(i.USART1_IRQHandler)
+    USART2_IRQHandler                        0x08003419   Thumb Code    92  stm32f4xx_it.o(i.USART2_IRQHandler)
+    USART6_IRQHandler                        0x08003485   Thumb Code    60  stm32f4xx_it.o(i.USART6_IRQHandler)
+    UsageFault_Handler                       0x080034cd   Thumb Code     2  stm32f4xx_it.o(i.UsageFault_Handler)
+    VL53L0X_CheckAndLoadInterruptSettings    0x080034d1   Thumb Code   118  vl53l0x_api.o(i.VL53L0X_CheckAndLoadInterruptSettings)
+    VL53L0X_ClearInterruptMask               0x0800354d   Thumb Code    76  vl53l0x_api.o(i.VL53L0X_ClearInterruptMask)
+    VL53L0X_DataInit                         0x08003599   Thumb Code   386  vl53l0x_api.o(i.VL53L0X_DataInit)
+    VL53L0X_GetDeviceParameters              0x08003725   Thumb Code   128  vl53l0x_api.o(i.VL53L0X_GetDeviceParameters)
+    VL53L0X_GetFractionEnable                0x080037a5   Thumb Code    26  vl53l0x_api.o(i.VL53L0X_GetFractionEnable)
+    VL53L0X_GetInterMeasurementPeriodMilliSeconds 0x080037bf   Thumb Code    54  vl53l0x_api.o(i.VL53L0X_GetInterMeasurementPeriodMilliSeconds)
+    VL53L0X_GetInterruptMaskStatus           0x080037f5   Thumb Code    34  vl53l0x_api.o(i.VL53L0X_GetInterruptMaskStatus)
+    VL53L0X_GetInterruptThresholds           0x08003817   Thumb Code    52  vl53l0x_api.o(i.VL53L0X_GetInterruptThresholds)
+    VL53L0X_GetLimitCheckEnable              0x0800384b   Thumb Code    24  vl53l0x_api.o(i.VL53L0X_GetLimitCheckEnable)
+    VL53L0X_GetLimitCheckValue               0x08003865   Thumb Code   122  vl53l0x_api.o(i.VL53L0X_GetLimitCheckValue)
+    VL53L0X_GetMeasurementDataReady          0x080038df   Thumb Code    58  vl53l0x_api.o(i.VL53L0X_GetMeasurementDataReady)
+    VL53L0X_GetMeasurementTimingBudgetMicroSeconds 0x08003919   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds)
+    VL53L0X_GetOffsetCalibrationDataMicroMeter 0x0800391d   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_GetOffsetCalibrationDataMicroMeter)
+    VL53L0X_GetRangingMeasurementData        0x08003921   Thumb Code   300  vl53l0x_api.o(i.VL53L0X_GetRangingMeasurementData)
+    VL53L0X_GetSequenceStepEnables           0x08003a4d   Thumb Code   114  vl53l0x_api.o(i.VL53L0X_GetSequenceStepEnables)
+    VL53L0X_GetVcselPulsePeriod              0x08003abf   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_GetVcselPulsePeriod)
+    VL53L0X_GetWrapAroundCheckEnable         0x08003ac3   Thumb Code    44  vl53l0x_api.o(i.VL53L0X_GetWrapAroundCheckEnable)
+    VL53L0X_GetXTalkCompensationEnable       0x08003aef   Thumb Code    10  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationEnable)
+    VL53L0X_GetXTalkCompensationRateMegaCps  0x08003af9   Thumb Code    44  vl53l0x_api.o(i.VL53L0X_GetXTalkCompensationRateMegaCps)
+    VL53L0X_PerformRefCalibration            0x08003b25   Thumb Code     6  vl53l0x_api.o(i.VL53L0X_PerformRefCalibration)
+    VL53L0X_PerformRefSpadManagement         0x08003b2b   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_PerformRefSpadManagement)
+    VL53L0X_PerformSingleMeasurement         0x08003b2f   Thumb Code    34  vl53l0x_api.o(i.VL53L0X_PerformSingleMeasurement)
+    VL53L0X_PerformSingleRangingMeasurement  0x08003b51   Thumb Code    52  vl53l0x_api.o(i.VL53L0X_PerformSingleRangingMeasurement)
+    VL53L0X_PollingDelay                     0x08003b85   Thumb Code    18  vl53l0x_platform.o(i.VL53L0X_PollingDelay)
+    VL53L0X_RdByte                           0x08003b97   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_RdByte)
+    VL53L0X_RdDWord                          0x08003bad   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_RdDWord)
+    VL53L0X_RdWord                           0x08003bc3   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_RdWord)
+    VL53L0X_ReadMulti                        0x08003bd9   Thumb Code    30  vl53l0x_platform.o(i.VL53L0X_ReadMulti)
+    VL53L0X_SetDeviceAddress                 0x08003bf7   Thumb Code     8  vl53l0x_api.o(i.VL53L0X_SetDeviceAddress)
+    VL53L0X_SetDeviceMode                    0x08003bff   Thumb Code    36  vl53l0x_api.o(i.VL53L0X_SetDeviceMode)
+    VL53L0X_SetGpioConfig                    0x08003c23   Thumb Code   312  vl53l0x_api.o(i.VL53L0X_SetGpioConfig)
+    VL53L0X_SetLimitCheckEnable              0x08003d5d   Thumb Code   130  vl53l0x_api.o(i.VL53L0X_SetLimitCheckEnable)
+    VL53L0X_SetLimitCheckValue               0x08003ddf   Thumb Code    80  vl53l0x_api.o(i.VL53L0X_SetLimitCheckValue)
+    VL53L0X_SetMeasurementTimingBudgetMicroSeconds 0x08003e2f   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds)
+    VL53L0X_SetSequenceStepEnable            0x08003e33   Thumb Code   174  vl53l0x_api.o(i.VL53L0X_SetSequenceStepEnable)
+    VL53L0X_SetVcselPulsePeriod              0x08003ee1   Thumb Code     4  vl53l0x_api.o(i.VL53L0X_SetVcselPulsePeriod)
+    VL53L0X_StartMeasurement                 0x08003ee5   Thumb Code   212  vl53l0x_api.o(i.VL53L0X_StartMeasurement)
+    VL53L0X_StaticInit                       0x08003fb9   Thumb Code   366  vl53l0x_api.o(i.VL53L0X_StaticInit)
+    VL53L0X_UpdateByte                       0x0800412d   Thumb Code    66  vl53l0x_platform.o(i.VL53L0X_UpdateByte)
+    VL53L0X_WrByte                           0x0800416f   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_WrByte)
+    VL53L0X_WrWord                           0x08004185   Thumb Code    22  vl53l0x_platform.o(i.VL53L0X_WrWord)
+    VL53L0X_WriteMulti                       0x0800419b   Thumb Code    30  vl53l0x_platform.o(i.VL53L0X_WriteMulti)
+    VL53L0X_calc_dmax                        0x080041b9   Thumb Code   212  vl53l0x_api_core.o(i.VL53L0X_calc_dmax)
+    VL53L0X_calc_macro_period_ps             0x08004291   Thumb Code    16  vl53l0x_api_core.o(i.VL53L0X_calc_macro_period_ps)
+    VL53L0X_calc_sigma_estimate              0x080042a1   Thumb Code   540  vl53l0x_api_core.o(i.VL53L0X_calc_sigma_estimate)
+    VL53L0X_calc_timeout_mclks               0x080044c9   Thumb Code    34  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_mclks)
+    VL53L0X_calc_timeout_us                  0x080044eb   Thumb Code    34  vl53l0x_api_core.o(i.VL53L0X_calc_timeout_us)
+    VL53L0X_decode_timeout                   0x0800450d   Thumb Code    12  vl53l0x_api_core.o(i.VL53L0X_decode_timeout)
+    VL53L0X_decode_vcsel_period              0x08004519   Thumb Code     8  vl53l0x_api_core.o(i.VL53L0X_decode_vcsel_period)
+    VL53L0X_device_read_strobe               0x08004521   Thumb Code    74  vl53l0x_api_core.o(i.VL53L0X_device_read_strobe)
+    VL53L0X_encode_timeout                   0x0800456b   Thumb Code    30  vl53l0x_api_core.o(i.VL53L0X_encode_timeout)
+    VL53L0X_encode_vcsel_period              0x08004589   Thumb Code    10  vl53l0x_api_core.o(i.VL53L0X_encode_vcsel_period)
+    VL53L0X_get_info_from_device             0x08004593   Thumb Code  1320  vl53l0x_api_core.o(i.VL53L0X_get_info_from_device)
+    VL53L0X_get_measurement_timing_budget_micro_seconds 0x08004abb   Thumb Code   196  vl53l0x_api_core.o(i.VL53L0X_get_measurement_timing_budget_micro_seconds)
+    VL53L0X_get_offset_calibration_data_micro_meter 0x08004b7f   Thumb Code    52  vl53l0x_api_calibration.o(i.VL53L0X_get_offset_calibration_data_micro_meter)
+    VL53L0X_get_pal_range_status             0x08004bb5   Thumb Code   486  vl53l0x_api_core.o(i.VL53L0X_get_pal_range_status)
+    VL53L0X_get_total_signal_rate            0x08004d9b   Thumb Code    28  vl53l0x_api_core.o(i.VL53L0X_get_total_signal_rate)
+    VL53L0X_get_total_xtalk_rate             0x08004db7   Thumb Code    46  vl53l0x_api_core.o(i.VL53L0X_get_total_xtalk_rate)
+    VL53L0X_get_vcsel_pulse_period           0x08004de5   Thumb Code    48  vl53l0x_api_core.o(i.VL53L0X_get_vcsel_pulse_period)
+    VL53L0X_isqrt                            0x08004e15   Thumb Code    42  vl53l0x_api_core.o(i.VL53L0X_isqrt)
+    VL53L0X_load_tuning_settings             0x08004e41   Thumb Code   164  vl53l0x_api_core.o(i.VL53L0X_load_tuning_settings)
+    VL53L0X_measurement_poll_for_completion  0x08004ee5   Thumb Code    54  vl53l0x_api_core.o(i.VL53L0X_measurement_poll_for_completion)
+    VL53L0X_perform_phase_calibration        0x08004f1b   Thumb Code   116  vl53l0x_api_calibration.o(i.VL53L0X_perform_phase_calibration)
+    VL53L0X_perform_ref_calibration          0x08004f8f   Thumb Code    64  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_calibration)
+    VL53L0X_perform_ref_spad_management      0x08004fcf   Thumb Code   542  vl53l0x_api_calibration.o(i.VL53L0X_perform_ref_spad_management)
+    VL53L0X_perform_single_ref_calibration   0x080051ed   Thumb Code    56  vl53l0x_api_calibration.o(i.VL53L0X_perform_single_ref_calibration)
+    VL53L0X_perform_vhv_calibration          0x08005225   Thumb Code   116  vl53l0x_api_calibration.o(i.VL53L0X_perform_vhv_calibration)
+    VL53L0X_read_data                        0x08005299   Thumb Code     6  vl53l0x_i2c_platform.o(i.VL53L0X_read_data)
+    VL53L0X_read_dword                       0x0800529f   Thumb Code    44  vl53l0x_i2c_platform.o(i.VL53L0X_read_dword)
+    VL53L0X_read_multi                       0x080052cb   Thumb Code    22  vl53l0x_i2c_platform.o(i.VL53L0X_read_multi)
+    VL53L0X_read_nbyte                       0x080052e1   Thumb Code   102  vl53l0x_i2c_platform.o(i.VL53L0X_read_nbyte)
+    VL53L0X_read_word                        0x08005347   Thumb Code    28  vl53l0x_i2c_platform.o(i.VL53L0X_read_word)
+    VL53L0X_ref_calibration_io               0x08005363   Thumb Code   178  vl53l0x_api_calibration.o(i.VL53L0X_ref_calibration_io)
+    VL53L0X_set_measurement_timing_budget_micro_seconds 0x08005415   Thumb Code   194  vl53l0x_api_core.o(i.VL53L0X_set_measurement_timing_budget_micro_seconds)
+    VL53L0X_set_reference_spads              0x080054d7   Thumb Code   166  vl53l0x_api_calibration.o(i.VL53L0X_set_reference_spads)
+    VL53L0X_set_vcsel_pulse_period           0x0800557d   Thumb Code   544  vl53l0x_api_core.o(i.VL53L0X_set_vcsel_pulse_period)
+    VL53L0X_write_data                       0x0800579d   Thumb Code    12  vl53l0x_i2c_platform.o(i.VL53L0X_write_data)
+    VL53L0X_write_multi                      0x080057a9   Thumb Code    22  vl53l0x_i2c_platform.o(i.VL53L0X_write_multi)
+    VL53L0X_write_nbyte                      0x080057bf   Thumb Code    70  vl53l0x_i2c_platform.o(i.VL53L0X_write_nbyte)
+    VL53L0X_write_word                       0x08005805   Thumb Code    50  vl53l0x_i2c_platform.o(i.VL53L0X_write_word)
+    atk_ms53l0m_iic_ack                      0x08005859   Thumb Code    78  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_ack)
+    atk_ms53l0m_iic_init                     0x080058ad   Thumb Code    96  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_init)
+    atk_ms53l0m_iic_nack                     0x08005915   Thumb Code    58  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_nack)
+    atk_ms53l0m_iic_read_byte                0x08005955   Thumb Code   100  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_read_byte)
+    atk_ms53l0m_iic_send_byte                0x080059bd   Thumb Code    94  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_send_byte)
+    atk_ms53l0m_iic_start                    0x08005a21   Thumb Code    70  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_start)
+    atk_ms53l0m_iic_stop                     0x08005a6d   Thumb Code    60  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_stop)
+    atk_ms53l0m_iic_wait_ack                 0x08005aad   Thumb Code   100  atk_ms53l0m_iic.o(i.atk_ms53l0m_iic_wait_ack)
+    atk_ms53l0m_init                         0x08005b15   Thumb Code    16  atk_ms53l0m.o(i.atk_ms53l0m_init)
+    buttom_motor_set_angle                   0x08005b25   Thumb Code    50  motor.o(i.buttom_motor_set_angle)
+    clear_rubbish_queue                      0x08005b8d   Thumb Code    24  dutsbin.o(i.clear_rubbish_queue)
+    data_init                                0x08005ba5   Thumb Code    42  control.o(i.data_init)
+    delay_ms                                 0x08005bd9   Thumb Code    54  delay.o(i.delay_ms)
+    delay_us                                 0x08005c11   Thumb Code    48  delay.o(i.delay_us)
+    dequeue                                  0x08005cc1   Thumb Code   102  dutsbin.o(i.dequeue)
+    enable_ref_spads                         0x08005d69   Thumb Code   148  vl53l0x_api_calibration.o(i.enable_ref_spads)
+    enable_spad_bit                          0x08005dfd   Thumb Code    42  vl53l0x_api_calibration.o(i.enable_spad_bit)
+    enqueue                                  0x08005e29   Thumb Code    92  dutsbin.o(i.enqueue)
+    get_next_good_spad                       0x08005eb1   Thumb Code    92  vl53l0x_api_calibration.o(i.get_next_good_spad)
+    get_num                                  0x08005f0d   Thumb Code    64  dutsbin.o(i.get_num)
+    get_ref_spad_map                         0x08005f4d   Thumb Code    10  vl53l0x_api_calibration.o(i.get_ref_spad_map)
+    get_sequence_step_timeout                0x08005f57   Thumb Code   242  vl53l0x_api_core.o(i.get_sequence_step_timeout)
+    is_aperture                              0x08006049   Thumb Code    20  vl53l0x_api_calibration.o(i.is_aperture)
+    laser_init                               0x08006061   Thumb Code    82  laser.o(i.laser_init)
+    laser_run                                0x080060b9   Thumb Code   222  laser.o(i.laser_run)
+    main                                     0x080061bd   Thumb Code   218  main.o(i.main)
+    motor_enable                             0x080062bd   Thumb Code    36  motor.o(i.motor_enable)
+    motor_setangle                           0x080062f5   Thumb Code   138  motor.o(i.motor_setangle)
+    motor_setangle_relatively                0x080063e5   Thumb Code   152  motor.o(i.motor_setangle_relatively)
+    motor_setspeed1                          0x080064bd   Thumb Code    28  motor.o(i.motor_setspeed1)
+    motor_setspeed2                          0x080064dd   Thumb Code    46  motor.o(i.motor_setspeed2)
+    motor_setspeed3                          0x08006515   Thumb Code    20  motor.o(i.motor_setspeed3)
+    motor_stop1                              0x0800652d   Thumb Code     8  motor.o(i.motor_stop1)
+    motor_stop2                              0x08006539   Thumb Code     8  motor.o(i.motor_stop2)
+    normal                                   0x08006545   Thumb Code   188  dutsbin.o(i.normal)
+    open_the_door                            0x0800660d   Thumb Code     8  servo.o(i.open_the_door)
+    perform_ref_signal_measurement           0x08006619   Thumb Code   100  vl53l0x_api_calibration.o(i.perform_ref_signal_measurement)
+    sequence_step_enabled                    0x0800667d   Thumb Code    56  vl53l0x_api.o(i.sequence_step_enabled)
+    set_ref_spad_map                         0x080066b5   Thumb Code    10  vl53l0x_api_calibration.o(i.set_ref_spad_map)
+    set_sequence_step_timeout                0x080066bf   Thumb Code   258  vl53l0x_api_core.o(i.set_sequence_step_timeout)
+    task_laser                               0x080067c1   Thumb Code    76  task.o(i.task_laser)
+    task_oled                                0x08006815   Thumb Code   286  task.o(i.task_oled)
+    task_run                                 0x08006985   Thumb Code    34  task.o(i.task_run)
+    task_sound                               0x080069ad   Thumb Code     2  task.o(i.task_sound)
+    task_uart                                0x080069b1   Thumb Code    22  task.o(i.task_uart)
+    task_vision                              0x080069d5   Thumb Code    46  task.o(i.task_vision)
+    warning                                  0x08006a19   Thumb Code   142  dutsbin.o(i.warning)
+    __aeabi_d2f                              0x08006ab5   Thumb Code     0  d2f.o(x$fpl$d2f)
+    _d2f                                     0x08006ab5   Thumb Code    98  d2f.o(x$fpl$d2f)
+    __aeabi_dadd                             0x08006b19   Thumb Code     0  daddsub_clz.o(x$fpl$dadd)
+    _dadd                                    0x08006b19   Thumb Code   332  daddsub_clz.o(x$fpl$dadd)
+    __fpl_dcmp_Inf                           0x08006c69   Thumb Code    24  dcmpi.o(x$fpl$dcmpinf)
+    __aeabi_cdcmpeq                          0x08006c81   Thumb Code     0  deqf.o(x$fpl$deqf)
+    _dcmpeq                                  0x08006c81   Thumb Code   120  deqf.o(x$fpl$deqf)
+    __aeabi_dmul                             0x08006cf9   Thumb Code     0  dmul.o(x$fpl$dmul)
+    _dmul                                    0x08006cf9   Thumb Code   332  dmul.o(x$fpl$dmul)
+    __fpl_dnaninf                            0x08006e4d   Thumb Code   156  dnaninf.o(x$fpl$dnaninf)
+    __fpl_dretinf                            0x08006ee9   Thumb Code    12  dretinf.o(x$fpl$dretinf)
+    __aeabi_dsub                             0x08006ef5   Thumb Code     0  daddsub_clz.o(x$fpl$dsub)
+    _dsub                                    0x08006ef5   Thumb Code   464  daddsub_clz.o(x$fpl$dsub)
+    __aeabi_f2d                              0x080070c9   Thumb Code     0  f2d.o(x$fpl$f2d)
+    _f2d                                     0x080070c9   Thumb Code    86  f2d.o(x$fpl$f2d)
+    __fpl_fnaninf                            0x0800711f   Thumb Code   140  fnaninf.o(x$fpl$fnaninf)
+    _fp_init                                 0x080071ab   Thumb Code    10  fpinit.o(x$fpl$fpinit)
+    __fplib_config_fpu_vfp                   0x080071b3   Thumb Code     0  fpinit.o(x$fpl$fpinit)
+    __fplib_config_pureend_doubles           0x080071b3   Thumb Code     0  fpinit.o(x$fpl$fpinit)
+    __fpl_fretinf                            0x080071b5   Thumb Code    10  fretinf.o(x$fpl$fretinf)
+    __I$use$fp                               0x080071be   Number         0  usenofp.o(x$fpl$usenofp)
+    AHBPrescTable                            0x080071c6   Data          16  system_stm32f4xx.o(.constdata)
+    APBPrescTable                            0x080071d6   Data           8  system_stm32f4xx.o(.constdata)
+    Region$$Table$$Base                      0x080071e0   Number         0  anon$$obj.o(Region$$Table)
+    Region$$Table$$Limit                     0x08007200   Number         0  anon$$obj.o(Region$$Table)
     len1                                     0x20000000   Data           1  usart.o(.data)
     len2                                     0x20000001   Data           1  usart.o(.data)
     len6                                     0x20000002   Data           1  usart.o(.data)
@@ -2977,88 +2984,88 @@ Memory Map of the image
 
   Image Entry point : 0x08000195
 
-  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x000076c0, Max: 0x00040000, ABSOLUTE, COMPRESSED[0x000074b0])
+  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x00007708, Max: 0x00040000, ABSOLUTE, COMPRESSED[0x000074f8])
 
-    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x000071b8, Max: 0x00040000, ABSOLUTE)
+    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00007200, Max: 0x00040000, ABSOLUTE)
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x08000000   0x08000000   0x00000194   Data   RO            3    RESET               startup_stm32f401xc.o
-    0x08000194   0x08000194   0x00000008   Code   RO         5322  * !!!main             c_w.l(__main.o)
-    0x0800019c   0x0800019c   0x00000034   Code   RO         5564    !!!scatter          c_w.l(__scatter.o)
-    0x080001d0   0x080001d0   0x0000005a   Code   RO         5562    !!dczerorl2         c_w.l(__dczerorl2.o)
+    0x08000194   0x08000194   0x00000008   Code   RO         5334  * !!!main             c_w.l(__main.o)
+    0x0800019c   0x0800019c   0x00000034   Code   RO         5576    !!!scatter          c_w.l(__scatter.o)
+    0x080001d0   0x080001d0   0x0000005a   Code   RO         5574    !!dczerorl2         c_w.l(__dczerorl2.o)
     0x0800022a   0x0800022a   0x00000002   PAD
-    0x0800022c   0x0800022c   0x0000001c   Code   RO         5566    !!handler_zi        c_w.l(__scatter_zi.o)
-    0x08000248   0x08000248   0x00000002   Code   RO         5501    .ARM.Collect$$libinit$$00000000  c_w.l(libinit.o)
-    0x0800024a   0x0800024a   0x00000004   Code   RO         5376    .ARM.Collect$$libinit$$00000001  c_w.l(libinit2.o)
-    0x0800024e   0x0800024e   0x00000000   Code   RO         5379    .ARM.Collect$$libinit$$00000004  c_w.l(libinit2.o)
-    0x0800024e   0x0800024e   0x00000008   Code   RO         5380    .ARM.Collect$$libinit$$00000005  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5382    .ARM.Collect$$libinit$$0000000A  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5384    .ARM.Collect$$libinit$$0000000C  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5386    .ARM.Collect$$libinit$$0000000E  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5389    .ARM.Collect$$libinit$$00000011  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5391    .ARM.Collect$$libinit$$00000013  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5393    .ARM.Collect$$libinit$$00000015  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5395    .ARM.Collect$$libinit$$00000017  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5397    .ARM.Collect$$libinit$$00000019  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5399    .ARM.Collect$$libinit$$0000001B  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5401    .ARM.Collect$$libinit$$0000001D  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5403    .ARM.Collect$$libinit$$0000001F  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5405    .ARM.Collect$$libinit$$00000021  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5407    .ARM.Collect$$libinit$$00000023  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5409    .ARM.Collect$$libinit$$00000025  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5413    .ARM.Collect$$libinit$$0000002C  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5415    .ARM.Collect$$libinit$$0000002E  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5417    .ARM.Collect$$libinit$$00000030  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000000   Code   RO         5419    .ARM.Collect$$libinit$$00000032  c_w.l(libinit2.o)
-    0x08000256   0x08000256   0x00000002   Code   RO         5420    .ARM.Collect$$libinit$$00000033  c_w.l(libinit2.o)
-    0x08000258   0x08000258   0x00000002   Code   RO         5559    .ARM.Collect$$libshutdown$$00000000  c_w.l(libshutdown.o)
-    0x0800025a   0x0800025a   0x00000000   Code   RO         5517    .ARM.Collect$$libshutdown$$00000002  c_w.l(libshutdown2.o)
-    0x0800025a   0x0800025a   0x00000000   Code   RO         5519    .ARM.Collect$$libshutdown$$00000004  c_w.l(libshutdown2.o)
-    0x0800025a   0x0800025a   0x00000000   Code   RO         5522    .ARM.Collect$$libshutdown$$00000007  c_w.l(libshutdown2.o)
-    0x0800025a   0x0800025a   0x00000000   Code   RO         5525    .ARM.Collect$$libshutdown$$0000000A  c_w.l(libshutdown2.o)
-    0x0800025a   0x0800025a   0x00000000   Code   RO         5527    .ARM.Collect$$libshutdown$$0000000C  c_w.l(libshutdown2.o)
-    0x0800025a   0x0800025a   0x00000000   Code   RO         5530    .ARM.Collect$$libshutdown$$0000000F  c_w.l(libshutdown2.o)
-    0x0800025a   0x0800025a   0x00000002   Code   RO         5531    .ARM.Collect$$libshutdown$$00000010  c_w.l(libshutdown2.o)
-    0x0800025c   0x0800025c   0x00000000   Code   RO         5344    .ARM.Collect$$rtentry$$00000000  c_w.l(__rtentry.o)
-    0x0800025c   0x0800025c   0x00000000   Code   RO         5438    .ARM.Collect$$rtentry$$00000002  c_w.l(__rtentry2.o)
-    0x0800025c   0x0800025c   0x00000006   Code   RO         5450    .ARM.Collect$$rtentry$$00000004  c_w.l(__rtentry4.o)
-    0x08000262   0x08000262   0x00000000   Code   RO         5440    .ARM.Collect$$rtentry$$00000009  c_w.l(__rtentry2.o)
-    0x08000262   0x08000262   0x00000004   Code   RO         5441    .ARM.Collect$$rtentry$$0000000A  c_w.l(__rtentry2.o)
-    0x08000266   0x08000266   0x00000000   Code   RO         5443    .ARM.Collect$$rtentry$$0000000C  c_w.l(__rtentry2.o)
-    0x08000266   0x08000266   0x00000008   Code   RO         5444    .ARM.Collect$$rtentry$$0000000D  c_w.l(__rtentry2.o)
-    0x0800026e   0x0800026e   0x00000002   Code   RO         5504    .ARM.Collect$$rtexit$$00000000  c_w.l(rtexit.o)
-    0x08000270   0x08000270   0x00000000   Code   RO         5535    .ARM.Collect$$rtexit$$00000002  c_w.l(rtexit2.o)
-    0x08000270   0x08000270   0x00000004   Code   RO         5536    .ARM.Collect$$rtexit$$00000003  c_w.l(rtexit2.o)
-    0x08000274   0x08000274   0x00000006   Code   RO         5537    .ARM.Collect$$rtexit$$00000004  c_w.l(rtexit2.o)
+    0x0800022c   0x0800022c   0x0000001c   Code   RO         5578    !!handler_zi        c_w.l(__scatter_zi.o)
+    0x08000248   0x08000248   0x00000002   Code   RO         5513    .ARM.Collect$$libinit$$00000000  c_w.l(libinit.o)
+    0x0800024a   0x0800024a   0x00000004   Code   RO         5388    .ARM.Collect$$libinit$$00000001  c_w.l(libinit2.o)
+    0x0800024e   0x0800024e   0x00000000   Code   RO         5391    .ARM.Collect$$libinit$$00000004  c_w.l(libinit2.o)
+    0x0800024e   0x0800024e   0x00000008   Code   RO         5392    .ARM.Collect$$libinit$$00000005  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5394    .ARM.Collect$$libinit$$0000000A  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5396    .ARM.Collect$$libinit$$0000000C  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5398    .ARM.Collect$$libinit$$0000000E  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5401    .ARM.Collect$$libinit$$00000011  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5403    .ARM.Collect$$libinit$$00000013  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5405    .ARM.Collect$$libinit$$00000015  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5407    .ARM.Collect$$libinit$$00000017  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5409    .ARM.Collect$$libinit$$00000019  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5411    .ARM.Collect$$libinit$$0000001B  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5413    .ARM.Collect$$libinit$$0000001D  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5415    .ARM.Collect$$libinit$$0000001F  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5417    .ARM.Collect$$libinit$$00000021  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5419    .ARM.Collect$$libinit$$00000023  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5421    .ARM.Collect$$libinit$$00000025  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5425    .ARM.Collect$$libinit$$0000002C  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5427    .ARM.Collect$$libinit$$0000002E  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5429    .ARM.Collect$$libinit$$00000030  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000000   Code   RO         5431    .ARM.Collect$$libinit$$00000032  c_w.l(libinit2.o)
+    0x08000256   0x08000256   0x00000002   Code   RO         5432    .ARM.Collect$$libinit$$00000033  c_w.l(libinit2.o)
+    0x08000258   0x08000258   0x00000002   Code   RO         5571    .ARM.Collect$$libshutdown$$00000000  c_w.l(libshutdown.o)
+    0x0800025a   0x0800025a   0x00000000   Code   RO         5529    .ARM.Collect$$libshutdown$$00000002  c_w.l(libshutdown2.o)
+    0x0800025a   0x0800025a   0x00000000   Code   RO         5531    .ARM.Collect$$libshutdown$$00000004  c_w.l(libshutdown2.o)
+    0x0800025a   0x0800025a   0x00000000   Code   RO         5534    .ARM.Collect$$libshutdown$$00000007  c_w.l(libshutdown2.o)
+    0x0800025a   0x0800025a   0x00000000   Code   RO         5537    .ARM.Collect$$libshutdown$$0000000A  c_w.l(libshutdown2.o)
+    0x0800025a   0x0800025a   0x00000000   Code   RO         5539    .ARM.Collect$$libshutdown$$0000000C  c_w.l(libshutdown2.o)
+    0x0800025a   0x0800025a   0x00000000   Code   RO         5542    .ARM.Collect$$libshutdown$$0000000F  c_w.l(libshutdown2.o)
+    0x0800025a   0x0800025a   0x00000002   Code   RO         5543    .ARM.Collect$$libshutdown$$00000010  c_w.l(libshutdown2.o)
+    0x0800025c   0x0800025c   0x00000000   Code   RO         5356    .ARM.Collect$$rtentry$$00000000  c_w.l(__rtentry.o)
+    0x0800025c   0x0800025c   0x00000000   Code   RO         5450    .ARM.Collect$$rtentry$$00000002  c_w.l(__rtentry2.o)
+    0x0800025c   0x0800025c   0x00000006   Code   RO         5462    .ARM.Collect$$rtentry$$00000004  c_w.l(__rtentry4.o)
+    0x08000262   0x08000262   0x00000000   Code   RO         5452    .ARM.Collect$$rtentry$$00000009  c_w.l(__rtentry2.o)
+    0x08000262   0x08000262   0x00000004   Code   RO         5453    .ARM.Collect$$rtentry$$0000000A  c_w.l(__rtentry2.o)
+    0x08000266   0x08000266   0x00000000   Code   RO         5455    .ARM.Collect$$rtentry$$0000000C  c_w.l(__rtentry2.o)
+    0x08000266   0x08000266   0x00000008   Code   RO         5456    .ARM.Collect$$rtentry$$0000000D  c_w.l(__rtentry2.o)
+    0x0800026e   0x0800026e   0x00000002   Code   RO         5516    .ARM.Collect$$rtexit$$00000000  c_w.l(rtexit.o)
+    0x08000270   0x08000270   0x00000000   Code   RO         5547    .ARM.Collect$$rtexit$$00000002  c_w.l(rtexit2.o)
+    0x08000270   0x08000270   0x00000004   Code   RO         5548    .ARM.Collect$$rtexit$$00000003  c_w.l(rtexit2.o)
+    0x08000274   0x08000274   0x00000006   Code   RO         5549    .ARM.Collect$$rtexit$$00000004  c_w.l(rtexit2.o)
     0x0800027a   0x0800027a   0x00000002   PAD
-    0x0800027c   0x0800027c   0x00000000   Code   RO         5456    .emb_text           c_w.l(maybetermalloc1.o)
+    0x0800027c   0x0800027c   0x00000000   Code   RO         5468    .emb_text           c_w.l(maybetermalloc1.o)
     0x0800027c   0x0800027c   0x00000040   Code   RO            4    .text               startup_stm32f401xc.o
-    0x080002bc   0x080002bc   0x0000005e   Code   RO         5254    .text               c_w.l(h1_alloc.o)
-    0x0800031a   0x0800031a   0x0000004e   Code   RO         5256    .text               c_w.l(h1_free.o)
-    0x08000368   0x08000368   0x000000ee   Code   RO         5312    .text               c_w.l(lludivv7m.o)
-    0x08000456   0x08000456   0x00000048   Code   RO         5314    .text               c_w.l(strcpy.o)
-    0x0800049e   0x0800049e   0x00000064   Code   RO         5316    .text               c_w.l(rt_memcpy_w.o)
-    0x08000502   0x08000502   0x0000004e   Code   RO         5318    .text               c_w.l(rt_memclr_w.o)
-    0x08000550   0x08000550   0x00000006   Code   RO         5320    .text               c_w.l(heapauxi.o)
+    0x080002bc   0x080002bc   0x0000005e   Code   RO         5266    .text               c_w.l(h1_alloc.o)
+    0x0800031a   0x0800031a   0x0000004e   Code   RO         5268    .text               c_w.l(h1_free.o)
+    0x08000368   0x08000368   0x000000ee   Code   RO         5324    .text               c_w.l(lludivv7m.o)
+    0x08000456   0x08000456   0x00000048   Code   RO         5326    .text               c_w.l(strcpy.o)
+    0x0800049e   0x0800049e   0x00000064   Code   RO         5328    .text               c_w.l(rt_memcpy_w.o)
+    0x08000502   0x08000502   0x0000004e   Code   RO         5330    .text               c_w.l(rt_memclr_w.o)
+    0x08000550   0x08000550   0x00000006   Code   RO         5332    .text               c_w.l(heapauxi.o)
     0x08000556   0x08000556   0x00000002   PAD
-    0x08000558   0x08000558   0x00000008   Code   RO         5352    .text               c_w.l(rt_heap_descriptor_intlibspace.o)
-    0x08000560   0x08000560   0x00000004   Code   RO         5354    .text               c_w.l(hguard.o)
-    0x08000564   0x08000564   0x0000008a   Code   RO         5356    .text               c_w.l(init_alloc.o)
-    0x080005ee   0x080005ee   0x0000000e   Code   RO         5360    .text               c_w.l(h1_init.o)
-    0x080005fc   0x080005fc   0x00000008   Code   RO         5434    .text               c_w.l(libspace.o)
-    0x08000604   0x08000604   0x00000034   Code   RO         5458    .text               c_w.l(h1_extend.o)
-    0x08000638   0x08000638   0x0000000e   Code   RO         5462    .text               c_w.l(defsig_rtmem_outer.o)
-    0x08000646   0x08000646   0x00000002   Code   RO         5473    .text               c_w.l(use_no_semi.o)
-    0x08000648   0x08000648   0x00000000   Code   RO         5475    .text               c_w.l(indicate_semi.o)
-    0x08000648   0x08000648   0x0000004a   Code   RO         5476    .text               c_w.l(sys_stackheap_outer.o)
-    0x08000692   0x08000692   0x00000012   Code   RO         5482    .text               c_w.l(exit.o)
-    0x080006a4   0x080006a4   0x0000000a   Code   RO         5484    .text               c_w.l(defsig_exit.o)
+    0x08000558   0x08000558   0x00000008   Code   RO         5364    .text               c_w.l(rt_heap_descriptor_intlibspace.o)
+    0x08000560   0x08000560   0x00000004   Code   RO         5366    .text               c_w.l(hguard.o)
+    0x08000564   0x08000564   0x0000008a   Code   RO         5368    .text               c_w.l(init_alloc.o)
+    0x080005ee   0x080005ee   0x0000000e   Code   RO         5372    .text               c_w.l(h1_init.o)
+    0x080005fc   0x080005fc   0x00000008   Code   RO         5446    .text               c_w.l(libspace.o)
+    0x08000604   0x08000604   0x00000034   Code   RO         5470    .text               c_w.l(h1_extend.o)
+    0x08000638   0x08000638   0x0000000e   Code   RO         5474    .text               c_w.l(defsig_rtmem_outer.o)
+    0x08000646   0x08000646   0x00000002   Code   RO         5485    .text               c_w.l(use_no_semi.o)
+    0x08000648   0x08000648   0x00000000   Code   RO         5487    .text               c_w.l(indicate_semi.o)
+    0x08000648   0x08000648   0x0000004a   Code   RO         5488    .text               c_w.l(sys_stackheap_outer.o)
+    0x08000692   0x08000692   0x00000012   Code   RO         5494    .text               c_w.l(exit.o)
+    0x080006a4   0x080006a4   0x0000000a   Code   RO         5496    .text               c_w.l(defsig_exit.o)
     0x080006ae   0x080006ae   0x00000002   PAD
-    0x080006b0   0x080006b0   0x00000050   Code   RO         5490    .text               c_w.l(defsig_rtmem_inner.o)
-    0x08000700   0x08000700   0x0000000c   Code   RO         5502    .text               c_w.l(sys_exit.o)
-    0x0800070c   0x0800070c   0x00000032   Code   RO         5512    .text               c_w.l(defsig_general.o)
-    0x0800073e   0x0800073e   0x0000000e   Code   RO         5532    .text               c_w.l(sys_wrch.o)
+    0x080006b0   0x080006b0   0x00000050   Code   RO         5502    .text               c_w.l(defsig_rtmem_inner.o)
+    0x08000700   0x08000700   0x0000000c   Code   RO         5514    .text               c_w.l(sys_exit.o)
+    0x0800070c   0x0800070c   0x00000032   Code   RO         5524    .text               c_w.l(defsig_general.o)
+    0x0800073e   0x0800073e   0x0000000e   Code   RO         5544    .text               c_w.l(sys_wrch.o)
     0x0800074c   0x0800074c   0x0000002c   Code   RO          386    i.BusFault_Handler  stm32f4xx_it.o
     0x08000778   0x08000778   0x0000000c   Code   RO          387    i.DMA1_Stream5_IRQHandler  stm32f4xx_it.o
     0x08000784   0x08000784   0x0000000c   Code   RO          388    i.DMA1_Stream6_IRQHandler  stm32f4xx_it.o
@@ -3104,7 +3111,7 @@ Memory Map of the image
     0x08001658   0x08001658   0x0000006c   Code   RO          568    i.HAL_TIM_Base_Start_IT  stm32f4xx_hal_tim.o
     0x080016c4   0x080016c4   0x00000030   Code   RO          571    i.HAL_TIM_Base_Stop_IT  stm32f4xx_hal_tim.o
     0x080016f4   0x080016f4   0x000000dc   Code   RO          572    i.HAL_TIM_ConfigClockSource  stm32f4xx_hal_tim.o
-    0x080017d0   0x080017d0   0x0000007c   Code   RO         3275    i.HAL_TIM_IC_CaptureCallback  sound.o
+    0x080017d0   0x080017d0   0x0000007c   Code   RO         3287    i.HAL_TIM_IC_CaptureCallback  sound.o
     0x0800184c   0x0800184c   0x00000092   Code   RO          610    i.HAL_TIM_IC_Stop_IT  stm32f4xx_hal_tim.o
     0x080018de   0x080018de   0x00000130   Code   RO          611    i.HAL_TIM_IRQHandler  stm32f4xx_hal_tim.o
     0x08001a0e   0x08001a0e   0x00000002   PAD
@@ -3133,7 +3140,7 @@ Memory Map of the image
     0x0800247c   0x0800247c   0x00000002   Code   RO         2773    i.HAL_UART_TxCpltCallback  stm32f4xx_hal_uart.o
     0x0800247e   0x0800247e   0x00000002   Code   RO         2774    i.HAL_UART_TxHalfCpltCallback  stm32f4xx_hal_uart.o
     0x08002480   0x08002480   0x0000002c   Code   RO          394    i.HardFault_Handler  stm32f4xx_it.o
-    0x080024ac   0x080024ac   0x00000044   Code   RO         3569    i.Kalman_Init       low_fliter.o
+    0x080024ac   0x080024ac   0x00000044   Code   RO         3581    i.Kalman_Init       low_fliter.o
     0x080024f0   0x080024f0   0x0000008c   Code   RO          224    i.MX_DMA_Init       dma.o
     0x0800257c   0x0800257c   0x000000d8   Code   RO          200    i.MX_GPIO_Init      gpio.o
     0x08002654   0x08002654   0x00000034   Code   RO          251    i.MX_TIM10_Init     tim.o
@@ -3149,206 +3156,210 @@ Memory Map of the image
     0x080029f8   0x080029f8   0x00000002   Code   RO          396    i.NMI_Handler       stm32f4xx_it.o
     0x080029fa   0x080029fa   0x00000002   Code   RO          397    i.PendSV_Handler    stm32f4xx_it.o
     0x080029fc   0x080029fc   0x00000002   Code   RO          398    i.SVC_Handler       stm32f4xx_it.o
-    0x080029fe   0x080029fe   0x00000020   Code   RO         3608    i.StandBy           dutsbin.o
-    0x08002a1e   0x08002a1e   0x00000022   Code   RO         3609    i.Start             dutsbin.o
-    0x08002a40   0x08002a40   0x00000004   Code   RO          399    i.SysTick_Handler   stm32f4xx_it.o
-    0x08002a44   0x08002a44   0x00000094   Code   RO           14    i.SystemClock_Config  main.o
-    0x08002ad8   0x08002ad8   0x00000010   Code   RO         3096    i.SystemInit        system_stm32f4xx.o
-    0x08002ae8   0x08002ae8   0x0000000c   Code   RO          400    i.TIM1_BRK_TIM9_IRQHandler  stm32f4xx_it.o
-    0x08002af4   0x08002af4   0x0000000c   Code   RO          401    i.TIM4_IRQHandler   stm32f4xx_it.o
-    0x08002b00   0x08002b00   0x0000000c   Code   RO          402    i.TIM5_IRQHandler   stm32f4xx_it.o
-    0x08002b0c   0x08002b0c   0x000000a4   Code   RO          656    i.TIM_Base_SetConfig  stm32f4xx_hal_tim.o
-    0x08002bb0   0x08002bb0   0x0000001a   Code   RO          657    i.TIM_CCxChannelCmd  stm32f4xx_hal_tim.o
-    0x08002bca   0x08002bca   0x00000014   Code   RO          667    i.TIM_ETR_SetConfig  stm32f4xx_hal_tim.o
-    0x08002bde   0x08002bde   0x00000010   Code   RO          668    i.TIM_ITRx_SetConfig  stm32f4xx_hal_tim.o
-    0x08002bee   0x08002bee   0x00000002   PAD
-    0x08002bf0   0x08002bf0   0x00000050   Code   RO          669    i.TIM_OC1_SetConfig  stm32f4xx_hal_tim.o
-    0x08002c40   0x08002c40   0x00000058   Code   RO          670    i.TIM_OC2_SetConfig  stm32f4xx_hal_tim.o
-    0x08002c98   0x08002c98   0x00000058   Code   RO          671    i.TIM_OC3_SetConfig  stm32f4xx_hal_tim.o
-    0x08002cf0   0x08002cf0   0x00000044   Code   RO          672    i.TIM_OC4_SetConfig  stm32f4xx_hal_tim.o
-    0x08002d34   0x08002d34   0x00000022   Code   RO          674    i.TIM_TI1_ConfigInputStage  stm32f4xx_hal_tim.o
-    0x08002d56   0x08002d56   0x00000024   Code   RO          676    i.TIM_TI2_ConfigInputStage  stm32f4xx_hal_tim.o
-    0x08002d7a   0x08002d7a   0x00000002   PAD
-    0x08002d7c   0x08002d7c   0x00000034   Code   RO         3512    i.TaskProcess       control.o
-    0x08002db0   0x08002db0   0x00000034   Code   RO         3513    i.TaskRemarks       control.o
-    0x08002de4   0x08002de4   0x0000000c   Code   RO         3514    i.Task_Item_init    control.o
-    0x08002df0   0x08002df0   0x00000010   Code   RO         2775    i.UART_DMAAbortOnError  stm32f4xx_hal_uart.o
-    0x08002e00   0x08002e00   0x0000004a   Code   RO         2776    i.UART_DMAError     stm32f4xx_hal_uart.o
-    0x08002e4a   0x08002e4a   0x00000086   Code   RO         2777    i.UART_DMAReceiveCplt  stm32f4xx_hal_uart.o
-    0x08002ed0   0x08002ed0   0x0000001e   Code   RO         2779    i.UART_DMARxHalfCplt  stm32f4xx_hal_uart.o
-    0x08002eee   0x08002eee   0x00000042   Code   RO         2781    i.UART_DMATransmitCplt  stm32f4xx_hal_uart.o
-    0x08002f30   0x08002f30   0x0000000a   Code   RO         2783    i.UART_DMATxHalfCplt  stm32f4xx_hal_uart.o
-    0x08002f3a   0x08002f3a   0x0000004e   Code   RO         2785    i.UART_EndRxTransfer  stm32f4xx_hal_uart.o
-    0x08002f88   0x08002f88   0x0000001c   Code   RO         2786    i.UART_EndTxTransfer  stm32f4xx_hal_uart.o
-    0x08002fa4   0x08002fa4   0x000000c2   Code   RO         2787    i.UART_Receive_IT   stm32f4xx_hal_uart.o
-    0x08003066   0x08003066   0x00000002   PAD
-    0x08003068   0x08003068   0x0000010c   Code   RO         2788    i.UART_SetConfig    stm32f4xx_hal_uart.o
-    0x08003174   0x08003174   0x00000090   Code   RO         2789    i.UART_Start_Receive_DMA  stm32f4xx_hal_uart.o
-    0x08003204   0x08003204   0x00000072   Code   RO         2791    i.UART_WaitOnFlagUntilTimeout  stm32f4xx_hal_uart.o
-    0x08003276   0x08003276   0x00000002   PAD
-    0x08003278   0x08003278   0x00000168   Code   RO          403    i.USART1_IRQHandler  stm32f4xx_it.o
-    0x080033e0   0x080033e0   0x0000006c   Code   RO          404    i.USART2_IRQHandler  stm32f4xx_it.o
-    0x0800344c   0x0800344c   0x00000048   Code   RO          405    i.USART6_IRQHandler  stm32f4xx_it.o
-    0x08003494   0x08003494   0x00000002   Code   RO          406    i.UsageFault_Handler  stm32f4xx_it.o
-    0x08003496   0x08003496   0x00000002   PAD
-    0x08003498   0x08003498   0x0000007c   Code   RO         3925    i.VL53L0X_CheckAndLoadInterruptSettings  vl53l0x_api.o
-    0x08003514   0x08003514   0x0000004c   Code   RO         3926    i.VL53L0X_ClearInterruptMask  vl53l0x_api.o
-    0x08003560   0x08003560   0x0000018c   Code   RO         3927    i.VL53L0X_DataInit  vl53l0x_api.o
-    0x080036ec   0x080036ec   0x00000080   Code   RO         3933    i.VL53L0X_GetDeviceParameters  vl53l0x_api.o
-    0x0800376c   0x0800376c   0x0000001a   Code   RO         3935    i.VL53L0X_GetFractionEnable  vl53l0x_api.o
-    0x08003786   0x08003786   0x00000036   Code   RO         3939    i.VL53L0X_GetInterMeasurementPeriodMilliSeconds  vl53l0x_api.o
-    0x080037bc   0x080037bc   0x00000022   Code   RO         3940    i.VL53L0X_GetInterruptMaskStatus  vl53l0x_api.o
-    0x080037de   0x080037de   0x00000034   Code   RO         3941    i.VL53L0X_GetInterruptThresholds  vl53l0x_api.o
-    0x08003812   0x08003812   0x00000018   Code   RO         3943    i.VL53L0X_GetLimitCheckEnable  vl53l0x_api.o
-    0x0800382a   0x0800382a   0x00000002   PAD
-    0x0800382c   0x0800382c   0x0000007a   Code   RO         3946    i.VL53L0X_GetLimitCheckValue  vl53l0x_api.o
-    0x080038a6   0x080038a6   0x0000003a   Code   RO         3949    i.VL53L0X_GetMeasurementDataReady  vl53l0x_api.o
-    0x080038e0   0x080038e0   0x00000004   Code   RO         3951    i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds  vl53l0x_api.o
-    0x080038e4   0x080038e4   0x00000004   Code   RO         3955    i.VL53L0X_GetOffsetCalibrationDataMicroMeter  vl53l0x_api.o
-    0x080038e8   0x080038e8   0x0000012c   Code   RO         3963    i.VL53L0X_GetRangingMeasurementData  vl53l0x_api.o
-    0x08003a14   0x08003a14   0x00000072   Code   RO         3967    i.VL53L0X_GetSequenceStepEnables  vl53l0x_api.o
-    0x08003a86   0x08003a86   0x00000004   Code   RO         3976    i.VL53L0X_GetVcselPulsePeriod  vl53l0x_api.o
-    0x08003a8a   0x08003a8a   0x0000002c   Code   RO         3978    i.VL53L0X_GetWrapAroundCheckEnable  vl53l0x_api.o
-    0x08003ab6   0x08003ab6   0x0000000a   Code   RO         3979    i.VL53L0X_GetXTalkCompensationEnable  vl53l0x_api.o
-    0x08003ac0   0x08003ac0   0x0000002c   Code   RO         3980    i.VL53L0X_GetXTalkCompensationRateMegaCps  vl53l0x_api.o
-    0x08003aec   0x08003aec   0x00000006   Code   RO         3982    i.VL53L0X_PerformRefCalibration  vl53l0x_api.o
-    0x08003af2   0x08003af2   0x00000004   Code   RO         3983    i.VL53L0X_PerformRefSpadManagement  vl53l0x_api.o
-    0x08003af6   0x08003af6   0x00000022   Code   RO         3985    i.VL53L0X_PerformSingleMeasurement  vl53l0x_api.o
-    0x08003b18   0x08003b18   0x00000034   Code   RO         3986    i.VL53L0X_PerformSingleRangingMeasurement  vl53l0x_api.o
-    0x08003b4c   0x08003b4c   0x00000012   Code   RO         4705    i.VL53L0X_PollingDelay  vl53l0x_platform.o
-    0x08003b5e   0x08003b5e   0x00000016   Code   RO         4706    i.VL53L0X_RdByte    vl53l0x_platform.o
-    0x08003b74   0x08003b74   0x00000016   Code   RO         4707    i.VL53L0X_RdDWord   vl53l0x_platform.o
-    0x08003b8a   0x08003b8a   0x00000016   Code   RO         4708    i.VL53L0X_RdWord    vl53l0x_platform.o
-    0x08003ba0   0x08003ba0   0x0000001e   Code   RO         4709    i.VL53L0X_ReadMulti  vl53l0x_platform.o
-    0x08003bbe   0x08003bbe   0x00000008   Code   RO         3990    i.VL53L0X_SetDeviceAddress  vl53l0x_api.o
-    0x08003bc6   0x08003bc6   0x00000024   Code   RO         3991    i.VL53L0X_SetDeviceMode  vl53l0x_api.o
-    0x08003bea   0x08003bea   0x00000138   Code   RO         3994    i.VL53L0X_SetGpioConfig  vl53l0x_api.o
-    0x08003d22   0x08003d22   0x00000002   PAD
-    0x08003d24   0x08003d24   0x00000082   Code   RO         3999    i.VL53L0X_SetLimitCheckEnable  vl53l0x_api.o
-    0x08003da6   0x08003da6   0x00000050   Code   RO         4000    i.VL53L0X_SetLimitCheckValue  vl53l0x_api.o
-    0x08003df6   0x08003df6   0x00000004   Code   RO         4002    i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds  vl53l0x_api.o
-    0x08003dfa   0x08003dfa   0x000000ae   Code   RO         4009    i.VL53L0X_SetSequenceStepEnable  vl53l0x_api.o
-    0x08003ea8   0x08003ea8   0x00000004   Code   RO         4014    i.VL53L0X_SetVcselPulsePeriod  vl53l0x_api.o
-    0x08003eac   0x08003eac   0x000000d4   Code   RO         4018    i.VL53L0X_StartMeasurement  vl53l0x_api.o
-    0x08003f80   0x08003f80   0x00000174   Code   RO         4019    i.VL53L0X_StaticInit  vl53l0x_api.o
-    0x080040f4   0x080040f4   0x00000042   Code   RO         4710    i.VL53L0X_UpdateByte  vl53l0x_platform.o
-    0x08004136   0x08004136   0x00000016   Code   RO         4711    i.VL53L0X_WrByte    vl53l0x_platform.o
-    0x0800414c   0x0800414c   0x00000016   Code   RO         4713    i.VL53L0X_WrWord    vl53l0x_platform.o
-    0x08004162   0x08004162   0x0000001e   Code   RO         4714    i.VL53L0X_WriteMulti  vl53l0x_platform.o
-    0x08004180   0x08004180   0x000000d8   Code   RO         4918    i.VL53L0X_calc_dmax  vl53l0x_api_core.o
-    0x08004258   0x08004258   0x00000010   Code   RO         4919    i.VL53L0X_calc_macro_period_ps  vl53l0x_api_core.o
-    0x08004268   0x08004268   0x00000228   Code   RO         4920    i.VL53L0X_calc_sigma_estimate  vl53l0x_api_core.o
-    0x08004490   0x08004490   0x00000022   Code   RO         4921    i.VL53L0X_calc_timeout_mclks  vl53l0x_api_core.o
-    0x080044b2   0x080044b2   0x00000022   Code   RO         4922    i.VL53L0X_calc_timeout_us  vl53l0x_api_core.o
-    0x080044d4   0x080044d4   0x0000000c   Code   RO         4923    i.VL53L0X_decode_timeout  vl53l0x_api_core.o
-    0x080044e0   0x080044e0   0x00000008   Code   RO         4924    i.VL53L0X_decode_vcsel_period  vl53l0x_api_core.o
-    0x080044e8   0x080044e8   0x0000004a   Code   RO         4925    i.VL53L0X_device_read_strobe  vl53l0x_api_core.o
-    0x08004532   0x08004532   0x0000001e   Code   RO         4926    i.VL53L0X_encode_timeout  vl53l0x_api_core.o
-    0x08004550   0x08004550   0x0000000a   Code   RO         4927    i.VL53L0X_encode_vcsel_period  vl53l0x_api_core.o
-    0x0800455a   0x0800455a   0x00000528   Code   RO         4928    i.VL53L0X_get_info_from_device  vl53l0x_api_core.o
-    0x08004a82   0x08004a82   0x000000c4   Code   RO         4929    i.VL53L0X_get_measurement_timing_budget_micro_seconds  vl53l0x_api_core.o
-    0x08004b46   0x08004b46   0x00000034   Code   RO         4775    i.VL53L0X_get_offset_calibration_data_micro_meter  vl53l0x_api_calibration.o
-    0x08004b7a   0x08004b7a   0x00000002   PAD
-    0x08004b7c   0x08004b7c   0x000001e6   Code   RO         4930    i.VL53L0X_get_pal_range_status  vl53l0x_api_core.o
-    0x08004d62   0x08004d62   0x0000001c   Code   RO         4931    i.VL53L0X_get_total_signal_rate  vl53l0x_api_core.o
-    0x08004d7e   0x08004d7e   0x0000002e   Code   RO         4932    i.VL53L0X_get_total_xtalk_rate  vl53l0x_api_core.o
-    0x08004dac   0x08004dac   0x00000030   Code   RO         4933    i.VL53L0X_get_vcsel_pulse_period  vl53l0x_api_core.o
-    0x08004ddc   0x08004ddc   0x0000002a   Code   RO         4934    i.VL53L0X_isqrt     vl53l0x_api_core.o
-    0x08004e06   0x08004e06   0x00000002   PAD
-    0x08004e08   0x08004e08   0x000000a4   Code   RO         4935    i.VL53L0X_load_tuning_settings  vl53l0x_api_core.o
-    0x08004eac   0x08004eac   0x00000036   Code   RO         4936    i.VL53L0X_measurement_poll_for_completion  vl53l0x_api_core.o
-    0x08004ee2   0x08004ee2   0x00000074   Code   RO         4779    i.VL53L0X_perform_phase_calibration  vl53l0x_api_calibration.o
-    0x08004f56   0x08004f56   0x00000040   Code   RO         4780    i.VL53L0X_perform_ref_calibration  vl53l0x_api_calibration.o
-    0x08004f96   0x08004f96   0x0000021e   Code   RO         4781    i.VL53L0X_perform_ref_spad_management  vl53l0x_api_calibration.o
-    0x080051b4   0x080051b4   0x00000038   Code   RO         4782    i.VL53L0X_perform_single_ref_calibration  vl53l0x_api_calibration.o
-    0x080051ec   0x080051ec   0x00000074   Code   RO         4783    i.VL53L0X_perform_vhv_calibration  vl53l0x_api_calibration.o
-    0x08005260   0x08005260   0x00000006   Code   RO         4541    i.VL53L0X_read_data  vl53l0x_i2c_platform.o
-    0x08005266   0x08005266   0x0000002c   Code   RO         4542    i.VL53L0X_read_dword  vl53l0x_i2c_platform.o
-    0x08005292   0x08005292   0x00000016   Code   RO         4543    i.VL53L0X_read_multi  vl53l0x_i2c_platform.o
-    0x080052a8   0x080052a8   0x00000066   Code   RO         4544    i.VL53L0X_read_nbyte  vl53l0x_i2c_platform.o
-    0x0800530e   0x0800530e   0x0000001c   Code   RO         4545    i.VL53L0X_read_word  vl53l0x_i2c_platform.o
-    0x0800532a   0x0800532a   0x000000b2   Code   RO         4785    i.VL53L0X_ref_calibration_io  vl53l0x_api_calibration.o
-    0x080053dc   0x080053dc   0x000000c2   Code   RO         4939    i.VL53L0X_set_measurement_timing_budget_micro_seconds  vl53l0x_api_core.o
-    0x0800549e   0x0800549e   0x000000a6   Code   RO         4788    i.VL53L0X_set_reference_spads  vl53l0x_api_calibration.o
-    0x08005544   0x08005544   0x00000220   Code   RO         4940    i.VL53L0X_set_vcsel_pulse_period  vl53l0x_api_core.o
-    0x08005764   0x08005764   0x0000000c   Code   RO         4550    i.VL53L0X_write_data  vl53l0x_i2c_platform.o
-    0x08005770   0x08005770   0x00000016   Code   RO         4552    i.VL53L0X_write_multi  vl53l0x_i2c_platform.o
-    0x08005786   0x08005786   0x00000046   Code   RO         4553    i.VL53L0X_write_nbyte  vl53l0x_i2c_platform.o
-    0x080057cc   0x080057cc   0x00000032   Code   RO         4554    i.VL53L0X_write_word  vl53l0x_i2c_platform.o
-    0x080057fe   0x080057fe   0x00000020   Code   RO         2342    i.__NVIC_SetPriority  stm32f4xx_hal_cortex.o
-    0x0800581e   0x0800581e   0x00000002   PAD
-    0x08005820   0x08005820   0x00000054   Code   RO         3862    i.atk_ms53l0m_iic_ack  atk_ms53l0m_iic.o
-    0x08005874   0x08005874   0x00000068   Code   RO         3863    i.atk_ms53l0m_iic_init  atk_ms53l0m_iic.o
-    0x080058dc   0x080058dc   0x00000040   Code   RO         3864    i.atk_ms53l0m_iic_nack  atk_ms53l0m_iic.o
-    0x0800591c   0x0800591c   0x00000068   Code   RO         3865    i.atk_ms53l0m_iic_read_byte  atk_ms53l0m_iic.o
-    0x08005984   0x08005984   0x00000064   Code   RO         3866    i.atk_ms53l0m_iic_send_byte  atk_ms53l0m_iic.o
-    0x080059e8   0x080059e8   0x0000004c   Code   RO         3867    i.atk_ms53l0m_iic_start  atk_ms53l0m_iic.o
-    0x08005a34   0x08005a34   0x00000040   Code   RO         3868    i.atk_ms53l0m_iic_stop  atk_ms53l0m_iic.o
-    0x08005a74   0x08005a74   0x00000068   Code   RO         3869    i.atk_ms53l0m_iic_wait_ack  atk_ms53l0m_iic.o
-    0x08005adc   0x08005adc   0x00000010   Code   RO         3832    i.atk_ms53l0m_init  atk_ms53l0m.o
-    0x08005aec   0x08005aec   0x00000068   Code   RO         3319    i.buttom_motor_set_angle  motor.o
-    0x08005b54   0x08005b54   0x00000018   Code   RO         3611    i.clear_rubbish_queue  dutsbin.o
-    0x08005b6c   0x08005b6c   0x00000034   Code   RO         3516    i.data_init         control.o
-    0x08005ba0   0x08005ba0   0x00000036   Code   RO         5129    i.delay_ms          delay.o
-    0x08005bd6   0x08005bd6   0x00000002   PAD
-    0x08005bd8   0x08005bd8   0x00000034   Code   RO         5130    i.delay_us          delay.o
-    0x08005c0c   0x08005c0c   0x0000007c   Code   RO         3698    i.demo_config_device  laser.o
-    0x08005c88   0x08005c88   0x000000a8   Code   RO         3612    i.dequeue           dutsbin.o
-    0x08005d30   0x08005d30   0x00000094   Code   RO         4790    i.enable_ref_spads  vl53l0x_api_calibration.o
-    0x08005dc4   0x08005dc4   0x0000002a   Code   RO         4791    i.enable_spad_bit   vl53l0x_api_calibration.o
-    0x08005dee   0x08005dee   0x00000002   PAD
-    0x08005df0   0x08005df0   0x00000088   Code   RO         3613    i.enqueue           dutsbin.o
-    0x08005e78   0x08005e78   0x0000005c   Code   RO         4792    i.get_next_good_spad  vl53l0x_api_calibration.o
-    0x08005ed4   0x08005ed4   0x00000040   Code   RO         3614    i.get_num           dutsbin.o
-    0x08005f14   0x08005f14   0x0000000a   Code   RO         4793    i.get_ref_spad_map  vl53l0x_api_calibration.o
-    0x08005f1e   0x08005f1e   0x000000f2   Code   RO         4941    i.get_sequence_step_timeout  vl53l0x_api_core.o
-    0x08006010   0x08006010   0x00000018   Code   RO         4794    i.is_aperture       vl53l0x_api_calibration.o
-    0x08006028   0x08006028   0x00000058   Code   RO         3699    i.laser_init        laser.o
-    0x08006080   0x08006080   0x00000104   Code   RO         3700    i.laser_run         laser.o
-    0x08006184   0x08006184   0x000000fc   Code   RO           15    i.main              main.o
-    0x08006280   0x08006280   0x00000038   Code   RO         3320    i.motor_enable      motor.o
-    0x080062b8   0x080062b8   0x000000f0   Code   RO         3321    i.motor_setangle    motor.o
-    0x080063a8   0x080063a8   0x000000d8   Code   RO         3322    i.motor_setangle_relatively  motor.o
-    0x08006480   0x08006480   0x00000020   Code   RO         3323    i.motor_setspeed1   motor.o
-    0x080064a0   0x080064a0   0x00000038   Code   RO         3324    i.motor_setspeed2   motor.o
-    0x080064d8   0x080064d8   0x00000018   Code   RO         3325    i.motor_setspeed3   motor.o
-    0x080064f0   0x080064f0   0x0000000c   Code   RO         3326    i.motor_stop1       motor.o
-    0x080064fc   0x080064fc   0x0000000c   Code   RO         3327    i.motor_stop2       motor.o
-    0x08006508   0x08006508   0x000000c8   Code   RO         3615    i.normal            dutsbin.o
-    0x080065d0   0x080065d0   0x00000064   Code   RO         4795    i.perform_ref_signal_measurement  vl53l0x_api_calibration.o
-    0x08006634   0x08006634   0x00000038   Code   RO         4023    i.sequence_step_enabled  vl53l0x_api.o
-    0x0800666c   0x0800666c   0x0000000a   Code   RO         4796    i.set_ref_spad_map  vl53l0x_api_calibration.o
-    0x08006676   0x08006676   0x00000102   Code   RO         4942    i.set_sequence_step_timeout  vl53l0x_api_core.o
-    0x08006778   0x08006778   0x00000054   Code   RO         3134    i.task_laser        task.o
-    0x080067cc   0x080067cc   0x00000170   Code   RO         3135    i.task_oled         task.o
-    0x0800693c   0x0800693c   0x00000028   Code   RO         3136    i.task_run          task.o
-    0x08006964   0x08006964   0x00000002   Code   RO         3137    i.task_sound        task.o
-    0x08006966   0x08006966   0x00000002   PAD
-    0x08006968   0x08006968   0x00000024   Code   RO         3138    i.task_uart         task.o
-    0x0800698c   0x0800698c   0x00000044   Code   RO         3139    i.task_vision       task.o
-    0x080069d0   0x080069d0   0x0000009c   Code   RO         3616    i.warning           dutsbin.o
-    0x08006a6c   0x08006a6c   0x00000062   Code   RO         5324    x$fpl$d2f           fz_wm.l(d2f.o)
-    0x08006ace   0x08006ace   0x00000002   PAD
-    0x08006ad0   0x08006ad0   0x00000150   Code   RO         5326    x$fpl$dadd          fz_wm.l(daddsub_clz.o)
-    0x08006c20   0x08006c20   0x00000018   Code   RO         5421    x$fpl$dcmpinf       fz_wm.l(dcmpi.o)
-    0x08006c38   0x08006c38   0x00000078   Code   RO         5336    x$fpl$deqf          fz_wm.l(deqf.o)
-    0x08006cb0   0x08006cb0   0x00000154   Code   RO         5338    x$fpl$dmul          fz_wm.l(dmul.o)
-    0x08006e04   0x08006e04   0x0000009c   Code   RO         5423    x$fpl$dnaninf       fz_wm.l(dnaninf.o)
-    0x08006ea0   0x08006ea0   0x0000000c   Code   RO         5425    x$fpl$dretinf       fz_wm.l(dretinf.o)
-    0x08006eac   0x08006eac   0x000001d4   Code   RO         5328    x$fpl$dsub          fz_wm.l(daddsub_clz.o)
-    0x08007080   0x08007080   0x00000056   Code   RO         5340    x$fpl$f2d           fz_wm.l(f2d.o)
-    0x080070d6   0x080070d6   0x0000008c   Code   RO         5427    x$fpl$fnaninf       fz_wm.l(fnaninf.o)
-    0x08007162   0x08007162   0x0000000a   Code   RO         5471    x$fpl$fpinit        fz_wm.l(fpinit.o)
-    0x0800716c   0x0800716c   0x0000000a   Code   RO         5429    x$fpl$fretinf       fz_wm.l(fretinf.o)
-    0x08007176   0x08007176   0x00000000   Code   RO         5431    x$fpl$usenofp       fz_wm.l(usenofp.o)
-    0x08007176   0x08007176   0x00000008   Data   RO         2032    .constdata          stm32f4xx_hal_dma.o
-    0x0800717e   0x0800717e   0x00000010   Data   RO         3097    .constdata          system_stm32f4xx.o
-    0x0800718e   0x0800718e   0x00000008   Data   RO         3098    .constdata          system_stm32f4xx.o
-    0x08007196   0x08007196   0x00000002   PAD
-    0x08007198   0x08007198   0x00000020   Data   RO         5560    Region$$Table       anon$$obj.o
+    0x080029fe   0x080029fe   0x00000002   PAD
+    0x08002a00   0x08002a00   0x00000034   Code   RO         3245    i.Servo_SetAngle1   servo.o
+    0x08002a34   0x08002a34   0x00000020   Code   RO         3620    i.StandBy           dutsbin.o
+    0x08002a54   0x08002a54   0x00000022   Code   RO         3621    i.Start             dutsbin.o
+    0x08002a76   0x08002a76   0x00000004   Code   RO          399    i.SysTick_Handler   stm32f4xx_it.o
+    0x08002a7a   0x08002a7a   0x00000002   PAD
+    0x08002a7c   0x08002a7c   0x00000094   Code   RO           14    i.SystemClock_Config  main.o
+    0x08002b10   0x08002b10   0x00000010   Code   RO         3096    i.SystemInit        system_stm32f4xx.o
+    0x08002b20   0x08002b20   0x0000000c   Code   RO          400    i.TIM1_BRK_TIM9_IRQHandler  stm32f4xx_it.o
+    0x08002b2c   0x08002b2c   0x0000000c   Code   RO          401    i.TIM4_IRQHandler   stm32f4xx_it.o
+    0x08002b38   0x08002b38   0x0000000c   Code   RO          402    i.TIM5_IRQHandler   stm32f4xx_it.o
+    0x08002b44   0x08002b44   0x000000a4   Code   RO          656    i.TIM_Base_SetConfig  stm32f4xx_hal_tim.o
+    0x08002be8   0x08002be8   0x0000001a   Code   RO          657    i.TIM_CCxChannelCmd  stm32f4xx_hal_tim.o
+    0x08002c02   0x08002c02   0x00000014   Code   RO          667    i.TIM_ETR_SetConfig  stm32f4xx_hal_tim.o
+    0x08002c16   0x08002c16   0x00000010   Code   RO          668    i.TIM_ITRx_SetConfig  stm32f4xx_hal_tim.o
+    0x08002c26   0x08002c26   0x00000002   PAD
+    0x08002c28   0x08002c28   0x00000050   Code   RO          669    i.TIM_OC1_SetConfig  stm32f4xx_hal_tim.o
+    0x08002c78   0x08002c78   0x00000058   Code   RO          670    i.TIM_OC2_SetConfig  stm32f4xx_hal_tim.o
+    0x08002cd0   0x08002cd0   0x00000058   Code   RO          671    i.TIM_OC3_SetConfig  stm32f4xx_hal_tim.o
+    0x08002d28   0x08002d28   0x00000044   Code   RO          672    i.TIM_OC4_SetConfig  stm32f4xx_hal_tim.o
+    0x08002d6c   0x08002d6c   0x00000022   Code   RO          674    i.TIM_TI1_ConfigInputStage  stm32f4xx_hal_tim.o
+    0x08002d8e   0x08002d8e   0x00000024   Code   RO          676    i.TIM_TI2_ConfigInputStage  stm32f4xx_hal_tim.o
+    0x08002db2   0x08002db2   0x00000002   PAD
+    0x08002db4   0x08002db4   0x00000034   Code   RO         3524    i.TaskProcess       control.o
+    0x08002de8   0x08002de8   0x00000034   Code   RO         3525    i.TaskRemarks       control.o
+    0x08002e1c   0x08002e1c   0x0000000c   Code   RO         3526    i.Task_Item_init    control.o
+    0x08002e28   0x08002e28   0x00000010   Code   RO         2775    i.UART_DMAAbortOnError  stm32f4xx_hal_uart.o
+    0x08002e38   0x08002e38   0x0000004a   Code   RO         2776    i.UART_DMAError     stm32f4xx_hal_uart.o
+    0x08002e82   0x08002e82   0x00000086   Code   RO         2777    i.UART_DMAReceiveCplt  stm32f4xx_hal_uart.o
+    0x08002f08   0x08002f08   0x0000001e   Code   RO         2779    i.UART_DMARxHalfCplt  stm32f4xx_hal_uart.o
+    0x08002f26   0x08002f26   0x00000042   Code   RO         2781    i.UART_DMATransmitCplt  stm32f4xx_hal_uart.o
+    0x08002f68   0x08002f68   0x0000000a   Code   RO         2783    i.UART_DMATxHalfCplt  stm32f4xx_hal_uart.o
+    0x08002f72   0x08002f72   0x0000004e   Code   RO         2785    i.UART_EndRxTransfer  stm32f4xx_hal_uart.o
+    0x08002fc0   0x08002fc0   0x0000001c   Code   RO         2786    i.UART_EndTxTransfer  stm32f4xx_hal_uart.o
+    0x08002fdc   0x08002fdc   0x000000c2   Code   RO         2787    i.UART_Receive_IT   stm32f4xx_hal_uart.o
+    0x0800309e   0x0800309e   0x00000002   PAD
+    0x080030a0   0x080030a0   0x0000010c   Code   RO         2788    i.UART_SetConfig    stm32f4xx_hal_uart.o
+    0x080031ac   0x080031ac   0x00000090   Code   RO         2789    i.UART_Start_Receive_DMA  stm32f4xx_hal_uart.o
+    0x0800323c   0x0800323c   0x00000072   Code   RO         2791    i.UART_WaitOnFlagUntilTimeout  stm32f4xx_hal_uart.o
+    0x080032ae   0x080032ae   0x00000002   PAD
+    0x080032b0   0x080032b0   0x00000168   Code   RO          403    i.USART1_IRQHandler  stm32f4xx_it.o
+    0x08003418   0x08003418   0x0000006c   Code   RO          404    i.USART2_IRQHandler  stm32f4xx_it.o
+    0x08003484   0x08003484   0x00000048   Code   RO          405    i.USART6_IRQHandler  stm32f4xx_it.o
+    0x080034cc   0x080034cc   0x00000002   Code   RO          406    i.UsageFault_Handler  stm32f4xx_it.o
+    0x080034ce   0x080034ce   0x00000002   PAD
+    0x080034d0   0x080034d0   0x0000007c   Code   RO         3937    i.VL53L0X_CheckAndLoadInterruptSettings  vl53l0x_api.o
+    0x0800354c   0x0800354c   0x0000004c   Code   RO         3938    i.VL53L0X_ClearInterruptMask  vl53l0x_api.o
+    0x08003598   0x08003598   0x0000018c   Code   RO         3939    i.VL53L0X_DataInit  vl53l0x_api.o
+    0x08003724   0x08003724   0x00000080   Code   RO         3945    i.VL53L0X_GetDeviceParameters  vl53l0x_api.o
+    0x080037a4   0x080037a4   0x0000001a   Code   RO         3947    i.VL53L0X_GetFractionEnable  vl53l0x_api.o
+    0x080037be   0x080037be   0x00000036   Code   RO         3951    i.VL53L0X_GetInterMeasurementPeriodMilliSeconds  vl53l0x_api.o
+    0x080037f4   0x080037f4   0x00000022   Code   RO         3952    i.VL53L0X_GetInterruptMaskStatus  vl53l0x_api.o
+    0x08003816   0x08003816   0x00000034   Code   RO         3953    i.VL53L0X_GetInterruptThresholds  vl53l0x_api.o
+    0x0800384a   0x0800384a   0x00000018   Code   RO         3955    i.VL53L0X_GetLimitCheckEnable  vl53l0x_api.o
+    0x08003862   0x08003862   0x00000002   PAD
+    0x08003864   0x08003864   0x0000007a   Code   RO         3958    i.VL53L0X_GetLimitCheckValue  vl53l0x_api.o
+    0x080038de   0x080038de   0x0000003a   Code   RO         3961    i.VL53L0X_GetMeasurementDataReady  vl53l0x_api.o
+    0x08003918   0x08003918   0x00000004   Code   RO         3963    i.VL53L0X_GetMeasurementTimingBudgetMicroSeconds  vl53l0x_api.o
+    0x0800391c   0x0800391c   0x00000004   Code   RO         3967    i.VL53L0X_GetOffsetCalibrationDataMicroMeter  vl53l0x_api.o
+    0x08003920   0x08003920   0x0000012c   Code   RO         3975    i.VL53L0X_GetRangingMeasurementData  vl53l0x_api.o
+    0x08003a4c   0x08003a4c   0x00000072   Code   RO         3979    i.VL53L0X_GetSequenceStepEnables  vl53l0x_api.o
+    0x08003abe   0x08003abe   0x00000004   Code   RO         3988    i.VL53L0X_GetVcselPulsePeriod  vl53l0x_api.o
+    0x08003ac2   0x08003ac2   0x0000002c   Code   RO         3990    i.VL53L0X_GetWrapAroundCheckEnable  vl53l0x_api.o
+    0x08003aee   0x08003aee   0x0000000a   Code   RO         3991    i.VL53L0X_GetXTalkCompensationEnable  vl53l0x_api.o
+    0x08003af8   0x08003af8   0x0000002c   Code   RO         3992    i.VL53L0X_GetXTalkCompensationRateMegaCps  vl53l0x_api.o
+    0x08003b24   0x08003b24   0x00000006   Code   RO         3994    i.VL53L0X_PerformRefCalibration  vl53l0x_api.o
+    0x08003b2a   0x08003b2a   0x00000004   Code   RO         3995    i.VL53L0X_PerformRefSpadManagement  vl53l0x_api.o
+    0x08003b2e   0x08003b2e   0x00000022   Code   RO         3997    i.VL53L0X_PerformSingleMeasurement  vl53l0x_api.o
+    0x08003b50   0x08003b50   0x00000034   Code   RO         3998    i.VL53L0X_PerformSingleRangingMeasurement  vl53l0x_api.o
+    0x08003b84   0x08003b84   0x00000012   Code   RO         4717    i.VL53L0X_PollingDelay  vl53l0x_platform.o
+    0x08003b96   0x08003b96   0x00000016   Code   RO         4718    i.VL53L0X_RdByte    vl53l0x_platform.o
+    0x08003bac   0x08003bac   0x00000016   Code   RO         4719    i.VL53L0X_RdDWord   vl53l0x_platform.o
+    0x08003bc2   0x08003bc2   0x00000016   Code   RO         4720    i.VL53L0X_RdWord    vl53l0x_platform.o
+    0x08003bd8   0x08003bd8   0x0000001e   Code   RO         4721    i.VL53L0X_ReadMulti  vl53l0x_platform.o
+    0x08003bf6   0x08003bf6   0x00000008   Code   RO         4002    i.VL53L0X_SetDeviceAddress  vl53l0x_api.o
+    0x08003bfe   0x08003bfe   0x00000024   Code   RO         4003    i.VL53L0X_SetDeviceMode  vl53l0x_api.o
+    0x08003c22   0x08003c22   0x00000138   Code   RO         4006    i.VL53L0X_SetGpioConfig  vl53l0x_api.o
+    0x08003d5a   0x08003d5a   0x00000002   PAD
+    0x08003d5c   0x08003d5c   0x00000082   Code   RO         4011    i.VL53L0X_SetLimitCheckEnable  vl53l0x_api.o
+    0x08003dde   0x08003dde   0x00000050   Code   RO         4012    i.VL53L0X_SetLimitCheckValue  vl53l0x_api.o
+    0x08003e2e   0x08003e2e   0x00000004   Code   RO         4014    i.VL53L0X_SetMeasurementTimingBudgetMicroSeconds  vl53l0x_api.o
+    0x08003e32   0x08003e32   0x000000ae   Code   RO         4021    i.VL53L0X_SetSequenceStepEnable  vl53l0x_api.o
+    0x08003ee0   0x08003ee0   0x00000004   Code   RO         4026    i.VL53L0X_SetVcselPulsePeriod  vl53l0x_api.o
+    0x08003ee4   0x08003ee4   0x000000d4   Code   RO         4030    i.VL53L0X_StartMeasurement  vl53l0x_api.o
+    0x08003fb8   0x08003fb8   0x00000174   Code   RO         4031    i.VL53L0X_StaticInit  vl53l0x_api.o
+    0x0800412c   0x0800412c   0x00000042   Code   RO         4722    i.VL53L0X_UpdateByte  vl53l0x_platform.o
+    0x0800416e   0x0800416e   0x00000016   Code   RO         4723    i.VL53L0X_WrByte    vl53l0x_platform.o
+    0x08004184   0x08004184   0x00000016   Code   RO         4725    i.VL53L0X_WrWord    vl53l0x_platform.o
+    0x0800419a   0x0800419a   0x0000001e   Code   RO         4726    i.VL53L0X_WriteMulti  vl53l0x_platform.o
+    0x080041b8   0x080041b8   0x000000d8   Code   RO         4930    i.VL53L0X_calc_dmax  vl53l0x_api_core.o
+    0x08004290   0x08004290   0x00000010   Code   RO         4931    i.VL53L0X_calc_macro_period_ps  vl53l0x_api_core.o
+    0x080042a0   0x080042a0   0x00000228   Code   RO         4932    i.VL53L0X_calc_sigma_estimate  vl53l0x_api_core.o
+    0x080044c8   0x080044c8   0x00000022   Code   RO         4933    i.VL53L0X_calc_timeout_mclks  vl53l0x_api_core.o
+    0x080044ea   0x080044ea   0x00000022   Code   RO         4934    i.VL53L0X_calc_timeout_us  vl53l0x_api_core.o
+    0x0800450c   0x0800450c   0x0000000c   Code   RO         4935    i.VL53L0X_decode_timeout  vl53l0x_api_core.o
+    0x08004518   0x08004518   0x00000008   Code   RO         4936    i.VL53L0X_decode_vcsel_period  vl53l0x_api_core.o
+    0x08004520   0x08004520   0x0000004a   Code   RO         4937    i.VL53L0X_device_read_strobe  vl53l0x_api_core.o
+    0x0800456a   0x0800456a   0x0000001e   Code   RO         4938    i.VL53L0X_encode_timeout  vl53l0x_api_core.o
+    0x08004588   0x08004588   0x0000000a   Code   RO         4939    i.VL53L0X_encode_vcsel_period  vl53l0x_api_core.o
+    0x08004592   0x08004592   0x00000528   Code   RO         4940    i.VL53L0X_get_info_from_device  vl53l0x_api_core.o
+    0x08004aba   0x08004aba   0x000000c4   Code   RO         4941    i.VL53L0X_get_measurement_timing_budget_micro_seconds  vl53l0x_api_core.o
+    0x08004b7e   0x08004b7e   0x00000034   Code   RO         4787    i.VL53L0X_get_offset_calibration_data_micro_meter  vl53l0x_api_calibration.o
+    0x08004bb2   0x08004bb2   0x00000002   PAD
+    0x08004bb4   0x08004bb4   0x000001e6   Code   RO         4942    i.VL53L0X_get_pal_range_status  vl53l0x_api_core.o
+    0x08004d9a   0x08004d9a   0x0000001c   Code   RO         4943    i.VL53L0X_get_total_signal_rate  vl53l0x_api_core.o
+    0x08004db6   0x08004db6   0x0000002e   Code   RO         4944    i.VL53L0X_get_total_xtalk_rate  vl53l0x_api_core.o
+    0x08004de4   0x08004de4   0x00000030   Code   RO         4945    i.VL53L0X_get_vcsel_pulse_period  vl53l0x_api_core.o
+    0x08004e14   0x08004e14   0x0000002a   Code   RO         4946    i.VL53L0X_isqrt     vl53l0x_api_core.o
+    0x08004e3e   0x08004e3e   0x00000002   PAD
+    0x08004e40   0x08004e40   0x000000a4   Code   RO         4947    i.VL53L0X_load_tuning_settings  vl53l0x_api_core.o
+    0x08004ee4   0x08004ee4   0x00000036   Code   RO         4948    i.VL53L0X_measurement_poll_for_completion  vl53l0x_api_core.o
+    0x08004f1a   0x08004f1a   0x00000074   Code   RO         4791    i.VL53L0X_perform_phase_calibration  vl53l0x_api_calibration.o
+    0x08004f8e   0x08004f8e   0x00000040   Code   RO         4792    i.VL53L0X_perform_ref_calibration  vl53l0x_api_calibration.o
+    0x08004fce   0x08004fce   0x0000021e   Code   RO         4793    i.VL53L0X_perform_ref_spad_management  vl53l0x_api_calibration.o
+    0x080051ec   0x080051ec   0x00000038   Code   RO         4794    i.VL53L0X_perform_single_ref_calibration  vl53l0x_api_calibration.o
+    0x08005224   0x08005224   0x00000074   Code   RO         4795    i.VL53L0X_perform_vhv_calibration  vl53l0x_api_calibration.o
+    0x08005298   0x08005298   0x00000006   Code   RO         4553    i.VL53L0X_read_data  vl53l0x_i2c_platform.o
+    0x0800529e   0x0800529e   0x0000002c   Code   RO         4554    i.VL53L0X_read_dword  vl53l0x_i2c_platform.o
+    0x080052ca   0x080052ca   0x00000016   Code   RO         4555    i.VL53L0X_read_multi  vl53l0x_i2c_platform.o
+    0x080052e0   0x080052e0   0x00000066   Code   RO         4556    i.VL53L0X_read_nbyte  vl53l0x_i2c_platform.o
+    0x08005346   0x08005346   0x0000001c   Code   RO         4557    i.VL53L0X_read_word  vl53l0x_i2c_platform.o
+    0x08005362   0x08005362   0x000000b2   Code   RO         4797    i.VL53L0X_ref_calibration_io  vl53l0x_api_calibration.o
+    0x08005414   0x08005414   0x000000c2   Code   RO         4951    i.VL53L0X_set_measurement_timing_budget_micro_seconds  vl53l0x_api_core.o
+    0x080054d6   0x080054d6   0x000000a6   Code   RO         4800    i.VL53L0X_set_reference_spads  vl53l0x_api_calibration.o
+    0x0800557c   0x0800557c   0x00000220   Code   RO         4952    i.VL53L0X_set_vcsel_pulse_period  vl53l0x_api_core.o
+    0x0800579c   0x0800579c   0x0000000c   Code   RO         4562    i.VL53L0X_write_data  vl53l0x_i2c_platform.o
+    0x080057a8   0x080057a8   0x00000016   Code   RO         4564    i.VL53L0X_write_multi  vl53l0x_i2c_platform.o
+    0x080057be   0x080057be   0x00000046   Code   RO         4565    i.VL53L0X_write_nbyte  vl53l0x_i2c_platform.o
+    0x08005804   0x08005804   0x00000032   Code   RO         4566    i.VL53L0X_write_word  vl53l0x_i2c_platform.o
+    0x08005836   0x08005836   0x00000020   Code   RO         2342    i.__NVIC_SetPriority  stm32f4xx_hal_cortex.o
+    0x08005856   0x08005856   0x00000002   PAD
+    0x08005858   0x08005858   0x00000054   Code   RO         3874    i.atk_ms53l0m_iic_ack  atk_ms53l0m_iic.o
+    0x080058ac   0x080058ac   0x00000068   Code   RO         3875    i.atk_ms53l0m_iic_init  atk_ms53l0m_iic.o
+    0x08005914   0x08005914   0x00000040   Code   RO         3876    i.atk_ms53l0m_iic_nack  atk_ms53l0m_iic.o
+    0x08005954   0x08005954   0x00000068   Code   RO         3877    i.atk_ms53l0m_iic_read_byte  atk_ms53l0m_iic.o
+    0x080059bc   0x080059bc   0x00000064   Code   RO         3878    i.atk_ms53l0m_iic_send_byte  atk_ms53l0m_iic.o
+    0x08005a20   0x08005a20   0x0000004c   Code   RO         3879    i.atk_ms53l0m_iic_start  atk_ms53l0m_iic.o
+    0x08005a6c   0x08005a6c   0x00000040   Code   RO         3880    i.atk_ms53l0m_iic_stop  atk_ms53l0m_iic.o
+    0x08005aac   0x08005aac   0x00000068   Code   RO         3881    i.atk_ms53l0m_iic_wait_ack  atk_ms53l0m_iic.o
+    0x08005b14   0x08005b14   0x00000010   Code   RO         3844    i.atk_ms53l0m_init  atk_ms53l0m.o
+    0x08005b24   0x08005b24   0x00000068   Code   RO         3331    i.buttom_motor_set_angle  motor.o
+    0x08005b8c   0x08005b8c   0x00000018   Code   RO         3623    i.clear_rubbish_queue  dutsbin.o
+    0x08005ba4   0x08005ba4   0x00000034   Code   RO         3528    i.data_init         control.o
+    0x08005bd8   0x08005bd8   0x00000036   Code   RO         5141    i.delay_ms          delay.o
+    0x08005c0e   0x08005c0e   0x00000002   PAD
+    0x08005c10   0x08005c10   0x00000034   Code   RO         5142    i.delay_us          delay.o
+    0x08005c44   0x08005c44   0x0000007c   Code   RO         3710    i.demo_config_device  laser.o
+    0x08005cc0   0x08005cc0   0x000000a8   Code   RO         3624    i.dequeue           dutsbin.o
+    0x08005d68   0x08005d68   0x00000094   Code   RO         4802    i.enable_ref_spads  vl53l0x_api_calibration.o
+    0x08005dfc   0x08005dfc   0x0000002a   Code   RO         4803    i.enable_spad_bit   vl53l0x_api_calibration.o
+    0x08005e26   0x08005e26   0x00000002   PAD
+    0x08005e28   0x08005e28   0x00000088   Code   RO         3625    i.enqueue           dutsbin.o
+    0x08005eb0   0x08005eb0   0x0000005c   Code   RO         4804    i.get_next_good_spad  vl53l0x_api_calibration.o
+    0x08005f0c   0x08005f0c   0x00000040   Code   RO         3626    i.get_num           dutsbin.o
+    0x08005f4c   0x08005f4c   0x0000000a   Code   RO         4805    i.get_ref_spad_map  vl53l0x_api_calibration.o
+    0x08005f56   0x08005f56   0x000000f2   Code   RO         4953    i.get_sequence_step_timeout  vl53l0x_api_core.o
+    0x08006048   0x08006048   0x00000018   Code   RO         4806    i.is_aperture       vl53l0x_api_calibration.o
+    0x08006060   0x08006060   0x00000058   Code   RO         3711    i.laser_init        laser.o
+    0x080060b8   0x080060b8   0x00000104   Code   RO         3712    i.laser_run         laser.o
+    0x080061bc   0x080061bc   0x00000100   Code   RO           15    i.main              main.o
+    0x080062bc   0x080062bc   0x00000038   Code   RO         3332    i.motor_enable      motor.o
+    0x080062f4   0x080062f4   0x000000f0   Code   RO         3333    i.motor_setangle    motor.o
+    0x080063e4   0x080063e4   0x000000d8   Code   RO         3334    i.motor_setangle_relatively  motor.o
+    0x080064bc   0x080064bc   0x00000020   Code   RO         3335    i.motor_setspeed1   motor.o
+    0x080064dc   0x080064dc   0x00000038   Code   RO         3336    i.motor_setspeed2   motor.o
+    0x08006514   0x08006514   0x00000018   Code   RO         3337    i.motor_setspeed3   motor.o
+    0x0800652c   0x0800652c   0x0000000c   Code   RO         3338    i.motor_stop1       motor.o
+    0x08006538   0x08006538   0x0000000c   Code   RO         3339    i.motor_stop2       motor.o
+    0x08006544   0x08006544   0x000000c8   Code   RO         3627    i.normal            dutsbin.o
+    0x0800660c   0x0800660c   0x0000000c   Code   RO         3248    i.open_the_door     servo.o
+    0x08006618   0x08006618   0x00000064   Code   RO         4807    i.perform_ref_signal_measurement  vl53l0x_api_calibration.o
+    0x0800667c   0x0800667c   0x00000038   Code   RO         4035    i.sequence_step_enabled  vl53l0x_api.o
+    0x080066b4   0x080066b4   0x0000000a   Code   RO         4808    i.set_ref_spad_map  vl53l0x_api_calibration.o
+    0x080066be   0x080066be   0x00000102   Code   RO         4954    i.set_sequence_step_timeout  vl53l0x_api_core.o
+    0x080067c0   0x080067c0   0x00000054   Code   RO         3134    i.task_laser        task.o
+    0x08006814   0x08006814   0x00000170   Code   RO         3135    i.task_oled         task.o
+    0x08006984   0x08006984   0x00000028   Code   RO         3136    i.task_run          task.o
+    0x080069ac   0x080069ac   0x00000002   Code   RO         3137    i.task_sound        task.o
+    0x080069ae   0x080069ae   0x00000002   PAD
+    0x080069b0   0x080069b0   0x00000024   Code   RO         3138    i.task_uart         task.o
+    0x080069d4   0x080069d4   0x00000044   Code   RO         3139    i.task_vision       task.o
+    0x08006a18   0x08006a18   0x0000009c   Code   RO         3628    i.warning           dutsbin.o
+    0x08006ab4   0x08006ab4   0x00000062   Code   RO         5336    x$fpl$d2f           fz_wm.l(d2f.o)
+    0x08006b16   0x08006b16   0x00000002   PAD
+    0x08006b18   0x08006b18   0x00000150   Code   RO         5338    x$fpl$dadd          fz_wm.l(daddsub_clz.o)
+    0x08006c68   0x08006c68   0x00000018   Code   RO         5433    x$fpl$dcmpinf       fz_wm.l(dcmpi.o)
+    0x08006c80   0x08006c80   0x00000078   Code   RO         5348    x$fpl$deqf          fz_wm.l(deqf.o)
+    0x08006cf8   0x08006cf8   0x00000154   Code   RO         5350    x$fpl$dmul          fz_wm.l(dmul.o)
+    0x08006e4c   0x08006e4c   0x0000009c   Code   RO         5435    x$fpl$dnaninf       fz_wm.l(dnaninf.o)
+    0x08006ee8   0x08006ee8   0x0000000c   Code   RO         5437    x$fpl$dretinf       fz_wm.l(dretinf.o)
+    0x08006ef4   0x08006ef4   0x000001d4   Code   RO         5340    x$fpl$dsub          fz_wm.l(daddsub_clz.o)
+    0x080070c8   0x080070c8   0x00000056   Code   RO         5352    x$fpl$f2d           fz_wm.l(f2d.o)
+    0x0800711e   0x0800711e   0x0000008c   Code   RO         5439    x$fpl$fnaninf       fz_wm.l(fnaninf.o)
+    0x080071aa   0x080071aa   0x0000000a   Code   RO         5483    x$fpl$fpinit        fz_wm.l(fpinit.o)
+    0x080071b4   0x080071b4   0x0000000a   Code   RO         5441    x$fpl$fretinf       fz_wm.l(fretinf.o)
+    0x080071be   0x080071be   0x00000000   Code   RO         5443    x$fpl$usenofp       fz_wm.l(usenofp.o)
+    0x080071be   0x080071be   0x00000008   Data   RO         2032    .constdata          stm32f4xx_hal_dma.o
+    0x080071c6   0x080071c6   0x00000010   Data   RO         3097    .constdata          system_stm32f4xx.o
+    0x080071d6   0x080071d6   0x00000008   Data   RO         3098    .constdata          system_stm32f4xx.o
+    0x080071de   0x080071de   0x00000002   PAD
+    0x080071e0   0x080071e0   0x00000020   Data   RO         5572    Region$$Table       anon$$obj.o
 
 
-    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x080071b8, Size: 0x00001108, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x000002f8])
+    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08007200, Size: 0x00001108, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x000002f8])
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
@@ -3359,28 +3370,28 @@ Memory Map of the image
     0x20000004   COMPRESSED   0x0000000c   Data   RW         2501    .data               stm32f4xx_hal.o
     0x20000010   COMPRESSED   0x00000004   Data   RW         3099    .data               system_stm32f4xx.o
     0x20000014   COMPRESSED   0x00000018   Data   RW         3140    .data               task.o
-    0x2000002c   COMPRESSED   0x00000024   Data   RW         3279    .data               sound.o
-    0x20000050   COMPRESSED   0x00000024   Data   RW         3518    .data               control.o
-    0x20000074   COMPRESSED   0x00000010   Data   RW         3617    .data               dutsbin.o
-    0x20000084   COMPRESSED   0x00000002   Data   RW         3618    .data               dutsbin.o
-    0x20000086   COMPRESSED   0x00000001   Data   RW         3620    .data               dutsbin.o
+    0x2000002c   COMPRESSED   0x00000024   Data   RW         3291    .data               sound.o
+    0x20000050   COMPRESSED   0x00000024   Data   RW         3530    .data               control.o
+    0x20000074   COMPRESSED   0x00000010   Data   RW         3629    .data               dutsbin.o
+    0x20000084   COMPRESSED   0x00000002   Data   RW         3630    .data               dutsbin.o
+    0x20000086   COMPRESSED   0x00000001   Data   RW         3632    .data               dutsbin.o
     0x20000087   COMPRESSED   0x00000001   PAD
-    0x20000088   COMPRESSED   0x000001b8   Data   RW         3703    .data               laser.o
-    0x20000240   COMPRESSED   0x00000008   Data   RW         3803    .data               fulldetect.o
-    0x20000248   COMPRESSED   0x000002a9   Data   RW         4024    .data               vl53l0x_api.o
+    0x20000088   COMPRESSED   0x000001b8   Data   RW         3715    .data               laser.o
+    0x20000240   COMPRESSED   0x00000008   Data   RW         3815    .data               fulldetect.o
+    0x20000248   COMPRESSED   0x000002a9   Data   RW         4036    .data               vl53l0x_api.o
     0x200004f1   COMPRESSED   0x00000003   PAD
-    0x200004f4   COMPRESSED   0x00000010   Data   RW         4797    .data               vl53l0x_api_calibration.o
-    0x20000504   COMPRESSED   0x00000004   Data   RW         5132    .data               delay.o
+    0x200004f4   COMPRESSED   0x00000010   Data   RW         4809    .data               vl53l0x_api_calibration.o
+    0x20000504   COMPRESSED   0x00000004   Data   RW         5144    .data               delay.o
     0x20000508        -       0x000001b0   Zero   RW          257    .bss                tim.o
     0x200006b8        -       0x00000014   Zero   RW          331    .bss                usart.o
     0x200006cc        -       0x00000014   Zero   RW          332    .bss                usart.o
     0x200006e0        -       0x00000014   Zero   RW          333    .bss                usart.o
     0x200006f4        -       0x00000318   Zero   RW          334    .bss                usart.o
-    0x20000a0c        -       0x00000020   Zero   RW         3278    .bss                sound.o
-    0x20000a2c        -       0x00000048   Zero   RW         3517    .bss                control.o
-    0x20000a74        -       0x00000018   Zero   RW         3572    .bss                low_fliter.o
-    0x20000a8c        -       0x0000001c   Zero   RW         3701    .bss                laser.o
-    0x20000aa8        -       0x00000060   Zero   RW         5435    .bss                c_w.l(libspace.o)
+    0x20000a0c        -       0x00000020   Zero   RW         3290    .bss                sound.o
+    0x20000a2c        -       0x00000048   Zero   RW         3529    .bss                control.o
+    0x20000a74        -       0x00000018   Zero   RW         3584    .bss                low_fliter.o
+    0x20000a8c        -       0x0000001c   Zero   RW         3713    .bss                laser.o
+    0x20000aa8        -       0x00000060   Zero   RW         5447    .bss                c_w.l(libspace.o)
     0x20000b08        -       0x00000200   Zero   RW            2    HEAP                startup_stm32f401xc.o
     0x20000d08        -       0x00000400   Zero   RW            1    STACK               startup_stm32f401xc.o
 
@@ -3402,8 +3413,9 @@ Image component sizes
        216         18          0          0          0       1043   gpio.o
        472         50          0        440         28      20308   laser.o
         68         20          0          0         24       1268   low_fliter.o
-       404         46          0          0          0     419680   main.o
+       408         46          0          0          0     419684   main.o
        752        266          0          0          0       6323   motor.o
+        64         20          0          0          0       1418   servo.o
        124         18          0         36         32       2487   sound.o
         64         26        404          0       1536        840   startup_stm32f401xc.o
        144         24          0         12          0       8893   stm32f4xx_hal.o
@@ -3427,9 +3439,9 @@ Image component sizes
        254          0          0          0          0       8615   vl53l0x_platform.o
 
     ----------------------------------------------------------------------
-     25440       1586        470       1288       2976     703591   Object Totals
+     25512       1606        470       1288       2976     705013   Object Totals
          0          0         32          0          0          0   (incl. Generated)
-        34          0          2          5          0          0   (incl. Padding)
+        38          0          2          5          0          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
@@ -3506,15 +3518,15 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     28642       1712        470       1288       3072     680915   Grand Totals
-     28642       1712        470        760       3072     680915   ELF Image Totals (compressed)
-     28642       1712        470        760          0          0   ROM Totals
+     28714       1732        470       1288       3072     682337   Grand Totals
+     28714       1732        470        760       3072     682337   ELF Image Totals (compressed)
+     28714       1732        470        760          0          0   ROM Totals
 
 ==============================================================================
 
-    Total RO  Size (Code + RO Data)                29112 (  28.43kB)
+    Total RO  Size (Code + RO Data)                29184 (  28.50kB)
     Total RW  Size (RW Data + ZI Data)              4360 (   4.26kB)
-    Total ROM Size (Code + RO Data + RW Data)      29872 (  29.17kB)
+    Total ROM Size (Code + RO Data + RW Data)      29944 (  29.24kB)
 
 ==============================================================================
 

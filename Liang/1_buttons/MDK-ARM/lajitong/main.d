@@ -47,3 +47,4 @@ lajitong\main.o: ../hardware/laser.h
 lajitong\main.o: ../hardware/delay.h
 lajitong\main.o: ../hardware/period.h
 lajitong\main.o: ../hardware/init.h
+lajitong\main.o: ../hardware/servo.h

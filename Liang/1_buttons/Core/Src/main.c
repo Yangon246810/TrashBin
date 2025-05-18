@@ -36,6 +36,7 @@
 #include "low_fliter.h"
 #include "period.h"
 #include "init.h"
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -160,10 +161,10 @@ int main(void)
 	motor_setspeed3(500);
 	motor_enable();
 	HAL_TIM_Base_Start_IT(&htim9);
-	
+	open_the_door();
   while (1)
   {
-		
+		Servo_SetAngle2(90);
 		TaskProcess();
 				
 		

@@ -40,3 +40,4 @@ lajitong\stm32f4xx_it.o: ../hardware/dutsbin.h
 lajitong\stm32f4xx_it.o: D:\C51\ARM\ARMCC\Bin\..\include\stdbool.h
 lajitong\stm32f4xx_it.o: ../hardware/task.h
 lajitong\stm32f4xx_it.o: ../hardware/motor.h
+lajitong\stm32f4xx_it.o: ../hardware/servo.h

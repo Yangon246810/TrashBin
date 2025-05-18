@@ -16,3 +16,16 @@ void Servo_SetAngle2(float Angle)
 			
 		__HAL_TIM_SET_COMPARE(&htim4,TIM_CHANNEL_2,Angle / 180 * 2000 + 500);
 }
+
+
+void close_the_door(void)
+{
+	
+	Servo_SetAngle1(90);
+	
+}
+
+void open_the_door(void)
+{
+	Servo_SetAngle1(40);
+}

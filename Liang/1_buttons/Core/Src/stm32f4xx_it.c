@@ -30,6 +30,7 @@
 #include <stdbool.h>
 #include "task.h"
 #include "motor.h"
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -305,6 +306,7 @@ void USART1_IRQHandler(void)
 										{now_mode=1;}
 										 break;																				//正常									 
 						case 'f':now_mode=0;
+										 close_the_door();
 										 break;																	//模式完成									
 						case 'r':HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);	
 										 clear_rubbish_queue(&head);

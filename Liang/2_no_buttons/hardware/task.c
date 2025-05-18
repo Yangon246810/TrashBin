@@ -21,8 +21,8 @@
 // A8-----trig1
 
 // 舵机（电机）：
-// B7-----TIM4_CH1
-// B6-----TIM4_CH2
+// B7-----TIM4_CH2
+// B6-----TIM4_CH1
 
 // 电机：
 // A5-----TIM2_CH1，motor1
@@ -55,7 +55,7 @@
 // B10---SDA(绿色)
 
 // 收到信号，第一个电机停止，一段时间之后再运行
-#define   putter_period					25//20																		// 推杆运行时间，单位为秒
+#define   putter_period					3//20																		// 推杆运行时间，单位为秒
 
 
 int now=0;																														// 记录当前垃圾桶的位置	
@@ -146,28 +146,36 @@ void task_oled(void)
 		putter_count++;
 		motor_stop1();																																	// 两个电机都停止工作
 		motor_stop2();
-		HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
-		int i=21474847;
-		i=i;
-		while(i)
-		{i--;}
-		HAL_TIM_Base_Start_IT(&htim9);
+		
 		if(putter_count==1)
 		{HAL_UART_Transmit(&huart1, (uint8_t *)"m",1, HAL_MAX_DELAY);
+			HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
+			int i=21474847;
+			i=i*2;
+			while(i)
+			{i--;}
+			HAL_TIM_Base_Start_IT(&htim9);
 			
 		
 //		motor_setangle_relatively(now,Other);																					//这个调用表示压缩的始终是可回收垃圾
-		buttom_motor_set_angle(2);																											//转到压缩杆正下方
+			buttom_motor_set_angle(2);																											//转到压缩杆正下方
 			
-			HAL_Delay(500);//这里写延时等待和垃圾桶相对位置调整
+			//这里写延时等待和垃圾桶相对位置调整
 			now-=90;														//当前桶位变化
 			if(now<0)
 			now=270;
 			detstate=1;													//标志位转换
 			
-		HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);
+			motor_stop2();
+			HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
+			i=i*3;
+			while(i)
+			{i--;}
+			HAL_TIM_Base_Start_IT(&htim9);
+			
+		HAL_UART_Transmit(&huart2, (uint8_t *)"p",1, HAL_MAX_DELAY);
 		}									// 满载发m
-		
+
 //		return;
 		if(putter_count<putter_period*1000/task_oled_period)														// 一个伸周期，推杆伸
 		{	
@@ -242,8 +250,8 @@ void task_vision(void)
 		if(now_mode==1||now_mode==2)
 		{return;}
 		det_cnt++;
-		HAL_UART_Transmit(&huart2, (uint8_t *)"in laser\n",sizeof("in laser\n"), HAL_MAX_DELAY);
-		if(det_cnt==5*250/task_vision_period)
+		HAL_UART_Transmit(&huart2, (uint8_t *)"no in laser\n",sizeof("no in laser\n"), HAL_MAX_DELAY);
+		if(det_cnt==5*250/task_vision_period)//闲置5秒后进入满载检测
 		{
 			det_state=1;
 			now_mode=3;
