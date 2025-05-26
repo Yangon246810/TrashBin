@@ -36,6 +36,7 @@
 #include "low_fliter.h"
 #include "period.h"
 #include "init.h"
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/

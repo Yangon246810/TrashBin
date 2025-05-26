@@ -137,7 +137,7 @@ void task_uart(void)
 // 这个任务实现电动推杆的功能
 void task_oled(void)
 {
-	
+	int i=21474847;
 	// 检测到满载：tim9停止计时，所有工作停止，压缩机运动，运动完成后再继续工作	
 	// 这里要加上把当前垃圾桶移到推杆下方的代码
 	// 
@@ -150,7 +150,7 @@ void task_oled(void)
 		if(putter_count==1)
 		{HAL_UART_Transmit(&huart1, (uint8_t *)"m",1, HAL_MAX_DELAY);
 			HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
-			int i=21474847;
+			
 			i=i*2;
 			while(i)
 			{i--;}
@@ -177,6 +177,8 @@ void task_oled(void)
 		}									// 满载发m
 
 //		return;
+		
+	
 		if(putter_count<putter_period*1000/task_oled_period)														// 一个伸周期，推杆伸
 		{	
 			if(putter_count==1)

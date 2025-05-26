@@ -1,20 +1,21 @@
 idx,name,
 0,battery,电池
-1,medicine,�?
-2,plastic,塑料�?
-3,metal,金属�?
+1,medicine, ?
+2,plastic,塑料 ?
+3,metal,金属 ?
 4,potato,土豆
-5,carrot,胡萝�?
-6,daikon,白萝�?
+5,carrot,胡萝 ?
+6,daikon,白萝 ?
 7,brick,砖头
-8,cobblestone,鹅卵�?
+8,cobblestone,鹅卵 ?
 9,cup,纸杯
 10,ceramic,瓷片
-11,drug_package,�?�?
-12,carton,�?�?
+11,drug_package, ? ?
+12,carton, ? ?
 13,timber,木料
 14,glass,玻璃
-15,plastic bag,塑料�?
+15,plastic bag,塑料 ?
 16,tissue,纸巾
 17,vegetable,菜叶
-18，Paperbark，纸�?
+18，Paperbark，纸皮
+19，paper，废纸
