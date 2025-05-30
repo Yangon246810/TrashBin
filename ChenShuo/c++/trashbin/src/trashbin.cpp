@@ -102,8 +102,9 @@ void TrashBin::fetchImg()
         temp->isProcessed = false;
         temp->isDecided = false;
         std::unique_lock<std::shared_mutex> lock(frameListMutex);
-        frameList.append(temp);
+        frameList.push_back(*temp);
         lock.unlock();
+
         frame_idx++;
 #ifndef TRASHBIN_NDEBUG
         auto end = std::chrono::high_resolution_clock::now();
@@ -111,7 +112,7 @@ void TrashBin::fetchImg()
         CAMERA_INFO("采集帧" + std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
 #endif
         lock.lock();
-        while (frameList.getTail()->idx - frameList.getHead()->idx >= 3)
+        while (frameList.back().idx - frameList.front().idx >= 3)
         {
             lock.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -133,7 +134,6 @@ void TrashBin::classify(const std::string &EngineSavePath,
     constexpr const char *inputName = "images";
     constexpr const char *outputName = "output0";
     Classifier classifier = Classifier(inputName, outputName, RawW, RawH, EngineSavePath, ClassSavePath);
-    Frame *processed_frame;
 #ifndef TRASHBIN_NDEBUG
     std::cout << "分类器：启动" << std::endl;
 #endif
@@ -143,14 +143,12 @@ void TrashBin::classify(const std::string &EngineSavePath,
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
     // 获取首帧有效帧
+    std::shared_lock<std::shared_mutex> lock(frameListMutex, std::defer_lock);
     while (isRun.load(std::memory_order_acquire))
     {
-        std::shared_lock<std::shared_mutex> lock(frameListMutex);
-        if (frameList.getHead())
+        lock.lock();
+        if (!frameList.empty())
         {
-            processed_frame = frameList.getHead();
-            lock.unlock();
-            assert(processed_frame->idx == 0 && "分类器：获取的首个有效帧不是第一帧");
 #ifndef TRASHBIN_NDEBUG
             std::cout << "分类器：获取第一帧有效帧" << std::endl;
 #endif
@@ -159,6 +157,10 @@ void TrashBin::classify(const std::string &EngineSavePath,
         lock.unlock();
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
+    auto processed_frame = frameList.begin();
+    lock.unlock();
+    assert(processed_frame->idx == 0 && "分类器：获取的首个有效帧不是第一帧");
+
     while (isRun.load(std::memory_order_acquire))
     {
 #ifndef TRASHBIN_NDEBUG
@@ -170,6 +172,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
                                          { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea; }),
                           raw_results.end());
+        std::unique_lock<std::shared_mutex> lock(frameListMutex);
         cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
 #ifndef TRASHBIN_NDEBUG
         classifier.drawResults(raw_results, processed_frame->img);
@@ -177,7 +180,6 @@ void TrashBin::classify(const std::string &EngineSavePath,
         // sort方便后面匹配用，降序排序
         std::sort(raw_results.begin(), raw_results.end(), [](Classifier::Result a, Classifier::Result b)
                   { return a.x > b.x; });
-        std::unique_lock<std::shared_mutex> lock(frameListMutex);
         processed_frame->isProcessed = true;
         processed_frame->results = raw_results;
         lock.unlock();
@@ -235,9 +237,9 @@ void TrashBin::classify(const std::string &EngineSavePath,
         {
             std::shared_lock<std::shared_mutex> lock(frameListMutex);
             // 直到出现下一帧有效帧，跳出循环
-            if (processed_frame->nextFrame)
+            if (std::next(processed_frame) != frameList.end())
             {
-                processed_frame = processed_frame->nextFrame;
+                ++processed_frame;
                 lock.unlock();
                 break;
             }
@@ -250,7 +252,6 @@ void TrashBin::classify(const std::string &EngineSavePath,
 
 void TrashBin::match()
 {
-    Frame *processed_frame;
 #ifndef TRASHBIN_NDEBUG
     std::cout << "匹配器：启动" << std::endl;
 #endif
@@ -258,25 +259,27 @@ void TrashBin::match()
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
+    std::shared_lock<std::shared_mutex> lock(frameListMutex, std::defer_lock);
     // 获得第一个有效且已分类处理的帧
     while (isRun.load(std::memory_order_acquire))
     {
-        std::shared_lock<std::shared_mutex> lock(frameListMutex);
-        if (frameList.getHead())
+        lock.lock();
+        if (!frameList.empty())
         {
-            if (frameList.getHead()->isProcessed)
+            if (frameList.front().isProcessed)
             {
-                processed_frame = frameList.getHead();
-                lock.unlock();
-                break;
+
 #ifndef TRASHBIN_NDEBUG
                 std::cout << "匹配器：获取第一帧有效帧" << std::endl;
 #endif
+                break;
             }
         }
         lock.unlock();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
+    auto processed_frame = frameList.begin();
+    lock.unlock();
     while (isRun.load(std::memory_order_acquire))
     {
 #ifndef TRASHBIN_NDEBUG
@@ -290,7 +293,7 @@ void TrashBin::match()
             std::cout << "匹配器：帧" << processed_frame->idx << "匹配垃圾中" << std::endl;
 #endif
             // 如果垃圾链表为空：初始化
-            if (!trashList.getTail())
+            if (trashList.empty())
             {
                 for (auto result : processed_frame->results)
                 {
@@ -305,9 +308,9 @@ void TrashBin::match()
                     temp->sentFinish = false;
                     temp->isUpdate = true;
                     temp->lostNum = 0;
-                    temp->idx = trashList.getTail() ? trashList.getTail()->idx + 1 : 0;
+                    temp->idx = trashList.empty() ? trashList.back().idx + 1 : 0;
                     std::unique_lock<std::shared_mutex> lock(frameListMutex);
-                    trashList.append(temp);
+                    trashList.push_back(*temp);
                     lock.unlock();
 #ifndef TRASHBIN_NDEBUG
                     std::cout << "初始化垃圾链表，匹配器：新增一个垃圾 序号 " << temp->idx << " 类别 " << temp->c << std::endl;
@@ -317,7 +320,6 @@ void TrashBin::match()
             // 如果不为空：直接配对，降序排序，所以先排已经在队列内的，再排没在队列内的
             else
             {
-                Trash *to_match_trash;
                 for (auto result : processed_frame->results)
                 {
                     // // 过滤掉太靠后的垃圾
@@ -325,12 +327,10 @@ void TrashBin::match()
                     if (result.y > 600 || result.x + result.w / 2 > 650)
                         continue;
                     // 重新置零
-                    std::shared_lock<std::shared_mutex> lock(trashListMutex);
-                    to_match_trash = trashList.getTail();
-                    lock.unlock();
                     bool is_matched = false;
+                    std::unique_lock<std::shared_mutex> lock(trashListMutex);
                     // 轮询到已经没有上一项，如果找到匹配项
-                    while (to_match_trash)
+                    for (auto to_match_trash = trashList.rbegin(); to_match_trash != trashList.rend(); ++to_match_trash)
                     {
                         // 没有消失也没有更新
                         if (!to_match_trash->isUpdate && !to_match_trash->isLost)
@@ -353,13 +353,12 @@ void TrashBin::match()
                                 to_match_trash->isUpdate = true;
                                 to_match_trash->isLost = false;
                                 to_match_trash->lostNum = 0;
-                                to_match_trash = to_match_trash->lastTrash;
                                 is_matched = true;
                                 break;
                             }
                         }
-                        to_match_trash = to_match_trash->lastTrash;
                     }
+                    lock.unlock();
                     // 如果找不到匹配项
                     if (!is_matched)
                     {
@@ -374,9 +373,9 @@ void TrashBin::match()
                         temp->isUpdate = true;
                         temp->lostNum = 0;
                         temp->result.push_back(result);
-                        std::unique_lock<std::shared_mutex> lock(trashListMutex);
-                        temp->idx = trashList.getTail()->idx + 1;
-                        trashList.append(temp);
+                        lock.lock();
+                        temp->idx = trashList.back().idx + 1;
+                        trashList.push_back(*temp);
                         lock.unlock();
 #ifndef TRASHBIN_NDEBUG
                         std::cout << "匹配器：帧" << processed_frame->idx << "找不到匹配项，新增一个垃圾 序号 " << temp->idx << " 类别 " << temp->c << std::endl;
@@ -394,8 +393,7 @@ void TrashBin::match()
         // ————————————————————————————————————————————决策————————————————————————————————————————————
         // 垃圾链表
         std::unique_lock<std::shared_mutex> lock1(trashListMutex);
-        Trash *to_decide_trash = trashList.getHead();
-        while (to_decide_trash)
+        for (auto to_decide_trash = trashList.begin(); to_decide_trash != trashList.end(); ++to_decide_trash)
         {
             // 有更新的
             if (to_decide_trash->isUpdate)
@@ -462,14 +460,11 @@ void TrashBin::match()
             {
                 to_decide_trash->isVanish = true;
             }
-            // 下一个
-            to_decide_trash = to_decide_trash->nextTrash;
         }
         lock1.unlock();
         // 帧链表
         std::unique_lock<std::shared_mutex> lock2(frameListMutex);
-        Frame *to_decide_frame = frameList.getHead();
-        while (to_decide_frame)
+        for (auto to_decide_frame = frameList.begin(); to_decide_frame != frameList.end(); ++to_decide_frame)
         {
             if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
             {
@@ -477,20 +472,20 @@ void TrashBin::match()
 #ifndef TRASHBIN_NDEBUG
                 std::cout << "匹配、决策删除:" + std::to_string(to_decide_frame->idx) << std::endl;
 #endif
-                frameList.pop();
-                to_decide_frame = frameList.getHead();
+                frameList.pop_front();
+                to_decide_frame = frameList.erase(to_decide_frame);
                 continue;
             }
             else
             {
                 // 如果没有下一有效且已分类处理的帧，卡死，1ms检查一次
-                if (processed_frame->nextFrame)
+                if (std::next(processed_frame) != frameList.end())
                 {
-                    if (processed_frame->nextFrame->isProcessed)
+                    if (std::next(processed_frame)->isProcessed)
                     {
                         // 防止决策器删掉在决策的图片导致指针悬挂
                         processed_frame->isDecided = true;
-                        processed_frame = processed_frame->nextFrame;
+                        ++processed_frame;
                         lock2.unlock();
                         break;
                     }
@@ -516,9 +511,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     } while (!serial.init(TtyName, BaudRate));
-    char receive[2];
+    char receive[1];
     Trash *finished_trash;
-    Trash *sent_trash;
     int send_num = 0;
 #ifndef TRASHBIN_NDEBUG
     SERIAL_INFO("串口：启动");
@@ -529,28 +523,30 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
-    serial.blockSend(READY, 1, std::chrono::milliseconds(1000));
+    char send_data = READY;
+    serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
     isRun.store(true, std::memory_order_release);
     while (isRun.load(std::memory_order_acquire))
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         // 读
         serial.receiveData(receive, 1);
-        if (std::string(receive) == STOP)
+
+        if (!memcmp(receive, &STOP, 1))
         {
             memset(receive, 0, sizeof(receive));
             SERIAL_INFO("收到：暂停");
             isRun.store(false, std::memory_order_release);
             break;
         }
-        if (std::string(receive) == FULLYLOADED)
+        if (!memcmp(receive, &FULLYLOADED, 1))
         {
             memset(receive, 0, sizeof(receive));
             SERIAL_INFO("收到：满载");
             isFull.store(true, std::memory_order_release);
             continue;
         }
-        if (std::string(receive) == UNLOADED)
+        if (!memcmp(receive, &UNLOADED, 1))
         {
             memset(receive, 0, sizeof(receive));
             SERIAL_INFO("收到：空载");
@@ -561,7 +557,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         if (mode.load(std::memory_order_acquire) == 2 && lastMode.load(std::memory_order_acquire) != 2)
         {
             SERIAL_INFO("发送：多垃圾");
-            bool ret = serial.blockSend(WARNING, 1, std::chrono::milliseconds(1000));
+            char send_data = WARNING;
+            bool ret = serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("多垃圾回传成功！");
@@ -575,7 +572,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         else if (mode.load(std::memory_order_acquire) == 1 && lastMode.load(std::memory_order_acquire) != 1)
         {
             SERIAL_INFO("发送：单垃圾");
-            bool ret = serial.blockSend(SINGLE, 1, std::chrono::milliseconds(1000));
+            char send_data = SINGLE;
+            bool ret = serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("单垃圾回传成功！");
@@ -589,7 +587,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         else if (mode.load(std::memory_order_acquire) == 0 && lastMode.load(std::memory_order_acquire) != 0)
         {
             SERIAL_INFO("发送：返回初始状态");
-            bool ret = serial.blockSend(FINISH, 1, std::chrono::milliseconds(1000));
+            char send_data = FINISH;
+            bool ret = serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("初始状态回传成功！");
@@ -601,12 +600,11 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
             lastMode.store(mode.load(std::memory_order_acquire), std::memory_order_release);
         }
         std::unique_lock<std::shared_mutex> lock(trashListMutex);
-        sent_trash = trashList.getHead();
-        while (sent_trash)
+        for (auto sent_trash = trashList.begin(); sent_trash != trashList.end(); ++sent_trash)
         {
             if (sent_trash->isFinish && !sent_trash->sentFinish)
             {
-                if (serial.blockSend(std::to_string(sent_trash->sendIdx).c_str(), std::to_string(sent_trash->sendIdx).size(), std::chrono::milliseconds(500)))
+                if (serial.blockSendStr(std::to_string(sent_trash->sendIdx).c_str(), std::to_string(sent_trash->sendIdx).size(), std::chrono::milliseconds(500)))
                 {
                     sent_trash->sentFinish = true;
                     continue;
@@ -615,23 +613,23 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
             // 能发还没发的
             if (sent_trash->canSend && !sent_trash->isSend)
             {
-                char ret[2];
+                char ret[1];
                 SERIAL_INFO("串口：发送垃圾 序号 " + std::to_string(sent_trash->idx) + " 类别 " + std::to_string(sent_trash->c));
                 switch (sent_trash->c)
                 {
                 case 0:
                 case 1:
                 case 12:
-                    serial.sendData(HARMFUL, 1);
+                    serial.sendData(&HARMFUL, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     }
-                    SERIAL_INFO("收到回传" + std::string(ret));
+                    SERIAL_INFO("收到回传" + std::string(ret, 1));
                     if (strcmp(ret, HARMFUL))
-                        serial.blockSend(ERROR, 1, std::chrono::milliseconds(1000));
+                        serial.blockSendStr(ERROR, 1, std::chrono::milliseconds(1000));
                     else
 #endif
                     {
@@ -643,16 +641,16 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 4:
                 case 5:
                 case 6:
-                    serial.sendData(KITCHEN, 1);
+                    serial.sendData(&KITCHEN, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     }
-                    SERIAL_INFO("收到回传" + std::string(ret));
+                    SERIAL_INFO("收到回传" + std::string(ret, 1));
                     if (strcmp(ret, KITCHEN))
-                        serial.blockSend(ERROR, 1, std::chrono::milliseconds(1000));
+                        serial.blockSendStr(ERROR, 1, std::chrono::milliseconds(1000));
                     else
 #endif
                     {
@@ -664,16 +662,16 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 7:
                 case 8:
                 case 10:
-                    serial.sendData(OTHER, 1);
+                    serial.sendData(&OTHER, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     }
-                    SERIAL_INFO("收到回传" + std::string(ret));
+                    SERIAL_INFO("收到回传" + std::string(ret, 1));
                     if (strcmp(ret, OTHER))
-                        serial.blockSend(ERROR, 1, std::chrono::milliseconds(1000));
+                        serial.blockSendStr(ERROR, 1, std::chrono::milliseconds(1000));
                     else
 #endif
                     {
@@ -686,16 +684,16 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 3:
                 case 9:
                 case 11:
-                    serial.sendData(RECYCLABLE, 1);
+                    serial.sendData(&RECYCLABLE, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     }
-                    SERIAL_INFO("收到回传" + std::string(ret));
+                    SERIAL_INFO("收到回传" + std::string(ret, 1));
                     if (strcmp(ret, RECYCLABLE))
-                        serial.blockSend(ERROR, 1, std::chrono::milliseconds(1000));
+                        serial.blockSendStr(ERROR, 1, std::chrono::milliseconds(1000));
                     else
 #endif
                     {
@@ -708,13 +706,12 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                     break;
                 }
             }
+#ifndef TRASHBIN_NDEBUG
             else
             {
-                sent_trash = sent_trash->nextTrash;
-#ifndef TRASHBIN_NDEBUG
                 SERIAL_INFO("串口：检测不到可发送的垃圾");
-#endif
             }
+#endif
         }
         lock.unlock();
     }
@@ -780,78 +777,89 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                                  cv::Scalar(0, 255, 255), thickness, linestyle, true);
                 cv::imshow("display", frame);
                 cv::waitKey(int(1000.f / fps));
-                Frame *delete_frame;
-                std::shared_lock<std::shared_mutex> lock1(frameListMutex);
-                delete_frame = frameList.getHead();
-                lock1.unlock();
-                while (delete_frame)
+                std::shared_lock<std::shared_mutex> lock1(frameListMutex, std::defer_lock);
+                // 确保获得有效尾帧
+                while (frameList.empty())
+                {
+                    lock1.unlock();
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                    lock1.lock();
+                }
+                for (auto discarded_frame = frameList.rbegin(); discarded_frame != frameList.rend(); ++discarded_frame)
                 {
                     // 获得最后的已处理帧
-                    if (delete_frame->isProcessed)
+                    if (discarded_frame->isProcessed)
                     {
-                        std::unique_lock<std::shared_mutex> lock1(frameListMutex);
-                        // 确保前面全部置了isDisplayed
-                        while (delete_frame)
+                        // 确保前面全部置了isDisplayed，但自身先不置，以免第二次取还是只有这一帧已处理，又需要再取这一帧显示（在待机模式虽然不会，但也姑且这么写）
+                        // 确保不是第一帧（有上一帧）
+                        if (std::next(discarded_frame) != frameList.rend())
                         {
-                            delete_frame->isDisplayed = true;
-                            delete_frame = delete_frame->lastFrame;
+                            // 跳过这一帧
+                            discarded_frame = std::next(discarded_frame);
+                            while (!discarded_frame->isDisplayed)
+                            {
+                                discarded_frame->isDisplayed = true;
+                                discarded_frame = std::next(discarded_frame);
+                                if (discarded_frame == frameList.rend())
+                                    break;
+                            }
                         }
-                        lock1.unlock();
                         break;
                     }
-                    delete_frame = delete_frame->lastFrame;
                 }
+                lock1.unlock();
             }
         }
         else
         {
+            Frame *displaying_frame = new Frame();
             cv::Mat raw_img;
-            Frame *displaying_frame;
             int displaying_idx = 0;
-            std::shared_lock<std::shared_mutex> lock1(frameListMutex);
-            displaying_frame = frameList.getTail();
-            lock1.unlock();
+            std::shared_lock<std::shared_mutex> lock1(frameListMutex, std::defer_lock);
             // 确保获得有效尾帧
-            while (!displaying_frame)
+            while (frameList.empty())
             {
+                lock1.unlock();
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 lock1.lock();
-                displaying_frame = frameList.getTail();
-                lock1.unlock();
             }
-            while (displaying_frame)
+            for (auto discarded_frame = frameList.rbegin(); discarded_frame != frameList.rend(); ++discarded_frame)
             {
                 // 获得最后的已处理帧
-                if (displaying_frame->isProcessed)
+                if (discarded_frame->isProcessed)
                 {
-                    raw_img = displaying_frame->img;
-                    displaying_idx = displaying_frame->idx;
-                    std::unique_lock<std::shared_mutex> lock1(frameListMutex);
+                    displaying_frame = &(*discarded_frame);
+                    raw_img = discarded_frame->img;
+                    displaying_idx = discarded_frame->idx;
+
                     // 确保前面全部置了isDisplayed，但自身先不置，以免第二次取还是只有这一帧已处理，又需要再取这一帧显示
-                    if (displaying_frame->lastFrame)
+                    // 确保不是第一帧（有上一帧）
+                    if (std::next(discarded_frame) != frameList.rend())
                     {
-                        displaying_frame = displaying_frame->lastFrame;
-                        while (displaying_frame)
+                        // 跳过这一帧
+                        discarded_frame = std::next(discarded_frame);
+                        while (!discarded_frame->isDisplayed)
                         {
-                            displaying_frame->isDisplayed = true;
-                            displaying_frame = displaying_frame->lastFrame;
+                            discarded_frame->isDisplayed = true;
+                            discarded_frame = std::next(discarded_frame);
+                            if (discarded_frame == frameList.rend())
+                                break;
                         }
                     }
-                    lock1.unlock();
                     break;
                 }
-                displaying_frame = displaying_frame->lastFrame;
             }
+            lock1.unlock();
             // 比较粗暴的写法，每一次都全部重写
-            Trash *processed_trash = trashList.getTail();
+
             int start_row = 60;
 
             ft2->putText(data_img, title, cv::Point(10, 20), fontHeight,
                          cv::Scalar(0, 0, 0), thickness, linestyle, true);
 
-            std::shared_lock<std::shared_mutex> lock2(trashListMutex);
             int i = 0;
-            while (processed_trash)
+            std::shared_lock<std::shared_mutex> lock2(trashListMutex);
+            for (auto processed_trash = trashList.rbegin(); processed_trash != trashList.rend(); ++processed_trash)
             {
                 if (start_row + i * 30 > 1080)
                     break;
@@ -941,7 +949,6 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                                  cv::Scalar(0, 0, 0), thickness, linestyle, true);
                     i++;
                 }
-                processed_trash = processed_trash->lastTrash;
             }
             lock2.unlock();
             if (isFull.load(std::memory_order_acquire))
@@ -973,12 +980,6 @@ void TrashBin::display(const std::string &DisplayVideoPath)
     displayVideo.release();
 }
 
-TrashBin::~TrashBin()
-{
-    frameList.~FrameList();
-    trashList.~TrashList();
-}
-
 void TrashBin::run()
 {
     std::thread thread_classify(std::bind(&TrashBin::classify, this, std::placeholders::_1, std::placeholders::_2),
@@ -994,4 +995,50 @@ void TrashBin::run()
     thread_match.join();
     thread_message.join();
     thread_display.join();
+}
+
+void TrashBin::show()
+{
+    cv::Mat mat(540, 1080, CV_8UC1, cv::Scalar(255));
+    std::ostringstream title;
+    title << std::setw(4) << std::left << "c"
+          << std::setw(11) << std::left << "resultSize"
+          << std::setw(11) << std::left << "validSize"
+          << std::setw(4) << std::left << "idx"
+          << std::setw(8) << std::left << "sendIdx"
+          << std::setw(8) << std::left << "isVanish"
+          << std::setw(8) << std::left << "isLost"
+          << std::setw(8) << std::left << "lostNum"
+          << std::setw(8) << std::left << "isUpdate"
+          << std::setw(8) << std::left << "canSend"
+          << std::setw(8) << std::left << "isSend"
+          << std::setw(8) << std::left << "isFinish"
+          << std::setw(8) << std::left << "sentFinish";
+    cv::putText(mat, title.str(), cv::Point(20, 20), 2, 0.6, cv::Scalar(0, 0, 0));
+    if (!trashList.empty())
+    {
+        auto start_line = 40;
+        for (auto it = trashList.rbegin(); it != trashList.rend(); ++it)
+        {
+            std::ostringstream show_text;
+            show_text << std::setw(4) << std::left << it->c
+                      << std::setw(11) << std::left << it->result.size()
+                      << std::setw(11) << std::left << it->validResultSize
+                      << std::setw(4) << std::left << it->idx
+                      << std::setw(8) << std::left << it->sendIdx
+                      << std::setw(8) << std::left << it->isVanish
+                      << std::setw(8) << std::left << it->isLost
+                      << std::setw(8) << std::left << it->lostNum
+                      << std::setw(8) << std::left << it->isUpdate
+                      << std::setw(8) << std::left << it->canSend
+                      << std::setw(8) << std::left << it->isSend
+                      << std::setw(8) << std::left << it->isFinish
+                      << std::setw(8) << std::left << it->sentFinish;
+            cv::putText(mat, show_text.str(), cv::Point(20, start_line), 2, 0.6, cv::Scalar(0, 0, 0));
+            start_line += 25;
+            if (start_line > 1080)
+                break;
+        }
+    }
+    cv::imshow("trash_list", mat);
 }

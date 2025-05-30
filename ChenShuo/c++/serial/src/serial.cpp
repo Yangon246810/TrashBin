@@ -81,7 +81,6 @@ bool Serial::sendData(const void *data, int size)
         return true;
 }
 
-// 这个data要预留\0的位置
 bool Serial::receiveData(void *data, int size)
 {
     ssize_t receive_data = read(fd, data, size);
@@ -95,7 +94,7 @@ bool Serial::receiveData(void *data, int size)
 // 阻塞收发字符串，带超时机制，
 bool Serial::blockSendStr(const char *data, int size, std::chrono::milliseconds timeout)
 {
-    while (!sendData(reinterpret_cast<void*>(data), size))
+    while (!sendData(reinterpret_cast<const void*>(data), size))
         ;
     auto start = std::chrono::high_resolution_clock::now();
     char temp[size];
@@ -111,7 +110,7 @@ bool Serial::blockSendStr(const char *data, int size, std::chrono::milliseconds 
                 return false;
         }
         SERIAL_INFO("收到回传" + std::string(temp,size));
-        if (!strcmp(data, temp))
+        if (!memcmp(data, temp, size))
             return true;
         else
             return false;

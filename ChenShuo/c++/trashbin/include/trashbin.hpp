@@ -41,27 +41,7 @@ public:
         bool sentFinish;
         // 最新的有效垃圾
         Classifier::Result lastValidTrash;
-        Trash *nextTrash;
-        Trash *lastTrash;
     };
-
-    class TrashList
-    {
-    private:
-        Trash *head;
-        Trash *tail;
-
-    public:
-        TrashList();
-        ~TrashList();
-
-        inline Trash *getHead() { return head; }
-        inline Trash *getTail() { return tail; }
-
-        void append(Trash *NewTrash);
-        void show();
-        void pop();
-    } trashList;
 
     struct Frame
     {
@@ -71,26 +51,10 @@ public:
         bool isDisplayed;
         bool isProcessed;
         bool isDecided;
-        Frame *nextFrame;
-        Frame *lastFrame;
     };
 
-    class FrameList
-    {
-    private:
-        Frame *head;
-        Frame *tail;
-
-    public:
-        FrameList();
-        ~FrameList();
-
-        inline Frame *getHead() { return head; }
-        inline Frame *getTail() { return tail; }
-
-        void append(Frame *NewFrame);
-        void pop();
-    } frameList;
+    std::list<Trash> trashList;
+    std::list<Frame> frameList;
 
     TrashBin(const std::string &param_file);
     void fetchImg();
@@ -99,7 +63,7 @@ public:
     void message(const std::string &TtyName, const speed_t &BaudRate);
     void display(const std::string &DisplayVideoPath);
     void run();
-    ~TrashBin();
+    void show();
 
 private:
     // cv::CommandManager pParser;
