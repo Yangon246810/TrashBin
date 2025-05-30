@@ -1,5 +1,5 @@
 new_dustbin\delay_1.o: ..\SYSTEM\delay\delay.c
-new_dustbin\delay_1.o: ..\SYSTEM\sys\mysys.h
+new_dustbin\delay_1.o: ../SYSTEM/sys/mysys.h
 new_dustbin\delay_1.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 new_dustbin\delay_1.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h
 new_dustbin\delay_1.o: ../Drivers/CMSIS/Include/core_cm4.h

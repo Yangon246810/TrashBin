@@ -15,21 +15,25 @@
 // 舵机（电机）：
 // A0-----TIM2_CH1
 // A1-----TIM2_CH2
-// B0-----TIM2_CH3
+// B10-----TIM2_CH3
 // B11-----TIM2_CH4
 
 
 // 串口：
 // A9-----USART1_TX，视觉用
 // A10----USART1_RX，视觉用
+
 // A2-----USART2_TX,舵机用
 // A3-----USART2_RX,舵机用
+
 // C6-----USART6_TX，电机用
 // C7----USART6_RX，电机用
+
 // D8-----USART3_TX，电机用
 // D9----USART3_RX，电机用
-// C12-----UART5_TX，电机用
-// D2----UART5_RX，电机用
+
+// C12-----UART5_TX，调试用
+// D2----UART5_RX，调试用
 
 
 // 关机信号----A4
@@ -46,6 +50,8 @@
 float laser_distence=300;
 #define   putter_period					5//20																		// 推杆运行时间，单位为秒
 
+
+//正常跑的
 void task_run(void)																									
 {
 	
@@ -57,33 +63,37 @@ void task_sound(void)
 {
 	
 	
+	
 }
 
-
+//调试用串口
 void task_uart(void)
 {
 	
 	
 }
 
-
+//压缩
 void task_oled(void)
 {
 	
-
+	
 }
 
 void task_vision(void)
 {
 		
 	
+	
 }
 
-
+//满载检测
 void task_laser(void)
 {
 	
+	
 }
+
 
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)

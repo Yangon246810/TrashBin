@@ -1,6 +1,6 @@
 new_dustbin\atk_ms53l0m_iic.o: ..\ATK_MS53L0M\atk_ms53l0m_iic.c
 new_dustbin\atk_ms53l0m_iic.o: ..\ATK_MS53L0M\atk_ms53l0m_iic.h
-new_dustbin\atk_ms53l0m_iic.o: ..\SYSTEM\sys\mysys.h
+new_dustbin\atk_ms53l0m_iic.o: ../SYSTEM/sys/mysys.h
 new_dustbin\atk_ms53l0m_iic.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h
 new_dustbin\atk_ms53l0m_iic.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h
 new_dustbin\atk_ms53l0m_iic.o: ../Drivers/CMSIS/Include/core_cm4.h
@@ -33,5 +33,5 @@ new_dustbin\atk_ms53l0m_iic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal
 new_dustbin\atk_ms53l0m_iic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 new_dustbin\atk_ms53l0m_iic.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 new_dustbin\atk_ms53l0m_iic.o: ../Drivers/CMSIS/Include/core_cm4.h
-new_dustbin\atk_ms53l0m_iic.o: ..\hardware\delay.h
+new_dustbin\atk_ms53l0m_iic.o: ../hardware/delay.h
 new_dustbin\atk_ms53l0m_iic.o: ../Core/Inc/main.h

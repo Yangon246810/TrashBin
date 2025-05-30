@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F407xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;..\hardware;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\platform\src;..\ATK_MS53L0M;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\src;..\SYSTEM\delay;..\SYSTEM\sys;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\core\inc;..\ATK_MS53L0M\VL53L0X_1.0.4\Api\platform\inc</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../hardware;../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src;../ATK_MS53L0M;../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src;../SYSTEM/delay;../SYSTEM/sys;../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc;../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -510,14 +510,14 @@
           <GroupName>Drivers/CMSIS</GroupName>
           <Files>
             <File>
-              <FileName>system_stm32f4xx.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../Core/Src/system_stm32f4xx.c</FilePath>
-            </File>
-            <File>
               <FileName>startup_stm32f407xx.s</FileName>
               <FileType>2</FileType>
               <FilePath>.\startup_stm32f407xx.s</FilePath>
+            </File>
+            <File>
+              <FileName>system_stm32f4xx.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/system_stm32f4xx.c</FilePath>
             </File>
           </Files>
         </Group>

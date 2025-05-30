@@ -22,6 +22,8 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "control.h"
+#include "string.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -32,11 +34,11 @@ uint8_t usart2_buffer[datalength];
 uint8_t usart3_buffer[datalength];
 uint8_t usart5_buffer[datalength];
 uint8_t usart6_buffer[datalength];
-uint8_t len1;
-uint8_t len2;
-uint8_t len3;
-uint8_t len5;
-uint8_t len6;
+uint8_t len1=0;
+uint8_t len2=0;
+uint8_t len3=0;
+uint8_t len5=0;
+uint8_t len6=0;
 /* USER CODE END TD */
 
 /* Private define ------------------------------------------------------------*/
@@ -65,8 +67,9 @@ uint8_t len6;
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
-extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim11;
+extern DMA_HandleTypeDef hdma_uart5_rx;
+extern DMA_HandleTypeDef hdma_uart5_tx;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart1_tx;
 extern DMA_HandleTypeDef hdma_usart2_rx;
@@ -223,6 +226,20 @@ void SysTick_Handler(void)
 /******************************************************************************/
 
 /**
+  * @brief This function handles DMA1 stream0 global interrupt.
+  */
+void DMA1_Stream0_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA1_Stream0_IRQn 0 */
+
+  /* USER CODE END DMA1_Stream0_IRQn 0 */
+  HAL_DMA_IRQHandler(&hdma_uart5_rx);
+  /* USER CODE BEGIN DMA1_Stream0_IRQn 1 */
+
+  /* USER CODE END DMA1_Stream0_IRQn 1 */
+}
+
+/**
   * @brief This function handles DMA1 stream1 global interrupt.
   */
 void DMA1_Stream1_IRQHandler(void)
@@ -284,26 +301,12 @@ void DMA1_Stream6_IRQHandler(void)
 void TIM1_TRG_COM_TIM11_IRQHandler(void)
 {
   /* USER CODE BEGIN TIM1_TRG_COM_TIM11_IRQn 0 */
-
+		
   /* USER CODE END TIM1_TRG_COM_TIM11_IRQn 0 */
   HAL_TIM_IRQHandler(&htim11);
   /* USER CODE BEGIN TIM1_TRG_COM_TIM11_IRQn 1 */
 
   /* USER CODE END TIM1_TRG_COM_TIM11_IRQn 1 */
-}
-
-/**
-  * @brief This function handles TIM2 global interrupt.
-  */
-void TIM2_IRQHandler(void)
-{
-  /* USER CODE BEGIN TIM2_IRQn 0 */
-
-  /* USER CODE END TIM2_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim2);
-  /* USER CODE BEGIN TIM2_IRQn 1 */
-
-  /* USER CODE END TIM2_IRQn 1 */
 }
 
 /**
@@ -314,15 +317,15 @@ void USART1_IRQHandler(void)
   /* USER CODE BEGIN USART1_IRQn 0 */
 //	Í¨ÐÅÐ­Òé£º·¢£º°üÍ·+¼Ð/ÍÆ/Æ½Ì¨£¬¼Ð×¦·½Ïò£¬·ÖÀà£¨Èç¹û·ÖÀàÎªÎ´Öª£¬¼Ð+ËÉ£©£¬Ãæ»ý(¿ØÖÆ¼Ð×¦ÕÅ¿ª³Ì¶ÈµÄ)£¬×ø±ê£¨²»¶¨³¤£¬5£©+°üÎ²
 //  »Ø´«£º°üÍ·+ÂúÔØ»òÂúÔØ½â³ý/Ìø³ö´ý»ú/ok£¨µ½´ï×îºóÒ»¸ö×ø±êµÄÉÏ·½£©+°üÎ²->ÊÓ¾õÏÂÒ»ÂÖ¼ì²â	
-	if (__HAL_UART_GET_FLAG(&huart1,UART_FLAG_IDLE)!=RESET)																	//ÕâÀïµÄ×ÜÌåÂß¼­£ºÓÐÀ¬»øÐÅÏ¢·¢¹ýÀ´£¬¾Í½«À¬»øÐÅÏ¢Èë¶Ó£¬¾¯¸æÄ£Ê½Ö±½ÓÅÐ¶¨
+	if (__HAL_UART_GET_FLAG(&huart1,UART_FLAG_IDLE)!=RESET)																	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ó£ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½Ö±ï¿½ï¿½ï¿½Ð¶ï¿?
     {
 				
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart1);//Çå³ýÖÐ¶Ï±êÖ¾Î»
 			 HAL_UART_DMAStop(&huart1);//Í£Ö¹DMA
 			  len1=datalength-__HAL_DMA_GET_COUNTER(huart1.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-				
-       HAL_UART_Receive_DMA(&huart1,usart1_buffer,datalength); //ÖØÐÂ¿ªÆô£¬¼ÌÐø½ÓÊÕ
+				HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//ï¿½Ø´ï¿½
+       HAL_UART_Receive_DMA(&huart1,usart1_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART1_IRQn 0 */
   HAL_UART_IRQHandler(&huart1);
@@ -344,8 +347,8 @@ void USART2_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart2);//Í£Ö¹DMA
 			  len1=datalength-__HAL_DMA_GET_COUNTER(huart2.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-				
-       HAL_UART_Receive_DMA(&huart2,usart1_buffer,datalength); //ÖØÐÂ¿ªÆô£¬¼ÌÐø½ÓÊÕ
+				HAL_UART_Transmit_DMA(&huart2,usart2_buffer,len2);//ï¿½Ø´ï¿½
+       HAL_UART_Receive_DMA(&huart2,usart2_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART2_IRQn 0 */
   HAL_UART_IRQHandler(&huart2);
@@ -367,14 +370,29 @@ void USART3_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart3);//Í£Ö¹DMA
 			  len1=datalength-__HAL_DMA_GET_COUNTER(huart3.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-				
-       HAL_UART_Receive_DMA(&huart3,usart3_buffer,datalength); //ÖØÐÂ¿ªÆô£¬¼ÌÐø½ÓÊÕ
+			
+				HAL_UART_Transmit_DMA(&huart3,usart3_buffer,len3);//ï¿½Ø´ï¿½
+       HAL_UART_Receive_DMA(&huart3,usart3_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART3_IRQn 0 */
   HAL_UART_IRQHandler(&huart3);
   /* USER CODE BEGIN USART3_IRQn 1 */
 
   /* USER CODE END USART3_IRQn 1 */
+}
+
+/**
+  * @brief This function handles DMA1 stream7 global interrupt.
+  */
+void DMA1_Stream7_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA1_Stream7_IRQn 0 */
+
+  /* USER CODE END DMA1_Stream7_IRQn 0 */
+  HAL_DMA_IRQHandler(&hdma_uart5_tx);
+  /* USER CODE BEGIN DMA1_Stream7_IRQn 1 */
+
+  /* USER CODE END DMA1_Stream7_IRQn 1 */
 }
 
 /**
@@ -390,8 +408,10 @@ void UART5_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart5);//Í£Ö¹DMA
 			  len1=datalength-__HAL_DMA_GET_COUNTER(huart5.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-				
-       HAL_UART_Receive_DMA(&huart5,usart5_buffer,datalength); //ÖØÐÂ¿ªÆô£¬¼ÌÐø½ÓÊÕ
+			
+				HAL_UART_Transmit_DMA(&huart5,usart5_buffer,len5);//ï¿½Ø´ï¿½
+			
+       HAL_UART_Receive_DMA(&huart5,usart5_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END UART5_IRQn 0 */
   HAL_UART_IRQHandler(&huart5);
@@ -465,12 +485,13 @@ void USART6_IRQHandler(void)
 	if (__HAL_UART_GET_FLAG(&huart6,UART_FLAG_IDLE)!=RESET)																	
     {
 				
-			 __HAL_UART_CLEAR_IDLEFLAG(&huart6);//Çå³ýÖÐ¶Ï±êÖ¾Î»
+			 __HAL_UART_CLEAR_IDLEFLAG(&huart6);//ï¿½ï¿½ï¿½ï¿½Ð¶Ï±ï¿½Ö¾Î?
 			 HAL_UART_DMAStop(&huart6);//Í£Ö¹DMA
-			  len1=datalength-__HAL_DMA_GET_COUNTER(huart6.hdmarx);//ÇóÊý¾Ý³¤¶È
+			  len6=datalength-__HAL_DMA_GET_COUNTER(huart6.hdmarx);//ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
 			
 				
-       HAL_UART_Receive_DMA(&huart6,usart6_buffer,datalength); //ÖØÐÂ¿ªÆô£¬¼ÌÐø½ÓÊÕ
+			HAL_UART_Transmit_DMA(&huart6,usart6_buffer,len6);//ï¿½Ø´ï¿½
+       HAL_UART_Receive_DMA(&huart6,usart6_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART6_IRQn 0 */
   HAL_UART_IRQHandler(&huart6);

@@ -35,5 +35,5 @@ new_dustbin\main.o: ../Core/Inc/dma.h
 new_dustbin\main.o: ../Core/Inc/tim.h
 new_dustbin\main.o: ../Core/Inc/usart.h
 new_dustbin\main.o: ../Core/Inc/gpio.h
-new_dustbin\main.o: ..\hardware\control.h
-new_dustbin\main.o: ..\hardware\motor.h
+new_dustbin\main.o: ../hardware/control.h
+new_dustbin\main.o: ../hardware/motor.h

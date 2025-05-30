@@ -112,16 +112,21 @@ int main(void)
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_2);
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_3);
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_4);
-	// Çå³ı¶¨Ê±Æ÷³õÊ¼»¯¹ı³ÌÖĞµÄ¸üĞÂÖĞ¶Ï±êÖ¾£¬±ÜÃâ¶¨Ê±Æ÷Ò»Æô¶¯¾ÍÖĞ¶Ï
+	// æ¸…é™¤å®šæ—¶å™¨åˆå§‹åŒ–è¿‡ç¨‹ä¸­çš„æ›´æ–°ä¸­æ–­æ ‡å¿—ï¼Œé¿å…å®šæ—¶å™¨ä¸€å¯åŠ¨å°±ä¸­æ–­
 	__HAL_TIM_CLEAR_IT(&htim11, TIM_IT_UPDATE);
+	
 	HAL_UART_Receive_DMA(&huart1,usart1_buffer,30);
 	__HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
+	
 	HAL_UART_Receive_DMA(&huart2,usart2_buffer,30);
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
+	
 	HAL_UART_Receive_DMA(&huart6,usart6_buffer,30);
 	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
-	HAL_UART_Receive_DMA(&huart3,usart6_buffer,30);
+	
+	HAL_UART_Receive_DMA(&huart3,usart3_buffer,30);
 	__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
+	
 	HAL_UART_Receive_IT(&huart5,usart5_buffer,30);
 	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
 	data_init();
