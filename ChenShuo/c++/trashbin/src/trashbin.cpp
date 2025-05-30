@@ -49,7 +49,7 @@ TrashBin::TrashBin(const std::string &param_file)
     isClassifierInit.store(false, std::memory_order_release);
     isDisplayerInit.store(false, std::memory_order_release);
 
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
     std::cout << "初始化成功" << std::endl;
 #endif
 }
@@ -83,7 +83,7 @@ void TrashBin::fetchImg()
     }
     while (isRun.load(std::memory_order_acquire))
     {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         auto start = std::chrono::high_resolution_clock::now();
 #endif
         fetch_img = camera->getOneFrame();
@@ -106,7 +106,7 @@ void TrashBin::fetchImg()
         lock.unlock();
 
         frame_idx++;
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
         CAMERA_INFO("采集帧" + std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
@@ -134,7 +134,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
     constexpr const char *inputName = "images";
     constexpr const char *outputName = "output0";
     Classifier classifier = Classifier(inputName, outputName, RawW, RawH, EngineSavePath, ClassSavePath);
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
     std::cout << "分类器：启动" << std::endl;
 #endif
     isClassifierInit.store(true, std::memory_order_release);
@@ -149,7 +149,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
         lock.lock();
         if (!frameList.empty())
         {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
             std::cout << "分类器：获取第一帧有效帧" << std::endl;
 #endif
             break;
@@ -163,7 +163,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
 
     while (isRun.load(std::memory_order_acquire))
     {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         auto start = std::chrono::high_resolution_clock::now();
 #endif
         // 直接分类（因为下面的阻塞已经确保了再进入循环时一定是一个还未处理分类的帧且不是空帧）
@@ -174,7 +174,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
                           raw_results.end());
         std::unique_lock<std::shared_mutex> lock(frameListMutex);
         cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         classifier.drawResults(raw_results, processed_frame->img);
 #endif
         // sort方便后面匹配用，降序排序
@@ -221,7 +221,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
             no_trash_times = single_trash_times = multi_trash_times = 0;
             mode.store(0, std::memory_order_release);
         }
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         if (raw_results.size() > 1)
             std::cout << "帧" << processed_frame->idx << "完成一次分类，多垃圾，取消待机" << std::endl;
         if (raw_results.size() == 1)
@@ -252,7 +252,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
 
 void TrashBin::match()
 {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
     std::cout << "匹配器：启动" << std::endl;
 #endif
     while (!isRun.load(std::memory_order_acquire))
@@ -269,7 +269,7 @@ void TrashBin::match()
             if (frameList.front().isProcessed)
             {
 
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
                 std::cout << "匹配器：获取第一帧有效帧" << std::endl;
 #endif
                 break;
@@ -282,14 +282,14 @@ void TrashBin::match()
     lock.unlock();
     while (isRun.load(std::memory_order_acquire))
     {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         auto start = std::chrono::high_resolution_clock::now();
 #endif
         // ————————————————————————————————————————————匹配————————————————————————————————————————————
         // 有垃圾才匹配
         if (!processed_frame->results.empty())
         {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
             std::cout << "匹配器：帧" << processed_frame->idx << "匹配垃圾中" << std::endl;
 #endif
             // 如果垃圾链表为空：初始化
@@ -312,7 +312,7 @@ void TrashBin::match()
                     std::unique_lock<std::shared_mutex> lock(frameListMutex);
                     trashList.push_back(*temp);
                     lock.unlock();
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
                     std::cout << "初始化垃圾链表，匹配器：新增一个垃圾 序号 " << temp->idx << " 类别 " << temp->c << std::endl;
 #endif
                 }
@@ -377,7 +377,7 @@ void TrashBin::match()
                         temp->idx = trashList.back().idx + 1;
                         trashList.push_back(*temp);
                         lock.unlock();
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
                         std::cout << "匹配器：帧" << processed_frame->idx << "找不到匹配项，新增一个垃圾 序号 " << temp->idx << " 类别 " << temp->c << std::endl;
 #endif
                     }
@@ -386,7 +386,7 @@ void TrashBin::match()
         }
         else
         {
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
             std::cout << "匹配器：帧" << processed_frame->idx << "无检测结果" << std::endl;
 #endif
         }
@@ -469,7 +469,7 @@ void TrashBin::match()
             if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
             {
                 assert(to_decide_frame->isProcessed && "已经展示的图片还未分类，不能pop");
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
                 std::cout << "匹配、决策删除:" + std::to_string(to_decide_frame->idx) << std::endl;
 #endif
                 frameList.pop_front();
@@ -496,7 +496,7 @@ void TrashBin::match()
             }
         }
 
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
         auto end = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
         std::cout << "匹配、决策一帧所需时间（us）：" + std::to_string(duration.count()) << std::endl;
@@ -514,7 +514,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
     char receive[1];
     Trash *finished_trash;
     int send_num = 0;
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
     SERIAL_INFO("串口：启动");
 #endif
     isSerialInit.store(true, std::memory_order_release);
@@ -706,7 +706,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                     break;
                 }
             }
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
             else
             {
                 SERIAL_INFO("串口：检测不到可发送的垃圾");
@@ -741,7 +741,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
 
     cv::Ptr<cv::freetype::FreeType2> ft2 = cv::freetype::createFreeType2();
     ft2->loadFontData("/usr/share/fonts/truetype/arphic/uming.ttc", 0);
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
     std::cout << "显示器：启动" << std::endl;
 #endif
     isDisplayerInit.store(true, std::memory_order_release);
@@ -749,7 +749,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
     auto start = std::chrono::high_resolution_clock::now();
 #endif
     while (isRun.load(std::memory_order_acquire))
@@ -761,7 +761,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             while (isStandby.load(std::memory_order_acquire))
             {
                 displayVideo >> frame;
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
                 // std::cout << "显示器：待机模式" << std::endl;
 #endif
                 if (frame.empty())
@@ -866,7 +866,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                 if (processed_trash->isSend)
                 {
                     std::string c_string;
-#ifdef TRASHBIN_NDEBUG
+#ifndef TRASHBIN_DEBUG
                     //"序号 垃圾种类 数量 分类结果"
                     switch (processed_trash->c)
                     {
@@ -895,7 +895,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                         break;
                     }
 #endif
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
                     //"序号 垃圾种类 数量 分类结果"
                     switch (processed_trash->c)
                     {
@@ -955,7 +955,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                 ft2->putText(raw_img, "已满载", cv::Point(10, 620), fontHeight,
                              cv::Scalar(0, 255, 255), thickness, linestyle, true);
             cv::hconcat(std::vector<cv::Mat>{raw_img, data_img}, result_img);
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
             std::cout << "显示器：正常模式 显示帧数： " << displaying_idx << std::endl;
             cv::putText(result_img, std::to_string(displaying_idx), cv::Point(20, 20), 1, 1, cv::Scalar(255, 255, 255));
 #endif
@@ -969,7 +969,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             trashList.show();
 #endif
             displaying_frame->isDisplayed;
-#ifndef TRASHBIN_NDEBUG
+#ifdef TRASHBIN_DEBUG
             auto end = std::chrono::high_resolution_clock::now();
             auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
             std::cout << "显示一帧所需时间（ms）：" << std::to_string(duration.count()) << std::endl;
