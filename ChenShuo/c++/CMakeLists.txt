@@ -58,7 +58,8 @@ if(ORIN_NANO)
 endif()
 
 if(RUNTIME)
-    add_compile_definitions(TRASHBIN_NDEBUG)
+else()
+    add_compile_definitions(TRASHBIN_DEBUG)
 endif()
 
 if(FEEDBACK)
