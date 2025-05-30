@@ -54,8 +54,7 @@ bool Serial::deinit()
     return true;
 }
 
-// 这个data必须是字符串
-bool Serial::sendData(const char *data, int size)
+bool Serial::sendData(const void *data, int size)
 {
     ssize_t send_data = write(fd, data, size);
     tcflush(fd, TCOFLUSH);
@@ -83,28 +82,26 @@ bool Serial::sendData(const char *data, int size)
 }
 
 // 这个data要预留\0的位置
-bool Serial::receiveData(char *data, int size)
+bool Serial::receiveData(void *data, int size)
 {
     ssize_t receive_data = read(fd, data, size);
     tcflush(fd, TCIFLUSH);
     if (receive_data <= 0)
         return false;
     else
-    {
-        data[size] = '\0';
         return true;
-    }
 }
 
-bool Serial::blockSend(const char *data, int size, std::chrono::milliseconds timeout)
+// 阻塞收发字符串，带超时机制，
+bool Serial::blockSendStr(const char *data, int size, std::chrono::milliseconds timeout)
 {
-    while (!sendData(data, size))
+    while (!sendData(reinterpret_cast<void*>(data), size))
         ;
     auto start = std::chrono::high_resolution_clock::now();
-    char temp[size + 1];
+    char temp[size];
     while (1)
     {
-        while (!receiveData(temp, size))
+        while (!receiveData(reinterpret_cast<void*>(temp), size))
         {
             SERIAL_ERROR("没有收到回传");
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -113,10 +110,42 @@ bool Serial::blockSend(const char *data, int size, std::chrono::milliseconds tim
             if (duration > timeout)
                 return false;
         }
-        SERIAL_INFO("收到回传" + std::string(temp));
+        SERIAL_INFO("收到回传" + std::string(temp,size));
         if (!strcmp(data, temp))
             return true;
         else
             return false;
     }
+}
+
+template <typename T>
+bool Serial::sendDataBag(const char head,const char tail,const T &data){
+    const void *data = reinterpret_cast<const void *>(&data);
+    constexpr int size_bag = sizeof(data)+2;
+    std::vector<char> data_bag(size_bag);
+    data_bag[0] = head;
+    data_bag[size_bag - 1] = tail;
+    std::memcpy(data_bag.data() + 1, data, sizeof(data));
+    return sendData(data_bag, size_bag);
+}
+
+template <typename T>
+std::vector<T> Serial::receiveDataBag(const char head,const char tail,int throughput=256)
+{
+    constexpr int size = sizeof(T);
+    constexpr int size_bag = size + 2;
+    char data[throughput];
+    receiveData(data, throughput);
+    std::vector<T> data_bags;
+    for(int i = 0; i < throughput+1-size_bag; ++i)
+    {
+        if (data[i] == head && data[i+size+1] == tail)
+        {
+            T temp;
+            std::memcpy(&temp, data + i + 1, size);
+            data_bags.push_back(std::move(temp));
+            return data_bags;
+        }
+    }
+    return data_bags;
 }
