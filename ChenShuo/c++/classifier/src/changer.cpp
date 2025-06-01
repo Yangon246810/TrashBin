@@ -1,4 +1,4 @@
-#include "tensorrt_classifier/classifier.hpp"
+#include <classifier.hpp>
 #include <NvOnnxParser.h>
 #include <sstream>
 #include <fstream>
@@ -9,7 +9,7 @@
 // kINFO = 3,
 // kVERBOSE = 4,
 
-bool tensorrtClassifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std::string &EngineSavePath)
+bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std::string &EngineSavePath)
 {
     CLogger temp_logger;
     nvinfer1::IBuilder *pbuilder = nvinfer1::createInferBuilder(temp_logger);

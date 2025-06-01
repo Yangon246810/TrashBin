@@ -1,7 +1,19 @@
-#include "tensorrt_classifier/classifier.hpp"
+#include <classifier.hpp>
 #include <algorithm>
 
-std::vector<Classifier::Result> tensorrtClassifier::postprocess(const float &nms_limit, const float &conf_limit)
+float Classifier::iou(const Result &A, const Result &B)
+{
+    float left = std::max(A.x - A.w / 2.f, B.x - B.w / 2.f);
+    float right = std::min(A.x + A.w / 2.f, B.x + B.w / 2.f);
+    float top = std::max(A.y - A.h / 2.f, B.y - B.h / 2.f);
+    float bottom = std::min(A.y + A.h / 2.f, B.y + B.h / 2.f);
+    float area = abs(bottom - top) * abs(right - left);
+    float area_a = A.w * A.h;
+    float area_b = B.w * B.h;
+    return std::move(area / (area_a + area_b - area));
+}
+
+std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, const float &conf_limit)
 {
     std::vector<Result> ret;
     int output_memory = 1 * groupNum * (labelNum + 4);
