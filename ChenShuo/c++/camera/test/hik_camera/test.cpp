@@ -3,7 +3,7 @@
 #include <opencv2/opencv.hpp>
 
 int main(int argc, char **argv){
-    Camera* mycam = new Camera();
+    hikCamera* mycam = new hikCamera();
     if (mycam->open()) std::cout << "相机打开成功" << std::endl;
     else std::cout << "相机打开失败" << std::endl;
 

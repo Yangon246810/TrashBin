@@ -1,4 +1,4 @@
-#include <classifier.hpp>
+#include "tensorrt_classifier/classifier.hpp"
 #include <NvInfer.h>
 #include <iostream>
 
@@ -8,7 +8,7 @@
 #define WHITE "\033[37m"
 #define BLUE "\033[34m"
 
-void Classifier::CLogger::log(Severity severity, char const *msg) noexcept
+void tensorrtClassifier::CLogger::log(Severity severity, char const *msg) noexcept
 {
     switch (severity)
     {

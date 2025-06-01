@@ -1,7 +1,7 @@
-#include "trashbin.hpp"
+#include "conveyor_trashbin/trashbin.hpp"
 #include <opencv2/freetype.hpp>
 
-TrashBin::TrashBin(const std::string &param_file)
+conveyorTrashBin::conveyorTrashBin(const std::string &param_file)
 {
     cv::FileStorage params(param_file, cv::FileStorage::READ);
     if (params.isOpened())
@@ -54,7 +54,7 @@ TrashBin::TrashBin(const std::string &param_file)
 #endif
 }
 
-void TrashBin::fetchImg()
+void conveyorTrashBin::fetchImg()
 {
     // cv::Mat lut(1, 256, CV_8UC1);
     // for (int i = 0; i < 256; i++)
@@ -62,7 +62,7 @@ void TrashBin::fetchImg()
     //     lut.at<uchar>(i) = cv::saturate_cast<uchar>(i * 1.15);
     // }
 
-    auto camera = new Camera();
+    auto camera = new hikCamera();
     while (!camera->open())
     {
         CAMERA_WARNING("相机打开失败");
@@ -125,7 +125,7 @@ void TrashBin::fetchImg()
     camera->close();
 }
 
-void TrashBin::classify(const std::string &EngineSavePath,
+void conveyorTrashBin::classify(const std::string &EngineSavePath,
                         const std::string &ClassSavePath)
 {
     static int no_trash_times = 0;
@@ -250,7 +250,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
     classifier.~Classifier();
 }
 
-void TrashBin::match()
+void conveyorTrashBin::match()
 {
 #ifdef TRASHBIN_DEBUG
     std::cout << "匹配器：启动" << std::endl;
@@ -504,7 +504,7 @@ void TrashBin::match()
     }
 }
 
-void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
+void conveyorTrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
 {
     Serial serial;
     do
@@ -718,7 +718,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
     serial.deinit();
 }
 
-void TrashBin::display(const std::string &DisplayVideoPath)
+void conveyorTrashBin::display(const std::string &DisplayVideoPath)
 {
     cv::Mat result_img;
     cv::VideoCapture displayVideo(DisplayVideoPath);
@@ -980,15 +980,15 @@ void TrashBin::display(const std::string &DisplayVideoPath)
     displayVideo.release();
 }
 
-void TrashBin::run()
+void conveyorTrashBin::run()
 {
-    std::thread thread_classify(std::bind(&TrashBin::classify, this, std::placeholders::_1, std::placeholders::_2),
+    std::thread thread_classify(std::bind(&conveyorTrashBin::classify, this, std::placeholders::_1, std::placeholders::_2),
                                 "./src/model.engine",
                                 "./src/labels.txt");
-    std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, this));
-    std::thread thread_match(std::bind(&TrashBin::match, this));
-    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyCH341USB0", B115200);
-    std::thread thread_display(std::bind(&TrashBin::display, this, std::placeholders::_1),
+    std::thread thread_fetchImg(std::bind(&conveyorTrashBin::fetchImg, this));
+    std::thread thread_match(std::bind(&conveyorTrashBin::match, this));
+    std::thread thread_message(std::bind(&conveyorTrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyCH341USB0", B115200);
+    std::thread thread_display(std::bind(&conveyorTrashBin::display, this, std::placeholders::_1),
                                "./src/standby.avi");
     thread_fetchImg.join();
     thread_classify.join();
@@ -997,7 +997,7 @@ void TrashBin::run()
     thread_display.join();
 }
 
-void TrashBin::show()
+void conveyorTrashBin::show()
 {
     cv::Mat mat(540, 1080, CV_8UC1, cv::Scalar(255));
     std::ostringstream title;
