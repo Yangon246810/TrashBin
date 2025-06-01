@@ -14,5 +14,5 @@ void task_uart(void);
 void task_oled(void);
 void task_vision(void);
 void task_laser(void);
-
+void my_delay_task(uint16_t t);
 #endif

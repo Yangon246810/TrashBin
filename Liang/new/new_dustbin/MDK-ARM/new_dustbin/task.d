@@ -42,3 +42,4 @@ new_dustbin\task.o: ..\hardware\laser.h
 new_dustbin\task.o: ..\hardware\init.h
 new_dustbin\task.o: ..\hardware\period.h
 new_dustbin\task.o: ..\hardware\delay.h
+new_dustbin\task.o: ../Core/Inc/stm32f4xx_it.h

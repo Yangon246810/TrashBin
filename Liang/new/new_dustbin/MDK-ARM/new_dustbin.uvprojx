@@ -599,6 +599,16 @@
               <FileType>5</FileType>
               <FilePath>..\hardware\task.h</FilePath>
             </File>
+            <File>
+              <FileName>vision.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\hardware\vision.c</FilePath>
+            </File>
+            <File>
+              <FileName>vision.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\hardware\vision.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

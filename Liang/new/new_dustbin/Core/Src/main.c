@@ -115,19 +115,19 @@ int main(void)
 	// 清除定时器初始化过程中的更新中断标志，避免定时器一启动就中断
 	__HAL_TIM_CLEAR_IT(&htim11, TIM_IT_UPDATE);
 	
-	HAL_UART_Receive_DMA(&huart1,usart1_buffer,30);
+	HAL_UART_Receive_DMA(&huart1,usart1_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 	
-	HAL_UART_Receive_DMA(&huart2,usart2_buffer,30);
+	HAL_UART_Receive_DMA(&huart2,usart2_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
 	
-	HAL_UART_Receive_DMA(&huart6,usart6_buffer,30);
+	HAL_UART_Receive_DMA(&huart6,usart6_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
 	
-	HAL_UART_Receive_DMA(&huart3,usart3_buffer,30);
+	HAL_UART_Receive_DMA(&huart3,usart3_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
 	
-	HAL_UART_Receive_IT(&huart5,usart5_buffer,30);
+	HAL_UART_Receive_IT(&huart5,usart5_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
 	data_init();
 	#if(USE_LASER)

@@ -34,3 +34,5 @@ new_dustbin\stm32f4xx_it.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_ua
 new_dustbin\stm32f4xx_it.o: ../Core/Inc/stm32f4xx_it.h
 new_dustbin\stm32f4xx_it.o: ../hardware/control.h
 new_dustbin\stm32f4xx_it.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
+new_dustbin\stm32f4xx_it.o: ../hardware/motor.h
+new_dustbin\stm32f4xx_it.o: ../hardware/vision.h

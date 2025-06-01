@@ -11,7 +11,9 @@ typedef struct
     int finish;
 }Point;
 
-
+extern volatile uint8_t motor_wait_state;
 void motor_enable(UART_HandleTypeDef * huart);
-
+void motor_speed_test(UART_HandleTypeDef * huart);
+void motor_point_arrive(UART_HandleTypeDef * huart);
+uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[]);
 #endif

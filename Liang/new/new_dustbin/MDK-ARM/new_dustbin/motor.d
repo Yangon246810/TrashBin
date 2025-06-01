@@ -33,3 +33,5 @@ new_dustbin\motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 new_dustbin\motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 new_dustbin\motor.o: ../Core/Inc/tim.h
 new_dustbin\motor.o: ../Core/Inc/usart.h
+new_dustbin\motor.o: ..\hardware\motor.h
+new_dustbin\motor.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h

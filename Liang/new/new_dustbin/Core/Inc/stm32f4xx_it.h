@@ -27,7 +27,7 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "main.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -42,7 +42,7 @@ extern "C" {
 
 /* Exported macro ------------------------------------------------------------*/
 /* USER CODE BEGIN EM */
-
+#define datalength 256
 /* USER CODE END EM */
 
 /* Exported functions prototypes ---------------------------------------------*/
@@ -72,7 +72,16 @@ void DMA2_Stream6_IRQHandler(void);
 void DMA2_Stream7_IRQHandler(void);
 void USART6_IRQHandler(void);
 /* USER CODE BEGIN EFP */
-
+extern uint8_t usart1_buffer[datalength];
+extern uint8_t usart2_buffer[datalength];
+extern uint8_t usart3_buffer[datalength];
+extern uint8_t usart5_buffer[datalength];
+extern uint8_t usart6_buffer[datalength];
+extern uint8_t len1;
+extern uint8_t len2;
+extern size_t len3;
+extern uint8_t len5;
+extern uint8_t len6;
 /* USER CODE END EFP */
 
 #ifdef __cplusplus

@@ -10,6 +10,7 @@
 #include "init.h"
 #include "period.h"
 #include "delay.h"
+#include "stm32f4xx_it.h"
 // 引脚选择
 
 // 舵机（电机）：
@@ -49,12 +50,12 @@
 
 float laser_distence=300;
 #define   putter_period					5//20																		// 推杆运行时间，单位为秒
-
-
+uint8_t first_state=0;//这个用来测试只要执行一次的动作的标志位
+void my_delay_task(uint16_t t);
 //正常跑的
 void task_run(void)																									
 {
-	
+
 }
 
 
@@ -80,11 +81,14 @@ void task_oled(void)
 	
 }
 
+//这个周期慢一点
 void task_vision(void)
 {
 		
 	
 	
+ 
+//	motor_speed_test(huarts[3]);
 }
 
 //满载检测
@@ -105,4 +109,15 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		
 		__HAL_TIM_CLEAR_IT(&htim11, TIM_IT_UPDATE);
 		}
+}
+
+//延时大概10ms
+void my_delay_task(uint16_t t)
+{
+	HAL_TIM_Base_Stop_IT(&htim11);
+	
+	int i=214748*t;
+			while(i)
+			{i--;}
+	HAL_TIM_Base_Start_IT(&htim11);
 }

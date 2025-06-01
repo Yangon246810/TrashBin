@@ -31,6 +31,7 @@
 "new_dustbin\motor.o"
 "new_dustbin\servo.o"
 "new_dustbin\task.o"
+"new_dustbin\vision.o"
 "new_dustbin\atk_ms53l0m.o"
 "new_dustbin\atk_ms53l0m_iic.o"
 "new_dustbin\vl53l0x_api.o"

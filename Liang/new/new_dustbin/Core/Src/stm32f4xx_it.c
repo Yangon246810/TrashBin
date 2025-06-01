@@ -24,11 +24,13 @@
 /* USER CODE BEGIN Includes */
 #include "control.h"
 #include "string.h"
+#include "motor.h"
+#include "vision.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN TD */
-#define datalength 30
+
 uint8_t usart1_buffer[datalength];
 uint8_t usart2_buffer[datalength];
 uint8_t usart3_buffer[datalength];
@@ -36,7 +38,7 @@ uint8_t usart5_buffer[datalength];
 uint8_t usart6_buffer[datalength];
 uint8_t len1=0;
 uint8_t len2=0;
-uint8_t len3=0;
+size_t len3=0;
 uint8_t len5=0;
 uint8_t len6=0;
 /* USER CODE END TD */
@@ -315,8 +317,7 @@ void TIM1_TRG_COM_TIM11_IRQHandler(void)
 void USART1_IRQHandler(void)
 {
   /* USER CODE BEGIN USART1_IRQn 0 */
-//	Í¨ÐÅÐ­Òé£º·¢£º°üÍ·+¼Ð/ÍÆ/Æ½Ì¨£¬¼Ð×¦·½Ïò£¬·ÖÀà£¨Èç¹û·ÖÀàÎªÎ´Öª£¬¼Ð+ËÉ£©£¬Ãæ»ý(¿ØÖÆ¼Ð×¦ÕÅ¿ª³Ì¶ÈµÄ)£¬×ø±ê£¨²»¶¨³¤£¬5£©+°üÎ²
-//  »Ø´«£º°üÍ·+ÂúÔØ»òÂúÔØ½â³ý/Ìø³ö´ý»ú/ok£¨µ½´ï×îºóÒ»¸ö×ø±êµÄÉÏ·½£©+°üÎ²->ÊÓ¾õÏÂÒ»ÂÖ¼ì²â	
+
 	if (__HAL_UART_GET_FLAG(&huart1,UART_FLAG_IDLE)!=RESET)																	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ó£ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½Ö±ï¿½ï¿½ï¿½Ð¶ï¿?
     {
 				
@@ -324,7 +325,15 @@ void USART1_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart1);//Í£Ö¹DMA
 			  len1=datalength-__HAL_DMA_GET_COUNTER(huart1.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-				HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//ï¿½Ø´ï¿½
+			 int packet_count = extract_packets(usart1_buffer,(size_t *) &len1, packets, MAX_PACKETS);
+				for (int i = 0; i < packet_count; i++)
+				{
+						DataPacket *pkt = &packets[i];
+						pkt->finish=0;
+				}
+			
+			
+//				HAL_UART_Transmit_DMA(&huart1,usart1_buffer,len1);//ï¿½Ø´ï¿½
        HAL_UART_Receive_DMA(&huart1,usart1_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART1_IRQn 0 */
@@ -345,9 +354,9 @@ void USART2_IRQHandler(void)
 				
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart2);//Çå³ýÖÐ¶Ï±êÖ¾Î»
 			 HAL_UART_DMAStop(&huart2);//Í£Ö¹DMA
-			  len1=datalength-__HAL_DMA_GET_COUNTER(huart2.hdmarx);//ÇóÊý¾Ý³¤¶È
+			  len2=datalength-__HAL_DMA_GET_COUNTER(huart2.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-				HAL_UART_Transmit_DMA(&huart2,usart2_buffer,len2);//ï¿½Ø´ï¿½
+//				HAL_UART_Transmit_DMA(&huart2,usart2_buffer,len2);//ï¿½Ø´ï¿½
        HAL_UART_Receive_DMA(&huart2,usart2_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART2_IRQn 0 */
@@ -365,13 +374,30 @@ void USART3_IRQHandler(void)
   /* USER CODE BEGIN USART3_IRQn 0 */
 	if (__HAL_UART_GET_FLAG(&huart3,UART_FLAG_IDLE)!=RESET)																	
     {
-				
+			 if(motor_wait_state==2)
+			 {motor_wait_state=1;}
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart3);//Çå³ýÖÐ¶Ï±êÖ¾Î»
 			 HAL_UART_DMAStop(&huart3);//Í£Ö¹DMA
-			  len1=datalength-__HAL_DMA_GET_COUNTER(huart3.hdmarx);//ÇóÊý¾Ý³¤¶È
+			  len3=datalength-__HAL_DMA_GET_COUNTER(huart3.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-			
-				HAL_UART_Transmit_DMA(&huart3,usart3_buffer,len3);//ï¿½Ø´ï¿½
+				if (usart3_buffer[0] == 0x01 && usart3_buffer[1] == 0x3A)
+				{
+				// ¼ì²é×´Ì¬±êÖ¾Î»
+						if (usart3_buffer[2] & 0x02)
+						{
+							
+							motor_wait_state=1;    // µ½Î»
+						}
+			   }
+				
+				int packet_count = extract_packets(usart3_buffer,&len3, packets, MAX_PACKETS);
+				for (int i = 0; i < packet_count; i++)
+				{
+						DataPacket *pkt = &packets[i];
+						pkt->finish=0;
+				}
+//				HAL_UART_Transmit_DMA(&huart3,usart3_buffer,len3);//ï¿½Ø´ï¿½
+//			memset(usart3_buffer,0x00,sizeof(usart3_buffer));
        HAL_UART_Receive_DMA(&huart3,usart3_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART3_IRQn 0 */
@@ -406,10 +432,10 @@ void UART5_IRQHandler(void)
 				
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart5);//Çå³ýÖÐ¶Ï±êÖ¾Î»
 			 HAL_UART_DMAStop(&huart5);//Í£Ö¹DMA
-			  len1=datalength-__HAL_DMA_GET_COUNTER(huart5.hdmarx);//ÇóÊý¾Ý³¤¶È
+			  len5=datalength-__HAL_DMA_GET_COUNTER(huart5.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
 			
-				HAL_UART_Transmit_DMA(&huart5,usart5_buffer,len5);//ï¿½Ø´ï¿½
+//				HAL_UART_Transmit_DMA(&huart5,usart5_buffer,len5);//ï¿½Ø´ï¿½
 			
        HAL_UART_Receive_DMA(&huart5,usart5_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
@@ -489,8 +515,16 @@ void USART6_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart6);//Í£Ö¹DMA
 			  len6=datalength-__HAL_DMA_GET_COUNTER(huart6.hdmarx);//ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
 			
-				
-			HAL_UART_Transmit_DMA(&huart6,usart6_buffer,len6);//ï¿½Ø´ï¿½
+				if (usart6_buffer[0] == 0x01 && usart6_buffer[1] == 0x3A)
+				{
+				// ¼ì²é×´Ì¬±êÖ¾Î»
+						if (usart6_buffer[2] & 0x02)
+						{
+							
+							motor_wait_state=1;    // µ½Î»
+						}
+			   }
+//			HAL_UART_Transmit_DMA(&huart3,usart6_buffer,len6);//ï¿½Ø´ï¿½
        HAL_UART_Receive_DMA(&huart6,usart6_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART6_IRQn 0 */
