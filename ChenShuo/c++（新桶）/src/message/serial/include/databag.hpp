@@ -1,33 +1,32 @@
-
-
 #include <utility>
 #include <vector>
+
+extern char head = 0xfe;
+extern char tail = 0xff;
 
 enum Action : char
 {
     ACTION_THROW = 0,
     ACTION_GRAB = 1,
     ACTION_PUSH = 2,
-    ACTION_DISORAGNIZE = 3,
 };
 
 enum Type : char
 {
-    TYPE_NONE = 0,
-    TYPE_RECYCLABLE = 1,
-    TYPE_OTHER = 2,
-    TYPE_HARMFUL = 3,
-    TYPE_KITCHEN = 4,
+    TYPE_RECYCLABLE = 0,
+    TYPE_OTHER = 1,
+    TYPE_HARMFUL = 2,
+    TYPE_KITCHEN = 3,
 };
 
 struct SendDataBag
 {
-    char head;
     Action action;
-    std::pair<float,float> direction;
+    float direction;
     Type type;
     float width;
-    std::vector<std::pair<float,float>> points;
+    std::pair<float,float> start; 
+    std::pair<float,float> end; 
 } __attribute__((packed));
 
 enum Feedback : char

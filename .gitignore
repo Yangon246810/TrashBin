@@ -3,6 +3,7 @@
 
 build
 install
+log
 
 ChenShuo/python原代码（包括训练代码）/train/runs*
 ChenShuo/python原代码（包括训练代码）/train/dataset*
