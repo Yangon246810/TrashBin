@@ -1,6 +1,6 @@
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/bool.hpp"
-#include "interface/send.hpp"
+#include "interface/Send.hpp"
 #include <thread>
 #include "serial.hpp"
 
@@ -20,11 +20,11 @@ public:
         isFinishMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_finish_monitor", 10);
         // 发相关的服务者
         // 创建一个服务者
-        sendDataServer = this->create_service<interface::send>(
+        sendDataServer = this->create_service<interface::Send>(
             "send_data",
             [this](
-                const std::shared_ptr<interface::send::Request> request,
-                std::shared_ptr<interface::send::Response> response)
+                const std::shared_ptr<interface::Send::Request> request,
+                std::shared_ptr<interface::Send::Response> response)
             {
                 SendDataBag data;
                 data.action = request->action;
@@ -56,7 +56,7 @@ private:
     rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr isFullMonitorPublisher;
     rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr isRunMonitorPublisher;
     rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr isFinishMonitorPublisher;
-    rclcpp::Service<interface::send>::SharedPtr sendDataServer;
+    rclcpp::Service<interface::Send>::SharedPtr sendDataServer;
     std::thread process;
     Serial serial;
     void receive();
