@@ -11,6 +11,7 @@
 #include "period.h"
 #include "delay.h"
 #include "stm32f4xx_it.h"
+
 // 引脚选择
 
 // 舵机（电机）：
@@ -52,10 +53,31 @@ float laser_distence=300;
 #define   putter_period					5//20																		// 推杆运行时间，单位为秒
 uint8_t first_state=0;//这个用来测试只要执行一次的动作的标志位
 void my_delay_task(uint16_t t);
+int now_rubbish=0;
 //正常跑的
 void task_run(void)																									
 {
-
+		packet_count = extract_packets(usart1_buffer, &len1, packets, MAX_PACKETS);
+		task_count = packet_count;
+		if(packet_count>0)																															// 有垃圾要处理了
+		{		
+				
+				now_pack = &task_runners[now_rubbish];
+				if(now_pack->pkt->finish==0)//还没有处理这个包
+				{
+					now_pack->state=TASK_START;
+					 switch (now_pack->pkt->action)			//判定动作
+					{
+						case ACTION_THROW:break;// 控制云台旋转到指定分类区域
+						case ACTION_GRAB: break;//夹取
+						case ACTION_PUSH: break;//推
+						default:break;
+				 }
+				
+			   }
+				else												//这个包已经处理完了
+					{now_rubbish++;}					//处理下一个包
+		}
 }
 
 
@@ -71,7 +93,9 @@ void task_sound(void)
 void task_uart(void)
 {
 	
-	
+//	Bus_Servo_Set_Angle(1,1200,1000);
+//	Bus_Servo_Set_Angle(2,650,1000);
+//	Bus_Servo_Set_Angle(0,1200,1000);
 }
 
 //压缩
@@ -85,10 +109,11 @@ void task_oled(void)
 void task_vision(void)
 {
 		
-	
-	
+	Send_Feedback(huarts[1], 0);
+//	motor_speed_test(huarts[1]);
  
 //	motor_speed_test(huarts[3]);
+	
 }
 
 //满载检测

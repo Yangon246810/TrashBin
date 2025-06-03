@@ -35,5 +35,11 @@ new_dustbin\control.o: ../Core/Inc/tim.h
 new_dustbin\control.o: ..\hardware\control.h
 new_dustbin\control.o: ../Core/Inc/usart.h
 new_dustbin\control.o: ..\hardware\task.h
-new_dustbin\control.o: ..\hardware\period.h
+new_dustbin\control.o: ..\hardware\vision.h
+new_dustbin\control.o: ..\hardware\task.h
+new_dustbin\control.o: ../Core/Inc/stm32f4xx_it.h
+new_dustbin\control.o: ..\hardware\servo.h
+new_dustbin\control.o: ../Core/Inc/gpio.h
 new_dustbin\control.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
+new_dustbin\control.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
+new_dustbin\control.o: ..\hardware\period.h

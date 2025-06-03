@@ -2,7 +2,7 @@
 #define __period_H__
 
 
-#define task_run_period               (10)
+#define task_run_period               (30)
 #define task_sound_period        			(10)
 #define task_uart_period          		(50)
 #define task_oled_period							(25)

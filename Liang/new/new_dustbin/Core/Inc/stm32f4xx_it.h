@@ -77,9 +77,9 @@ extern uint8_t usart2_buffer[datalength];
 extern uint8_t usart3_buffer[datalength];
 extern uint8_t usart5_buffer[datalength];
 extern uint8_t usart6_buffer[datalength];
-extern uint8_t len1;
+extern size_t len1;
 extern uint8_t len2;
-extern size_t len3;
+extern uint8_t len3;
 extern uint8_t len5;
 extern uint8_t len6;
 /* USER CODE END EFP */

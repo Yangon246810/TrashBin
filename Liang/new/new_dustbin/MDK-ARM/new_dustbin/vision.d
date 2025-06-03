@@ -32,6 +32,13 @@ new_dustbin\vision.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
 new_dustbin\vision.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 new_dustbin\vision.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 new_dustbin\vision.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-new_dustbin\vision.o: ..\hardware\motor.h
+new_dustbin\vision.o: ..\hardware\task.h
+new_dustbin\vision.o: ..\hardware\vision.h
+new_dustbin\vision.o: ../Core/Inc/stm32f4xx_it.h
+new_dustbin\vision.o: ..\hardware\servo.h
+new_dustbin\vision.o: ../Core/Inc/tim.h
+new_dustbin\vision.o: ../Core/Inc/gpio.h
 new_dustbin\vision.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
 new_dustbin\vision.o: ../Core/Inc/usart.h
+new_dustbin\vision.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
+new_dustbin\vision.o: ..\hardware\motor.h

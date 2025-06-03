@@ -1,4 +1,5 @@
 new_dustbin\servo.o: ..\hardware\servo.c
+new_dustbin\servo.o: ..\hardware\servo.h
 new_dustbin\servo.o: ../Core/Inc/main.h
 new_dustbin\servo.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 new_dustbin\servo.o: ../Core/Inc/stm32f4xx_hal_conf.h
@@ -33,3 +34,11 @@ new_dustbin\servo.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 new_dustbin\servo.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 new_dustbin\servo.o: ../Core/Inc/tim.h
 new_dustbin\servo.o: ../Core/Inc/gpio.h
+new_dustbin\servo.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
+new_dustbin\servo.o: ../Core/Inc/usart.h
+new_dustbin\servo.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
+new_dustbin\servo.o: ../Core/Inc/stm32f4xx_it.h
+new_dustbin\servo.o: ..\hardware\task.h
+new_dustbin\servo.o: ..\hardware\vision.h
+new_dustbin\servo.o: ..\hardware\task.h
+new_dustbin\servo.o: ..\hardware\servo.h

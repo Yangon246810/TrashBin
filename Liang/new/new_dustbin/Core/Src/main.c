@@ -127,7 +127,7 @@ int main(void)
 	HAL_UART_Receive_DMA(&huart3,usart3_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
 	
-	HAL_UART_Receive_IT(&huart5,usart5_buffer,256);
+	HAL_UART_Receive_DMA(&huart5,usart5_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart5, UART_IT_IDLE);
 	data_init();
 	#if(USE_LASER)

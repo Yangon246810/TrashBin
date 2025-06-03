@@ -50,3 +50,9 @@ new_dustbin\laser.o: D:\C51\ARM\ARMCC\Bin\..\include\stdarg.h
 new_dustbin\laser.o: ../Core/Inc/usart.h
 new_dustbin\laser.o: ..\hardware\delay.h
 new_dustbin\laser.o: ..\hardware\task.h
+new_dustbin\laser.o: ..\hardware\vision.h
+new_dustbin\laser.o: ..\hardware\task.h
+new_dustbin\laser.o: ../Core/Inc/stm32f4xx_it.h
+new_dustbin\laser.o: ..\hardware\servo.h
+new_dustbin\laser.o: ../Core/Inc/tim.h
+new_dustbin\laser.o: ../Core/Inc/gpio.h
