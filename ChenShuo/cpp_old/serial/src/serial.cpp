@@ -116,35 +116,3 @@ bool Serial::blockSendStr(const char *data, int size, std::chrono::milliseconds 
             return false;
     }
 }
-
-template <typename T>
-bool Serial::sendDataBag(const char head,const char tail,const T &data){
-    const void *data = reinterpret_cast<const void *>(&data);
-    constexpr int size_bag = sizeof(data)+2;
-    std::vector<char> data_bag(size_bag);
-    data_bag[0] = head;
-    data_bag[size_bag - 1] = tail;
-    std::memcpy(data_bag.data() + 1, data, sizeof(data));
-    return sendData(data_bag, size_bag);
-}
-
-template <typename T>
-std::vector<T> Serial::receiveDataBag(const char head,const char tail,int throughput=256)
-{
-    constexpr int size = sizeof(T);
-    constexpr int size_bag = size + 2;
-    char data[throughput];
-    receiveData(data, throughput);
-    std::vector<T> data_bags;
-    for(int i = 0; i < throughput+1-size_bag; ++i)
-    {
-        if (data[i] == head && data[i+size+1] == tail)
-        {
-            T temp;
-            std::memcpy(&temp, data + i + 1, size);
-            data_bags.push_back(std::move(temp));
-            return data_bags;
-        }
-    }
-    return data_bags;
-}

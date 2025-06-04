@@ -6,7 +6,7 @@ void MessageNode::receive()
 {
     while (true)
     {
-        auto receive_results = serial.receiveDataBag<ReceiveDataBag>(head, tail);
+        auto receive_results = serial.receiveDataBag<ReceiveDataBag>(HEAD, TAIL);
         if (!receive_results.empty())
         {
             for (const auto &result : receive_results)

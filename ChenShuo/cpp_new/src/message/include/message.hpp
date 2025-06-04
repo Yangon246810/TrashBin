@@ -31,12 +31,12 @@ public:
                 data.direction = request->direction;
                 data.type = request->type;
                 data.width = request->width;
-                data.start = std::make_pair<float, float>(request->start_x, request->start_y);
-                data.end = std::make_pair<float, float>(request->end_x, request->end_y);
+                data.start = {request->start_x, request->start_y};
+                data.end = {request->end_x, request->end_y};
                 // 发送数据到串口
                 int fail_times = 0;
                 int max_fail_time = 10;
-                while (!serial.sendDataBag<SendDataBag>(head, tail, data))
+                while (!serial.sendDataBag<SendDataBag>(HEAD, TAIL, data))
                 {
                     fail_times++;
                     SERIAL_ERROR("Failed to send data over serial.");

@@ -1,8 +1,8 @@
 #include <utility>
 #include <vector>
 
-extern char head = 0xfe;
-extern char tail = 0xff;
+#define HEAD 0xfe
+#define TAIL 0xff
 
 enum Action : char
 {
@@ -25,8 +25,8 @@ struct SendDataBag
     float direction;
     Type type;
     float width;
-    std::pair<float,float> start; 
-    std::pair<float,float> end; 
+    float start[2];
+    float end[2];
 } __attribute__((packed));
 
 enum Feedback : char
