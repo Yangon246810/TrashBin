@@ -1,0 +1,9 @@
+# Request
+int8 idx
+int8 type
+int8 number
+bool is_success
+
+---
+# Response
+bool success

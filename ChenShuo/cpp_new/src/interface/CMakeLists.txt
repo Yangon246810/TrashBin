@@ -8,10 +8,13 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Send.srv"
-  DEPENDENCIES std_msgs
+  "srv/Display.srv"
+  DEPENDENCIES std_msgs std_srvs
 )
 
 if(BUILD_TESTING)

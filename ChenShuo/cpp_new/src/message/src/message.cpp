@@ -2,6 +2,51 @@
 #include <cstdlib>
 #include "std_msgs/msg/bool.hpp"
 
+MessageNode::MessageNode() : Node("message_node")
+{
+    // 初始化串口
+    serial.init("/dev/ttyUSB0", B115200); // Example TTY name and baud rate
+    RCLCPP_INFO(this->get_logger(), "Message Node started");
+    // 收电控信号的循环
+    process = std::thread(&MessageNode::receive, this);
+    // 串口收相关的几个发布者
+    isFullMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_full_monitor", 10);
+    isRunMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_run_monitor", 10);
+    isFinishMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_finish_monitor", 10);
+    // 发相关的服务者
+    // 创建一个服务者
+    sendDataServer = this->create_service<interface::Send>(
+        "send_data",
+        [this](
+            const std::shared_ptr<interface::Send::Request> request,
+            std::shared_ptr<interface::Send::Response> response)
+        {
+            SendDataBag data;
+            data.action = request->action;
+            data.direction = request->direction;
+            data.type = request->type;
+            data.width = request->width;
+            data.start = {request->start_x, request->start_y};
+            data.end = {request->end_x, request->end_y};
+            // 发送数据到串口
+            int fail_times = 0;
+            int max_fail_time = 10;
+            while (!serial.sendDataBag<SendDataBag>(HEAD, TAIL, data))
+            {
+                fail_times++;
+                SERIAL_ERROR("Failed to send data over serial.");
+                if (fail_times >= max_fail_time)
+                {
+                    response->success = false;
+                    break;
+                }
+                rclcpp::sleep_for(std::chrono::milliseconds(5));
+            }
+            // 这里可以添加服务处理逻辑
+            response->success = true;
+        });
+}
+
 void MessageNode::receive()
 {
     while (true)
@@ -20,9 +65,9 @@ void MessageNode::receive()
                     SERIAL_INFO("Feedback: RUN");
                     break;
                 case FEEDBACK_FINISH:
-                     std_msgs::msg::Bool msg;
+                    std_msgs::msg::Bool msg;
                     msg.data = true;
-                    isFinishMonitorPublisher->publish(msg);                   
+                    isFinishMonitorPublisher->publish(msg);
                     SERIAL_INFO("Feedback: FINISH");
                     break;
                 case FEEDBACK_FULLYLOADED:
