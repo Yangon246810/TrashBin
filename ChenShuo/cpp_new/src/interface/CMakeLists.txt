@@ -10,11 +10,13 @@ find_package(ament_cmake REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Send.srv"
   "srv/Display.srv"
-  DEPENDENCIES std_msgs std_srvs
+  "srv/Classify.srv"
+  DEPENDENCIES std_msgs std_srvs sensor_msgs
 )
 
 if(BUILD_TESTING)

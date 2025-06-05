@@ -1,0 +1,7 @@
+# Request
+sensor_msgs/Image rgb
+
+---
+# Response
+interface/Trash[] raw_results
+interface/Trash[] normal_results
