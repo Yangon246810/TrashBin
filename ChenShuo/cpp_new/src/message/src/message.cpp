@@ -7,8 +7,6 @@ MessageNode::MessageNode() : Node("message_node")
     // 初始化串口
     serial.init("/dev/ttyUSB0", B115200); // Example TTY name and baud rate
     RCLCPP_INFO(this->get_logger(), "Message Node started");
-    // 收电控信号的循环
-    process = std::thread(&MessageNode::receive, this);
     // 串口收相关的几个发布者
     isFullMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_full_monitor", 10);
     isRunMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_run_monitor", 10);
@@ -47,6 +45,9 @@ MessageNode::MessageNode() : Node("message_node")
             // 这里可以添加服务处理逻辑
             response->success = true;
         });
+    // 收电控信号的循环
+    process = std::thread(&MessageNode::receive, this);
+    process.detach();
 }
 
 void MessageNode::receive()

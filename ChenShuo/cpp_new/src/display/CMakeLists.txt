@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(interface REQUIRED)
+find_package(cv_bridge REQUIRED)
 
 add_executable(display_node
   src/main.cpp

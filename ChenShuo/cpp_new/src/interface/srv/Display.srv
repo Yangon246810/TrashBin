@@ -1,7 +1,7 @@
 # Request
 int8 idx
-int8 type
-int8 number
+string type
+int8 num
 bool is_success
 
 ---

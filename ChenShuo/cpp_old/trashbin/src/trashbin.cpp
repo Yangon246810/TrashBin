@@ -664,7 +664,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 10:
                     serial.sendData(&OTHER, 1);
 #ifdef FEEDBACK
-                    while (!serial.receiveData(ret, 1))
+                    wh
+                    ile (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
