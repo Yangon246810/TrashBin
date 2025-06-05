@@ -12,6 +12,37 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(interface REQUIRED)
+
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/serial) 
+
+add_executable(message_node
+  src/main.cpp
+  src/message.cpp
+)
+
+target_include_directories(message_node PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(message_node serial)
+
+ament_target_dependencies(message_node
+  rclcpp
+  std_msgs
+  std_srvs
+  interface
+)
+
+install(TARGETS message_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(DIRECTORY include/
+  DESTINATION include/
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -24,7 +55,5 @@ if(BUILD_TESTING)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 endif()
-
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/serial) 
 
 ament_package()

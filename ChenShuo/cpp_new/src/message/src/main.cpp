@@ -1,5 +1,5 @@
 #include "rclcpp/rclcpp.hpp"
-#include "message.hpp" // Make sure this header defines MessageNode
+#include "message/message.hpp" // Make sure this header defines MessageNode
 
 int main(int argc, char * argv[])
 {

@@ -1,4 +1,4 @@
-#include "message.hpp"
+#include "message/message.hpp"
 #include <cstdlib>
 #include "std_msgs/msg/bool.hpp"
 
@@ -15,19 +15,21 @@ MessageNode::MessageNode() : Node("message_node")
     isFinishMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_finish_monitor", 10);
     // 发相关的服务者
     // 创建一个服务者
-    sendDataServer = this->create_service<interface::Send>(
+    sendDataServer = this->create_service<interface::srv::Send>(
         "send_data",
         [this](
-            const std::shared_ptr<interface::Send::Request> request,
-            std::shared_ptr<interface::Send::Response> response)
+            const std::shared_ptr<interface::srv::Send::Request> request,
+            std::shared_ptr<interface::srv::Send::Response> response)
         {
             SendDataBag data;
-            data.action = request->action;
+            data.action = static_cast<Action>(request->action);
             data.direction = request->direction;
-            data.type = request->type;
+            data.type = static_cast<Type>(request->type);
             data.width = request->width;
-            data.start = {request->start_x, request->start_y};
-            data.end = {request->end_x, request->end_y};
+            data.start[0] = request->start_x;
+            data.start[1] = request->start_y;
+            data.end[0] = request->end_x;
+            data.end[1] = request->end_y;
             // 发送数据到串口
             int fail_times = 0;
             int max_fail_time = 10;
@@ -56,28 +58,25 @@ void MessageNode::receive()
         {
             for (const auto &result : receive_results)
             {
+                std_msgs::msg::Bool msg;
                 switch (result.feedback)
                 {
                 case FEEDBACK_RUN:
-                    std_msgs::msg::Bool msg;
                     msg.data = true;
                     isRunMonitorPublisher->publish(msg);
                     SERIAL_INFO("Feedback: RUN");
                     break;
                 case FEEDBACK_FINISH:
-                    std_msgs::msg::Bool msg;
                     msg.data = true;
                     isFinishMonitorPublisher->publish(msg);
                     SERIAL_INFO("Feedback: FINISH");
                     break;
                 case FEEDBACK_FULLYLOADED:
-                    std_msgs::msg::Bool msg;
                     msg.data = true;
                     isFullMonitorPublisher->publish(msg);
                     SERIAL_INFO("Feedback: FULLY LOADED");
                     break;
                 case FEEDBACK_UNLOADED:
-                    std_msgs::msg::Bool msg;
                     msg.data = false;
                     isFullMonitorPublisher->publish(msg);
                     SERIAL_INFO("Feedback: UNLOADED");
@@ -85,14 +84,16 @@ void MessageNode::receive()
                 case FEEDBACK_STOP:
                     SERIAL_INFO("Feedback: STOP");
                     serial.deinit();
-                    int ret = std::system("source kill.sh");
-                    if (ret != 0)
                     {
-                        SERIAL_ERROR("Failed to execute kill.sh script.");
-                    }
-                    else
-                    {
-                        SERIAL_INFO("kill.sh script executed successfully.");
+                        int ret = std::system("source kill.sh");
+                        if (ret != 0)
+                        {
+                            SERIAL_ERROR("Failed to execute kill.sh script.");
+                        }
+                        else
+                        {
+                            SERIAL_INFO("kill.sh script executed successfully.");
+                        }
                     }
                     rclcpp::shutdown();
                     break;
