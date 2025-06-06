@@ -7,6 +7,6 @@ sensor_msgs/Image depth
 sensor_msgs/Image filtered_rgb
 sensor_msgs/Image filtered_depth
 sensor_msgs/Image filtered_all
-interface/Trash[] rgb_results
-interface/Trash[] depth_results
-interface/Trash[] fixed_results
+interface/Trash[] rgb_results # 暂时保留不用
+interface/Trash[] depth_results # 暂时保留不用
+interface/Trash[] mixed_results

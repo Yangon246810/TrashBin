@@ -57,7 +57,7 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
             }
         });
     RCLCPP_INFO(this->get_logger(), "Classify Node started");
-
+    callbackGroup = this->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
     NNService = this->create_service<interface::srv::Classify_normal>(
         "nn_service",
         [this](const std::shared_ptr<interface::srv::Classify_normal::Request> request,
@@ -67,13 +67,149 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
             auto normal_results = this->classifier.getNormalResult(raw_results, nmsLimit, confLimit);
             for (auto raw_result : raw_results)
             {
+                std::string type;
+                switch (raw_result.id)
+                {
+                case 0:
+                    type = "battery";
+                    break;
+                case 1:
+                    type = "medicine";
+                    break;
+                case 2:
+                    type = "plastic_bottle";
+                    break;
+                case 3:
+                    type = "metal";
+                    break;
+                case 4:
+                    type = "potato";
+                    break;
+                case 5:
+                    type = "carrot";
+                    break;
+                case 6:
+                    type = "daikon";
+                    break;
+                case 7:
+                    type = "brick";
+                    break;
+                case 8:
+                    type = "cobblestone";
+                    break;
+                case 9:
+                    type = "cup";
+                    break;
+                case 10:
+                    type = "ceramic";
+                    break;
+                case 11:
+                    type = "drug_package";
+                    break;
+                case 12:
+                    type = "carton";
+                    break;
+                case 13:
+                    type = "timber";
+                    break;
+                case 14:
+                    type = "glass";
+                    break;
+                case 15:
+                    type = "plastic_bag";
+                    break;
+                case 16:
+                    type = "tissue";
+                    break;
+                case 17:
+                    type = "vegetable";
+                    break;
+                case 18:
+                    type = "paperbark";
+                    break;
+                case 19:
+                    type = "paper";
+                    break;
+                default:
+                    type = "unknown";
+                    break;
+                }
                 response->raw_results.push_back(interface::msg::Trash{raw_result.x, raw_result.y, raw_result.w, raw_result.h, raw_result.conf, raw_result.id});
             }
             for (auto normal_result : normal_results)
             {
-                response->normal_results.push_back(interface::msg::Trash{normal_result.x, normal_result.y, normal_result.w, normal_result.h, normal_result.conf, normal_result.id});
+                std::string type;
+                switch (normal_result.id)
+                {
+                case 0:
+                    type = "battery";
+                    break;
+                case 1:
+                    type = "medicine";
+                    break;
+                case 2:
+                    type = "plastic_bottle";
+                    break;
+                case 3:
+                    type = "metal";
+                    break;
+                case 4:
+                    type = "potato";
+                    break;
+                case 5:
+                    type = "carrot";
+                    break;
+                case 6:
+                    type = "daikon";
+                    break;
+                case 7:
+                    type = "brick";
+                    break;
+                case 8:
+                    type = "cobblestone";
+                    break;
+                case 9:
+                    type = "cup";
+                    break;
+                case 10:
+                    type = "ceramic";
+                    break;
+                case 11:
+                    type = "drug_package";
+                    break;
+                case 12:
+                    type = "carton";
+                    break;
+                case 13:
+                    type = "timber";
+                    break;
+                case 14:
+                    type = "glass";
+                    break;
+                case 15:
+                    type = "plastic_bag";
+                    break;
+                case 16:
+                    type = "tissue";
+                    break;
+                case 17:
+                    type = "vegetable";
+                    break;
+                case 18:
+                    type = "paperbark";
+                    break;
+                case 19:
+                    type = "paper";
+                    break;
+                default:
+                    type = "unknown";
+                    break;
+                }
+                response->normal_results.push_back(interface::msg::Trash{normal_result.x, normal_result.y, normal_result.w, normal_result.h, normal_result.conf, type});
             }
-        });
+        },
+        rmw_qos_profile_services_default,
+        callbackGroup);
     traditionalService = this->create_service<interface::srv::Classify_fixed>(
         "traditional_service",
         [this](const std::shared_ptr<interface::srv::Classify_fixed::Request> request,
@@ -98,8 +234,22 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
             cv::GaussianBlur(rgb_mask, rgb_blur, cv::Size(5, 5), 0);
             cv::morphologyEx(depth_blur, depth_morph, cv::MORPH_OPEN, cv::Mat(), cv::Point(-1, -1), 2);
             cv::morphologyEx(rgb_blur, rgb_morph, cv::MORPH_OPEN, cv::Mat(), cv::Point(-1, -1), 2);
-
             cv::Mat combined_mask = depth_morph & rgb_morph;
+
+            // 转换为sensor_msgs::msg::Image
+            std_msgs::msg::Header header;
+            header.stamp = this->now();
+            header.frame_id = "tradition_classified_frame";
+
+            // rgb_morph是单通道，类型为CV_8U
+            sensor_msgs::msg::Image::SharedPtr rgb_morph_msg = cv_bridge::CvImage(header, "bgr8", rgb_morph).toImageMsg();
+            sensor_msgs::msg::Image::SharedPtr depth_morph_msg = cv_bridge::CvImage(header, "bgr8", depth_morph).toImageMsg();
+            sensor_msgs::msg::Image::SharedPtr combined_mask_msg = cv_bridge::CvImage(header, "32FC1", combined_mask).toImageMsg();
+
+            response->filtered_rgb = *rgb_morph_msg;
+            response->filtered_depth = *depth_morph_msg;
+            response->filtered_all = *combined_mask_msg;
+
             std::vector<std::vector<cv::Point>> contours;
             cv::findContours(combined_mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
             for (const auto &contour : contours)
@@ -107,8 +257,16 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
                 double area = cv::contourArea(contour);
                 if (area > 100)
                 {
-                    
+                    response->mixed_results.push_back(interface::msg::Trash{
+                        .x = static_cast<float>(cv::boundingRect(contour).x),
+                        .y = static_cast<float>(cv::boundingRect(contour).y),
+                        .w = static_cast<float>(cv::boundingRect(contour).width),
+                        .h = static_cast<float>(cv::boundingRect(contour).height),
+                        .conf = 0.0f,
+                        .type = "unknown"});
                 }
             }
-        });
+        },
+        rmw_qos_profile_services_default,
+        callbackGroup);
 }
