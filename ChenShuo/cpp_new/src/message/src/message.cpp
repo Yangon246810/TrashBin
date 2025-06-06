@@ -31,6 +31,7 @@ MessageNode::MessageNode() : Node("message_node")
             // 发送数据到串口
             int fail_times = 0;
             int max_fail_time = 10;
+            response->success = true;
             while (!serial.sendDataBag<SendDataBag>(HEAD, TAIL, data))
             {
                 fail_times++;
@@ -38,12 +39,27 @@ MessageNode::MessageNode() : Node("message_node")
                 if (fail_times >= max_fail_time)
                 {
                     response->success = false;
-                    break;
+                    return;
                 }
                 rclcpp::sleep_for(std::chrono::milliseconds(5));
             }
             // 这里可以添加服务处理逻辑
-            response->success = true;
+            while (!response->success)
+            {
+                auto receive_results = serial.receiveDataBag<ReceiveDataBag>(HEAD, TAIL);
+                if (!receive_results.empty())
+                {
+                    for (const auto &result : receive_results)
+                    {
+                        std_msgs::msg::Bool msg;
+                        if (result.feedback == FEEDBACK_FINISH)
+                        {
+                            response->success = true;
+                            break;
+                        }
+                    }
+                }
+            }
         });
     // 收电控信号的循环
     process = std::thread(&MessageNode::receive, this);
@@ -68,9 +84,6 @@ void MessageNode::receive()
                     SERIAL_INFO("Feedback: RUN");
                     break;
                 case FEEDBACK_FINISH:
-                    msg.data = true;
-                    isFinishMonitorPublisher->publish(msg);
-                    SERIAL_INFO("Feedback: FINISH");
                     break;
                 case FEEDBACK_FULLYLOADED:
                     msg.data = true;
@@ -100,6 +113,7 @@ void MessageNode::receive()
                     break;
                 default:
                     SERIAL_WARNING("Unknown feedback received.");
+                    break;
                 }
             }
         }

@@ -8,8 +8,8 @@ public:
     ClassifyNode();
 
 private:
-    rclcpp::Service<interface::srv::Classify_normal>::SharedPtr NNService;
-    rclcpp::Service<interface::srv::Classify_fixed>::SharedPtr traditionalService;
+    rclcpp::Service<interface::srv::ClassifyNormal>::SharedPtr NNService;
+    rclcpp::Service<interface::srv::ClassifyFixed>::SharedPtr traditionalService;
     rclcpp::Subscription<realsense2_camera_msgs::msg::RGBD>::SharedPtr rgbdInitSubscriber;
     rclcpp::CallbackGroup::SharedPtr callbackGroup;
     int rawW;

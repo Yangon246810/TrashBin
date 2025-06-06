@@ -58,10 +58,10 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
         });
     RCLCPP_INFO(this->get_logger(), "Classify Node started");
     callbackGroup = this->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
-    NNService = this->create_service<interface::srv::Classify_normal>(
+    NNService = this->create_service<interface::srv::ClassifyNormal>(
         "nn_service",
-        [this](const std::shared_ptr<interface::srv::Classify_normal::Request> request,
-               std::shared_ptr<interface::srv::Classify_normal::Response> response)
+        [this](const std::shared_ptr<interface::srv::ClassifyNormal::Request> request,
+               std::shared_ptr<interface::srv::ClassifyNormal::Response> response)
         {
             auto raw_results = this->classifier.getAllResult(cv_bridge::toCvCopy(request->rgb));
             auto normal_results = this->classifier.getNormalResult(raw_results, nmsLimit, confLimit);
@@ -210,10 +210,10 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
         },
         rmw_qos_profile_services_default,
         callbackGroup);
-    traditionalService = this->create_service<interface::srv::Classify_fixed>(
+    traditionalService = this->create_service<interface::srv::ClassifyFixed>(
         "traditional_service",
-        [this](const std::shared_ptr<interface::srv::Classify_fixed::Request> request,
-               std::shared_ptr<interface::srv::Classify_fixed::Response> response)
+        [this](const std::shared_ptr<interface::srv::ClassifyFixed::Request> request,
+               std::shared_ptr<interface::srv::ClassifyFixed::Response> response)
         {
             auto rgb = cv_bridge::toCvCopy(request->rgb, "bgr8")->image;
             auto depth = cv_bridge::toCvCopy(request->depth, "32FC1")->image;
@@ -250,20 +250,66 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
             response->filtered_depth = *depth_morph_msg;
             response->filtered_all = *combined_mask_msg;
 
-            std::vector<std::vector<cv::Point>> contours;
-            cv::findContours(combined_mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
-            for (const auto &contour : contours)
+            std::vector<std::vector<cv::Point>> rgb_contours;
+            cv::findContours(combined_mask, rgb_contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+            for (const auto &contour : rgb_contours)
             {
                 double area = cv::contourArea(contour);
                 if (area > 100)
                 {
-                    response->mixed_results.push_back(interface::msg::Trash{
+                    response->rgb_results.push_back(interface::msg::Trash{
                         .x = static_cast<float>(cv::boundingRect(contour).x),
                         .y = static_cast<float>(cv::boundingRect(contour).y),
                         .w = static_cast<float>(cv::boundingRect(contour).width),
                         .h = static_cast<float>(cv::boundingRect(contour).height),
                         .conf = 0.0f,
-                        .type = "unknown"});
+                        .type = "unknown",
+                        .direction = ellipse.angle,
+                        .area = area,
+                        .min_diameter = std::min(ellipse.size.width, ellipse.size.height)});
+                }
+            }
+            std::vector<std::vector<cv::Point>> depth_contours;
+            cv::findContours(combined_mask, depth_contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+            for (const auto &contour : depth_contours)
+            {
+                double area = cv::contourArea(contour);
+                cv::RotatedRect ellipse = cv::fitEllipse(contour);
+                if (area > 100)
+                {
+                    response->depth_results.push_back(interface::msg::Trash {
+                        .x = static_cast<float>(cv::boundingRect(contour).x),
+                        .y = static_cast<float>(cv::boundingRect(contour).y),
+                        .w = static_cast<float>(cv::boundingRect(contour).width),
+                        .h = static_cast<float>(cv::boundingRect(contour).height),
+                        .conf = 0.0f,
+                        .type = "unknown"
+                                    .direction = ellipse.angle,
+                        .area = area,
+                        .min_diameter = std::min(ellipse.size.width, ellipse.size.height);
+                    });
+                }
+            }
+            std::vector<std::vector<cv::Point>> all_contours;
+            cv::findContours(combined_mask, all_contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+            for (const auto &contour : all_contours)
+            {
+                double area = cv::contourArea(contour);
+                // minEnclosingEllipse()先不用
+                cv::RotatedRect ellipse = cv::fitEllipse(contour);
+                if (area > 100)
+                {
+                    response->mixed_results.push_back(interface::msg::Trash {
+                        .x = static_cast<float>(cv::boundingRect(contour).x),
+                        .y = static_cast<float>(cv::boundingRect(contour).y),
+                        .w = static_cast<float>(cv::boundingRect(contour).width),
+                        .h = static_cast<float>(cv::boundingRect(contour).height),
+                        .conf = 0.0f,
+                        .type = "unknown",
+                        .direction = ellipse.angle,
+                        .area = area,
+                        .min_diameter = std::min(ellipse.size.width, ellipse.size.height);
+                    });
                 }
             }
         },

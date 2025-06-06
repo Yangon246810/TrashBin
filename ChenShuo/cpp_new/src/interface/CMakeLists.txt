@@ -15,7 +15,9 @@ find_package(sensor_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Send.srv"
   "srv/Display.srv"
-  "srv/Classify.srv"
+  "srv/ClassifyFixed.srv"
+  "srv/ClassifyNormal.srv"
+  "msg/Trash.msg"
   DEPENDENCIES std_msgs std_srvs sensor_msgs
 )
 

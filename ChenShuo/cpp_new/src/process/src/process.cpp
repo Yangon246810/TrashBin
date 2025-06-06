@@ -7,48 +7,527 @@
 
 ProcessNode::ProcessNode() : Node("process_node")
 {
-    std::lock_guard<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
+
     traditionalClient = this->create_client<interface::srv::classify_fixed>("traditional_service");
-    NNClient = this->create_client<interface::srv::classify_normal>("nn_service");
+    NNClient = this->create_client<interface::srv::ClassifyNormal>("nn_service");
+    sendClient = this->create_client<interface::srv::send>("send_data");
     rgbdSubscriber = this->create_subscription<realsense2_camera_msgs::msg::RGBD>(
         "rgbd", 10, [this](const realsense2_camera_msgs::msg::RGBD::SharedPtr msg)
         {
+                std::unique_lock<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
             rgbd_lock.lock();
             received_rgb = msg->rgb;
             received_depth = msg->depth;
             rgbd_lock.unlock(); });
 }
 
-ProcessNode::process()
+Type ProcessNode::strType2charType(std::string type)
+{
+    if (type == "battery" ||
+        type == "medicine" ||
+        type == "drug_package" ||
+        type == "carton")
+    {
+        return Type::TYPE_HARMFUL;
+    }
+    else if (type == "plastic_bottle" ||
+             type == "cup" ||
+             type == "metal" ||
+             type == "timber" ||
+             type == "glass" ||
+             type == "plastic_bag" ||
+             type == "paperbark" ||
+             type == "paper" ||
+             type == "unknown")
+    {
+        return Type::TYPE_RECYCLABLE;
+    }
+    else if (type == "potato" ||
+             type == "carrot" ||
+             type == "daikon" ||
+             type == "vegetable")
+    {
+        return Type::TYPE_KITCHEN;
+    }
+    else if (type == "brick" ||
+             type == "cobblestone" ||
+             type == "ceramic" ||
+             type == "tissue")
+    {
+        return Type::TYPE_OTHER;
+    }
+}
+
+void ProcessNode::process()
 {
     int batch = 0;
     while (true)
     {
-        auto request1 = std::make_shared<interface::srv::Classify_normal::Request>();
-        auto request2 = std::make_shared<interface::srv::Classify_fixed::Request>();
-        rgbd.lock();
-        while (!received_rgb || !received_depth)
+        // 等待到有垃圾出现
+        while (!hasTrash())
         {
-            rgbd.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
-            continue;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
-        request1->rgb = *received_rgb;
-        request2->rgb = *received_rgb;
-        request2->depth = *received_depth;
-        rgbd.unlock();
-
-        auto future1 = NNClient->async_send_request(request1);
-        auto future2 = traditionalClient->async_send_request(request2);
-
-        if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future1) == rclcpp::FutureReturnCode::SUCCESS &&
-            rclcpp::spin_until_future_complete(this->get_node_base_interface(), future2) == rclcpp::FutureReturnCode::SUCCESS)
+        // 等待到垃圾稳定不滚动
+        while (!isSteady())
         {
-            auto result1 = future1.get();
-            auto result2 = future2.get();
-
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
         }
+        bool all_finished = false;
+        int times = 0;
+        while (!all_finished)
+        { // 获取几帧垃圾结果
+            auto results = getOneFrameResults();
+            std::vector<Trash> trashes_to_send;
+            for (auto &result : results)
+            {
+                Type ret = inWhichGimbal(result);
+                if (ret != strType2charType(result.type))
+                {
+                    trashes_to_send.push_back(result);
+                }
+            }
+            // 如果全部完成，直接throw，跳出循环
+            if (trashes_to_send.empty() || times >= 3)
+            {
+                auto send_request = std::make_shared<interface::srv::Send::Request>();
+                send_request->action = static_cast<int>(Action::ACTION_THROW);
+                auto send_future = sendClient->async_send_request(send_request);
+                if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), send_future) == rclcpp::FutureReturnCode::SUCCESS)
+                {
+                    RCLCPP_INFO(this->get_logger(), "Send request succeeded.");
+                }
+                all_finished = true;
+            }
+            // 没有完成
+            else
+            {
+                // 一个直接转云台
+                if (results.size() == 1)
+                {
+                    auto send_request = std::make_shared<interface::srv::Send::Request>();
+                    send_request->action = static_cast<int>(Action::ACTION_ROTATE);
+                    Type now = inWhichGimbal(results.front());
+                    float angle = (static_cast<char>(strType2charType(results.front().type)) - static_cast<char>(now)) * 90;
+                    while (angle < -180)
+                    {
+                        angle += 360;
+                    }
+                    while (angle > 180)
+                    {
+                        angle -= 360;
+                    }
+                    send_request->direction = angle;
+                    auto send_future = sendClient->async_send_request(send_request);
+                    rclcpp::spin_until_future_complete(this->get_node_base_interface(), send_future);
+                }
+                bool same_type = false;
+                char first_type = strType2charType(results.front().type);
+                // 检查是否所有垃圾类型都相同
+                same_type = std::all_of(results.begin(), results.end(),
+                                        [first_type](const auto &req)
+                                        { return strType2charType(req.type) == strType2charType(first_type); });
+                // 如果全都是一个种类的垃圾：如果都没有finish，选择一个最多垃圾的格子，把其他的垃圾夹过去，转筒
+                // 格子里垃圾都一样多，如果有finish的（也就是可以不需要转筒的），直接把其他垃圾都夹过去
+                // 然后throw
+                if (same_type)
+                {
+                    int recyclable_count = 0;
+                    int harmful_count = 0;
+                    int kitchen_count = 0;
+                    int other_count = 0;
 
+                    for (auto result : results)
+                    {
+                        switch (inWhichGimbal(result))
+                        {
+                        case Type::TYPE_RECYCLABLE:
+                            recyclable_count++;
+                            break;
+                        case Type::TYPE_HARMFUL:
+                            harmful_count++;
+                            break;
+                        case Type::TYPE_KITCHEN:
+                            kitchen_count++;
+                            break;
+                        case Type::TYPE_OTHER:
+                            other_count++;
+                            break;
+                        }
+                    }
+                    int max_count = std::max({recyclable_count, harmful_count, kitchen_count, other_count});
+                    int type_count = 0;
+                    switch (first_type)
+                    {
+                    case Type::TYPE_RECYCLABLE:
+                        type_count = recyclable_count;
+                        break;
+                    case Type::TYPE_HARMFUL:
+                        type_count = harmful_count;
+                        break;
+                    case Type::TYPE_KITCHEN:
+                        type_count = kitchen_count;
+                        break;
+                    case Type::TYPE_OTHER:
+                        type_count = other_count;
+                        break;
+                    }
+                    if (max_count == type_count)
+                    {
+                        minDisGrab(trashes_to_send, startPoint);
+                        // 夹完后，直接throw
+                    }
+                    else
+                    {
+                        // 找到最大选项的类
+                        Type max_type;
+                        if (max_count == recyclable_count)
+                            max_type = Type::TYPE_RECYCLABLE;
+                        else if (max_count == harmful_count)
+                            max_type = Type::TYPE_HARMFUL;
+                        else if (max_count == kitchen_count)
+                            max_type = Type::TYPE_KITCHEN;
+                        else
+                            max_type = Type::TYPE_OTHER;
+
+                        // 只保留属于最大类的垃圾，其他的加入trashes_to_send
+                        std::vector<Trash> to_move;
+                        for (auto &result : results)
+                        {
+                            if (inWhichGimbal(result) != max_type)
+                            {
+                                to_move.push_back(result);
+                            }
+                        }
+                        minDisGrab(to_move, startPoint, max_type);
+                        // 夹完后，直接throw
+                    }
+                }
+                // 如果出现不同品种的垃圾，夹到相应位置，然后throw
+                else
+                {
+                    minDisGrab(trashes_to_send, startPoint);
+                }
+            }
+            times++;
+        }
         batch++;
+    }
+}
+
+bool ProcessNode::hasTrash()
+{
+    auto request = std::make_shared<interface::srv::ClassifyFixed::Request>();
+    std::shared_lock<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
+    while (!received_rgb || !received_depth)
+    {
+        rgbd_lock.unlock();
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        continue;
+    }
+    request->rgb = *received_rgb;
+    request->depth = *received_depth;
+    rgbd_lock.unlock();
+    auto future = traditionalClient->async_send_request(request);
+    if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future) == rclcpp::FutureReturnCode::SUCCESS)
+    {
+        auto result = future.get();
+        return !result->depth_results.empty();
+    }
+    return false;
+}
+
+bool ProcessNode::isSteady()
+{
+    static bool is_first = true;
+    static auto last_results = std::vector<interface::msg::Trash>();
+    std::vector<interface::msg::Trash> results;
+    bool ret;
+
+    auto request = std::make_shared<interface::srv::ClassifyFixed::Request>();
+    std::shared_lock<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
+    while (!received_rgb || !received_depth)
+    {
+        rgbd_lock.unlock();
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        continue;
+    }
+    request->rgb = *received_rgb;
+    request->depth = *received_depth;
+    rgbd_lock.unlock();
+    auto future = traditionalClient->async_send_request(request);
+    if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future) == rclcpp::FutureReturnCode::SUCCESS)
+    {
+        auto result = future.get();
+        results = result->depth_results;
+    }
+
+    if (is_first)
+    {
+        ret = false;
+        last_results = results;
+        is_first = false;
+    }
+    else
+    {
+        // 比对这两次的结果
+        // 如果连数目都不一样，直接返回false
+        if (results.size() != last_results.size())
+        {
+            ret = false;
+        }
+        else
+        {
+            bool steady = true;
+            // 如果能找到一个iou和dis都符合要求的，就算此垃圾已经稳定
+            for (const auto result : results)
+            {
+                bool found = false;
+                float diagonal = sqrt(result.w * result.w + result.h * result.h);
+                for (const auto last_result : last_results)
+                {
+                    if (calculateIOU(result, last_result) >= 0.9 && calculateDistance(result, last_result) / diagonal < 0.15)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found)
+                {
+                    steady = false;
+                    break;
+                }
+            }
+            ret = steady;
+        }
+    }
+    return ret;
+}
+
+std::vector<ProcessNode::Trash> ProcessNode::getOneFrameResults()
+{
+    std::vector<Trash> results;
+    auto request1 = std::make_shared<interface::srv::ClassifyNormal::Request>();
+    auto request2 = std::make_shared<interface::srv::ClassifyFixed::Request>();
+    std::shared_lock<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
+    rgbd_lock.lock();
+    while (!received_rgb || !received_depth)
+    {
+        rgbd_lock.unlock();
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        continue;
+    }
+    request1->rgb = *received_rgb;
+    request2->rgb = *received_rgb;
+    request2->depth = *received_depth;
+    rgbd_lock.unlock();
+
+    auto future1 = NNClient->async_send_request(request1);
+    auto future2 = traditionalClient->async_send_request(request2);
+
+    if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future1) == rclcpp::FutureReturnCode::SUCCESS &&
+        rclcpp::spin_until_future_complete(this->get_node_base_interface(), future2) == rclcpp::FutureReturnCode::SUCCESS)
+    {
+        auto result1 = future1.get();
+        auto result2 = future2.get();
+
+        auto &&normal_results = result1->normal_results;
+        auto &&fixed_results = result2->fixed_results;
+        auto &&possible_results = result1->raw_results;
+
+        float prop = 0.5;
+        float min_confidence = 0.5;
+        int possible_num = 50;
+        // 反了，应该用normal_results来找fixed_results的
+        for (const auto &normal_result : normal_results)
+        {
+
+            float diagonal = sqrt(normal_result.w * normal_result.w + normal_result.h * normal_result.h);
+            std::sort(fixed_results.begin(), fixed_results.end(),
+                      [this, normal_results](const interface::msg::Trash &a, const interface::msg::Trash &b)
+                      {
+                          float score_a = calculateIOU(a, normal_results) * prop +
+                                          calculateDistance(a, normal_results) / diagonal * (1 - prop);
+                          float score_b = calculateIOU(b, normal_results) * prop +
+                                          calculateDistance(b, normal_results) / diagonal * (1 - prop);
+                          return score_a > score_b;
+                      });
+
+            auto similarest_fixed_result = fixed_results.front();
+            if (calculateIOU(normal_result, similarest_fixed_result) > 0.75 &&
+                calculateDistance(normal_result, similarest_fixed_result) / diagonal < 0.25)
+            {
+                Trash trash{
+                    normal_result.x,
+                    normal_result.y,
+                    normal_result.w,
+                    normal_result.h,
+                    normal_result.conf,
+                    true,
+                    normal_result.type,
+                    similarest_fixed_result.direction,
+                    similarest_fixed_result.min_diameter,
+                    false};
+                results.pushback(trash);
+                fixed_results.erase(fixed_results.begin());
+            }
+        }
+        for (const auto &fixed_result : fixed_results)
+        {
+            // 将整个possible_results里面中心与fixed_result的距离由小到大排序，前50位都放入similar_possible_results
+            std::sort(possible_results.begin(), possible_results.end(),
+                      [this, fixed_result](const interface::msg::Trash &a, const interface::msg::Trash &b)
+                      {
+                          return calculateDistance(a, fixed_result) < calculateDistance(b, fixed_result);
+                      });
+            std::vector<interface::msg::Trash> similar_possible_results(
+                possible_results.begin(), possible_results.begin() + possible_num);
+            std::sort(similar_possible_results.begin(), similar_possible_results.end(),
+                      [this, fixed_result](const interface::msg::Trash &a, const interface::msg::Trash &b)
+                      {
+                          return a.conf > b.conf;
+                      });
+            auto similarest_possible_result = similar_possible_results.front();
+            // 置信度太小的不要了，直接置位fixed的unknown垃圾
+            if (similarest_possible_result.conf < min_confidence)
+            {
+                Trash trash{
+                    fixed_result.x,
+                    fixed_result.y,
+                    fixed_result.w,
+                    fixed_result.h,
+                    fixed_result.conf,
+                    false,
+                    fixed_result.type,
+                    fixed_result.direction,
+                    fixed_result.min_diameter,
+                    false};
+                results.push_back(trash);
+            }
+            else
+            {
+                Trash trash{
+                    similarest_possible_result.x,
+                    similarest_possible_result.y,
+                    similarest_possible_result.w,
+                    similarest_possible_result.h,
+                    similarest_possible_result.conf,
+                    false,
+                    similarest_possible_result.type,
+                    fixed_result.direction,
+                    fixed_result.min_diameter,
+                    false};
+                results.push_back(trash);
+            }
+        }
+        return results;
+    }
+}
+
+float ProcessNode::calculateIOU(const interface::msg::Trash &a, const interface::msg::Trash &b)
+{
+    float left = std::max(a.x - a.w / 2.f, b.x - b.w / 2.f);
+    float right = std::min(a.x + a.w / 2.f, b.x + b.w / 2.f);
+    float top = std::max(a.y - a.h / 2.f, b.y - b.h / 2.f);
+    float bottom = std::min(a.y + a.h / 2.f, b.y + b.h / 2.f);
+    float area = abs(bottom - top) * abs(right - left);
+    float area_a = a.w * a.h;
+    float area_b = b.w * b.h;
+    return std::move(area / (area_a + area_b - area));
+}
+
+float ProcessNode::calculateDistance(const interface::msg::Trash &a, const interface::msg::Trash &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    return std::sqrt(dx * dx + dy * dy);
+}
+
+std::pair<float, float> ProcessNode::searchEnd(const Trash &trash, const Type &type)
+{
+    
+}
+
+Type ProcessNode::inWhichGimbal(ProcessNode::Trash trash)
+{
+}
+
+void ProcessNode::minDisGrab(std::vector<ProcessNode::Trash> &trashes_to_send, std::pair<float, float> &start_point)
+{
+    std::vector<interface::srv::Send::Request::SharedPtr> requests;
+    for (auto &trash_to_send : trashes_to_send)
+    {
+        auto send_request = std::make_shared<interface::srv::Send::Request>();
+        send_request->action = static_cast<int>(Action::ACTION_GRAB);
+        send_request->direction = trash_to_send.direction;
+        send_request->type = strType2charType(trash_to_send.type);
+        send_request->width = trash_to_send.min_diameter;
+        send_request->start_x = trash_to_send.x;
+        send_request->start_y = trash_to_send.y;
+        std::pair<float, float> end = searchEnd(trash_to_send, strType2charType(trash_to_send.type));
+        send_request->end_x = end.first;
+        send_request->end_y = end.second;
+        requests.push_back(send_request);
+    }
+    while (!requests.empty())
+    {
+        // 按与start_point的距离排序，近的在前
+        std::sort(requests.begin(), requests.end(),
+                  [&start_point](const auto &a, const auto &b)
+                  {
+                      float dx_a = a->start_x - start_point.first;
+                      float dy_a = a->start_y - start_point.second;
+                      float dx_b = b->start_x - start_point.first;
+                      float dy_b = b->start_y - start_point.second;
+                      return (dx_a * dx_a + dy_a * dy_a) < (dx_b * dx_b + dy_b * dy_b);
+                  });
+        // 取最近的
+        auto send_request = requests.front();
+        requests.erase(requests.begin());
+        // 更新start_point为该请求的end_point
+        start_point.first = send_request->end_x;
+        start_point.second = send_request->end_y;
+        auto send_future = sendClient->async_send_request(send_request);
+        rclcpp::spin_until_future_complete(this->get_node_base_interface(), send_future);
+    }
+}
+
+void ProcessNode::minDisGrab(std::vector<ProcessNode::Trash> &trashes_to_send, std::pair<float, float> &start_point, Type type)
+{
+    std::vector<interface::srv::Send::Request::SharedPtr> requests;
+    for (auto &trash_to_send : trashes_to_send)
+    {
+        auto send_request = std::make_shared<interface::srv::Send::Request>();
+        send_request->action = static_cast<int>(Action::ACTION_GRAB);
+        send_request->direction = trash_to_send.direction;
+        send_request->type = strType2charType(trash_to_send.type);
+        send_request->width = trash_to_send.min_diameter;
+        send_request->start_x = trash_to_send.x;
+        send_request->start_y = trash_to_send.y;
+        std::pair<float, float> end = searchEnd(trash_to_send, type);
+        send_request->end_x = end.first;
+        send_request->end_y = end.second;
+        requests.push_back(send_request);
+    }
+    while (!requests.empty())
+    {
+        // 按与start_point的距离排序，近的在前
+        std::sort(requests.begin(), requests.end(),
+                  [&start_point](const auto &a, const auto &b)
+                  {
+                      float dx_a = a->start_x - start_point.first;
+                      float dy_a = a->start_y - start_point.second;
+                      float dx_b = b->start_x - start_point.first;
+                      float dy_b = b->start_y - start_point.second;
+                      return (dx_a * dx_a + dy_a * dy_a) < (dx_b * dx_b + dy_b * dy_b);
+                  });
+        // 取最近的
+        auto send_request = requests.front();
+        requests.erase(requests.begin());
+        // 更新start_point为该请求的end_point
+        start_point.first = send_request->end_x;
+        start_point.second = send_request->end_y;
+        auto send_future = sendClient->async_send_request(send_request);
+        rclcpp::spin_until_future_complete(this->get_node_base_interface(), send_future);
     }
 }

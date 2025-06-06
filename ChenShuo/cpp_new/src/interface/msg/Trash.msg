@@ -4,3 +4,6 @@ float32 w
 float32 h
 float32 conf
 string type
+float32 direction
+float32 area
+float32 min_diameter
