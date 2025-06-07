@@ -18,6 +18,7 @@ enum Type : char
     TYPE_OTHER = 1,
     TYPE_HARMFUL = 2,
     TYPE_KITCHEN = 3,
+    TYPE_UNKNOWN = 4,
 };
 
 struct SendDataBag

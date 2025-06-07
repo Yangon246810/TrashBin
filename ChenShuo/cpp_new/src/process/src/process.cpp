@@ -7,10 +7,21 @@
 
 ProcessNode::ProcessNode() : Node("process_node")
 {
+    this->declare_parameter<float>("grab_offset_x", 0.0);
+    this->declare_parameter<float>("grab_offset_y", 0.0);
+    float grab_offset_x, grab_offset_y;
+    this->get_parameter("grab_offset_x", grab_offset_x);
+    this->get_parameter("grab_offset_y", grab_offset_y);
+    startPoint = std::make_pair(grab_offset_x, grab_offset_y);
 
-    traditionalClient = this->create_client<interface::srv::classify_fixed>("traditional_service");
+    init = cv::Mat::zeros(1280, 720, CV_8UC1);
+    cv::Point center_pt(center.first, center.second);
+    cv::ellipse(init, center_pt, cv::Size(max_r, max_r), 0, 0, 360, cv::Scalar(255), -1);
+    cv::ellipse(init, center_pt, cv::Size(min_r, min_r), 0, 0, 360, cv::Scalar(0), -1);
+
+    traditionalClient = this->create_client<interface::srv::ClassifyFixed>("traditional_service");
     NNClient = this->create_client<interface::srv::ClassifyNormal>("nn_service");
-    sendClient = this->create_client<interface::srv::send>("send_data");
+    sendClient = this->create_client<interface::srv::Send>("send_data");
     rgbdSubscriber = this->create_subscription<realsense2_camera_msgs::msg::RGBD>(
         "rgbd", 10, [this](const realsense2_camera_msgs::msg::RGBD::SharedPtr msg)
         {
@@ -97,6 +108,7 @@ void ProcessNode::process()
                 {
                     RCLCPP_INFO(this->get_logger(), "Send request succeeded.");
                 }
+                mask = init.clone();
                 all_finished = true;
             }
             // 没有完成
@@ -445,11 +457,92 @@ float ProcessNode::calculateDistance(const interface::msg::Trash &a, const inter
 
 std::pair<float, float> ProcessNode::searchEnd(const Trash &trash, const Type &type)
 {
-    
-}
+    // 找到对应的云台
+    std::shared_ptr<Gimbal> target_gimbal;
+    switch (type)
+    {
+    case Type::TYPE_RECYCLABLE:
+        target_gimbal = std::make_shared<Gimbal>(recyclable_gimbal);
+        break;
+    case Type::TYPE_HARMFUL:
+        target_gimbal = std::make_shared<Gimbal>(harmful_gimbal);
+        break;
+    case Type::TYPE_KITCHEN:
+        target_gimbal = std::make_shared<Gimbal>(kitchen_gimbal);
+        break;
+    case Type::TYPE_OTHER:
+        target_gimbal = std::make_shared<Gimbal>(other_gimbal);
+        break;
+    default:
+        target_gimbal = nullptr;
+        break;
+    }
+    cv::Mat temp = mask.clone();
+    cv::ellipse(temp, cv::Point(center.first, center.second),
+                cv::Size(max_r, max_r), 0, target_gimbal->end_angle, target_gimbal->start_angle, cv::Scalar(0), -1);
+    cv::Mat trash_img = cv::Mat::zeros(1280, 720, CV_8UC1);
+    trash_img.setTo(255);
+    std::vector<cv::Point> random_points;
+    cv::RNG rng(cv::getTickCount());
+    float radius = (max_r + min_r) / 2.0f;
+    for (int i = 0; i < 50; ++i)
+    {
+        float angle = rng.uniform(target_gimbal->start_angle, target_gimbal->end_angle) * M_PI / 180.0f;
+        float rad = rng.uniform(min_r, max_r);
+        int x = static_cast<int>(center.first + radius * std::cos(rad));
+        int y = static_cast<int>(center.second + radius * std::sin(rad));
+        random_points.emplace_back(x, y);
+    }
+    std::sort(random_points.begin(), random_points.end(),
+              [this](const cv::Point &a, const cv::Point &b)
+              {
+                  float da = std::hypot(a.x - center.first, a.y - center.second);
+                  float db = std::hypot(b.x - center.first, b.y - center.second);
+                  return da < db;
+              });
+    for (int i = 0; i < random_points.size(); ++i)
+    {
+        auto &point = random_points[i];
+        cv::RotatedRect rotated_rect(
+            cv::Point2f(point.x, point.y),
+            cv::Size2f(trash.w, trash.h),
+            trash.direction);
+        cv::Point2f vertices[4];
+        rotated_rect.points(vertices);
+        std::vector<cv::Point> pts;
+        for (int i = 0; i < 4; ++i)
+            pts.push_back(vertices[i]);
+        cv::fillConvexPoly(trash_img, pts, cv::Scalar(0));
+
+        // 如果有交集就continue
+        cv::Mat intersection;
+        cv::bitwise_and(trash_img, temp, intersection);
+        if (cv::countNonZero(intersection) < cv::countNonZero(temp) + cv::countNonZero(trash_img) && i!=random_points.size()-1)
+        {
+            continue;
+        }
+
+        // 找到合适点就返回，或者最后一个点硬返回
+        target_gimbal->contours.push_back(rotated_rect);
+        cv::bitwise_and(trash_img, mask, mask);
+        return std::make_pair(static_cast<float>(point.x), static_cast<float>(point.y));
+    }
+
 
 Type ProcessNode::inWhichGimbal(ProcessNode::Trash trash)
 {
+    float angle = std::atan2(trash.y - center.second, trash.x - center.first) * 180.0f / M_PI;
+
+    if (angle >= recyclable_gimbal.start_angle && angle < recyclable_gimbal.end_angle)
+        return Type::TYPE_RECYCLABLE;
+    else if (angle >= harmful_gimbal.start_angle && angle < harmful_gimbal.end_angle)
+        return Type::TYPE_HARMFUL;
+    else if (angle >= kitchen_gimbal.start_angle && angle < kitchen_gimbal.end_angle)
+        return Type::TYPE_KITCHEN;
+    else if (angle >= other_gimbal.start_angle && angle < other_gimbal.end_angle)
+        return Type::TYPE_OTHER;
+    else
+        return Type::TYPE_UNKNOWN;
 }
 
 void ProcessNode::minDisGrab(std::vector<ProcessNode::Trash> &trashes_to_send, std::pair<float, float> &start_point)

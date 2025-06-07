@@ -4,6 +4,7 @@
 #include "realsense2_camera_msgs/msg/rgbd.hpp"
 #include "interface/msg/trash.hpp"
 #include "process/databag.hpp"
+#include <opencv2/opencv.hpp>
 
 class ProcessNode : public rclcpp::Node
 {
@@ -34,20 +35,25 @@ private:
     sensor_msgs::msg::Image::SharedPtr received_depth;
     std::mutex rgbd_mutex;
 
-    struct gimbal
+    struct Gimbal
     {
-        float min_r;
-        float max_r;
         float start_angle;
         float end_angle;
         Type type;
+        std::vector<cv::RotatedRect> contours;
     };
-    gimbal recyclable_gimbal;
-    gimbal harmful_gimbal;
-    gimbal kitchen_gimbal;
-    gimbal other_gimbal;
+    cv::Mat mask;
+    cv::Mat init;
+    std::pair<float, float> center;
+    float min_r;
+    float max_r;
+    Gimbal gimbals[4]; // 0: recyclable, 1: harmful, 2: kitchen, 3: other
+    using recyclable_gimbal = Gimbal[0];
+    using other_gimbal = Gimbal[1];
+    using kitchen_gimbal = Gimbal[2];
+    using harmful_gimbal = Gimbal[3];
 
-    std::pair<float,float> startPoint;
+    std::pair<float, float> startPoint;
 
     Type strType2charType(std::string type);
     bool hasTrash();
