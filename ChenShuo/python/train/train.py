@@ -5,8 +5,8 @@ from onnxsim import simplify
 
 # 训练
 
-# model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs5/train/exp/weights/last.pt')
-# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',
+# model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/runs5/train/exp/weights/last.pt')
+# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/data.yaml',
 #             imgsz=640,
 #             epochs=100,
 #             batch=12,
@@ -35,7 +35,7 @@ from onnxsim import simplify
 
 # 验证
 
-# model.val(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/data.yaml',device="cuda")
+# model.val(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/data.yaml',device="cuda")
 
 # 非常粗糙且很容易让电脑爆炸的视频检测（？我记得是）
 
@@ -63,12 +63,12 @@ from onnxsim import simplify
 # 导出
 
 # # 将模型导出为 ONNX 格式
-# model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs6/train/exp/weights/best.pt')
+# model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/runs6/train/exp/weights/best.pt')
 # path = model.export(format="onnx")  # 返回导出模型的路径
 
 # # 剪枝
 
-# model = onnx.load("/home/shuo/Desktop/test/trash_classification/ChenShuo/python原代码（包括训练代码）/train/runs6/train/exp/weights/best_run6.onnx")
+# model = onnx.load("/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/runs6/train/exp/weights/best_run6.onnx")
 # model_simp, check = simplify(model)
 # assert check, "Simplified ONNX model could not be validated"
 # onnx.save(model_simp, "simplified.onnx")

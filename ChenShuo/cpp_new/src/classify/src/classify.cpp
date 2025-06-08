@@ -242,9 +242,9 @@ ClassifyNode::ClassifyNode() : Node("classify_node")
             header.frame_id = "tradition_classified_frame";
 
             // rgb_morph是单通道，类型为CV_8U
-            sensor_msgs::msg::Image::SharedPtr rgb_morph_msg = cv_bridge::CvImage(header, "bgr8", rgb_morph).toImageMsg();
-            sensor_msgs::msg::Image::SharedPtr depth_morph_msg = cv_bridge::CvImage(header, "bgr8", depth_morph).toImageMsg();
-            sensor_msgs::msg::Image::SharedPtr combined_mask_msg = cv_bridge::CvImage(header, "32FC1", combined_mask).toImageMsg();
+            sensor_msgs::msg::Image::SharedPtr rgb_morph_msg = cv_bridge::CvImage(header, "mono8", rgb_morph).toImageMsg();
+            sensor_msgs::msg::Image::SharedPtr depth_morph_msg = cv_bridge::CvImage(header, "mono8", depth_morph).toImageMsg();
+            sensor_msgs::msg::Image::SharedPtr combined_mask_msg = cv_bridge::CvImage(header, "mono8", combined_mask).toImageMsg();
 
             response->filtered_rgb = *rgb_morph_msg;
             response->filtered_depth = *depth_morph_msg;

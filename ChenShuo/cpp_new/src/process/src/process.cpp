@@ -4,6 +4,7 @@
 #include "realsense2_camera_msgs/msg/rgbd.hpp"
 #include "interface/msg/trash.hpp"
 #include <cv_bridge/cv_bridge.h>
+#include <opencv2/freetype.hpp>
 
 ProcessNode::ProcessNode() : Node("process_node")
 {
@@ -27,9 +28,16 @@ ProcessNode::ProcessNode() : Node("process_node")
         {
                 std::unique_lock<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
             rgbd_lock.lock();
-            received_rgb = msg->rgb;
-            received_depth = msg->depth;
+            received_rgb = std::make_shared<sensor_msgs::msg::Image>(msg->rgb);
+            received_depth = std::make_shared<sensor_msgs::msg::Image>(msg->depth);
             rgbd_lock.unlock(); });
+
+#ifdef UI_DEBUG
+    cv::namedWindow("debug", cv::WINDOW_NORMAL);
+    cv::moveWindow("debug", 100, 100);
+    ft2->loadFontData("/usr/share/fonts/truetype/arphic/uming.ttc", 0);
+
+#endif
 }
 
 Type ProcessNode::strType2charType(std::string type)
@@ -76,6 +84,9 @@ void ProcessNode::process()
     {
         // 等待到有垃圾出现
         while (!hasTrash())
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
         {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
@@ -240,10 +251,40 @@ bool ProcessNode::hasTrash()
     request->rgb = *received_rgb;
     request->depth = *received_depth;
     rgbd_lock.unlock();
+#ifdef UI_DEBUG
+    cv::Mat raw_rgb_img = cv_bridge::toCvShare(received_rgb, "rgb8")->image;
+    ft2->putText(debug_img, "rgb", cv::Point(20, 40), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+    cv::resize(raw_rgb_img, raw_rgb_img, cv::Size(760, 540));
+    raw_rgb_img.copyTo(debug_img(cv::Rect(20, 60, raw_rgb_img.cols, raw_rgb_img.rows)));
+    cv::Mat raw_depth_img = cv_bridge::toCvShare(received_rgb, "32FC1")->image;
+    ft2->putText(debug_img, "depth", cv::Point(20 + 760 + 20, 40), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+    cv::resize(raw_depth_img, raw_depth_img, cv::Size(760, 540));
+    raw_depth_img.copyTo(debug_img(cv::Rect(20 + 760 + 20, 60, raw_depth_img.cols, raw_depth_img.rows)));
+    cv::imshow("debug", debug_img);
+    cv::waitKey(1);
+#endif
     auto future = traditionalClient->async_send_request(request);
     if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future) == rclcpp::FutureReturnCode::SUCCESS)
     {
         auto result = future.get();
+#ifdef UI_DEBUG
+        ft2->putText(debug_img, "filtered_rgb", cv::Point(20, 460), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+        cv::Mat rgb_img = cv_bridge::toCvShare(result->filtered_rgb, "mono8")->image;
+        cv::resize(rgb_img, rgb_img, cv::Size(640, 360));
+        rgb_img.copyTo(debug_img(cv::Rect(20, 500, rgb_img.cols, rgb_img.rows)));
+        ft2->putText(debug_img, "filtered_depth", cv::Point(670, 460), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+        cv::Mat depth_img = cv_bridge::toCvShare(result->filtered_depth, "mono8")->image;
+        cv::resize(depth_img, depth_img, cv::Size(640, 360));
+        depth_img.copyTo(debug_img(cv::Rect(20, 500, depth_img.cols, depth_img.rows)));
+        ft2->putText(debug_img, "filtered_depth", cv::Point(1320, 460), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+        cv::Mat all_img = cv_bridge::toCvShare(result->filtered_all, "mono8")->image;
+        cv::resize(all_img, all_img, cv::Size(640, 360));
+        all_img.copyTo(debug_img(cv::Rect(20, 500, all_img.cols, all_img.rows)));
+        if (result->depth_results.empty())
+            ft2->putText(debug_img, "状态:无垃圾", cv::Point(20, 20), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+        cv::imshow("debug", debug_img);
+        cv::waitKey(1);
+#endif
         return !result->depth_results.empty();
     }
     return false;
@@ -251,6 +292,11 @@ bool ProcessNode::hasTrash()
 
 bool ProcessNode::isSteady()
 {
+#ifdef UI_DEBUG
+    ft2->putText(debug_img, "状态:不稳定", cv::Point(20, 20), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+    cv::imshow("debug", debug_img);
+    cv::waitKey(1);
+#endif
     static bool is_first = true;
     static auto last_results = std::vector<interface::msg::Trash>();
     std::vector<interface::msg::Trash> results;
@@ -267,6 +313,19 @@ bool ProcessNode::isSteady()
     request->rgb = *received_rgb;
     request->depth = *received_depth;
     rgbd_lock.unlock();
+#ifdef UI_DEBUG
+    cv::Mat raw_rgb_img = cv_bridge::toCvShare(received_rgb, "rgb8")->image;
+    ft2->putText(debug_img, "rgb", cv::Point(20, 40), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+    cv::resize(raw_rgb_img, raw_rgb_img, cv::Size(760, 540));
+    raw_rgb_img.copyTo(debug_img(cv::Rect(20, 60, raw_rgb_img.cols, raw_rgb_img.rows)));
+    cv::Mat raw_depth_img = cv_bridge::toCvShare(received_rgb, "32FC1")->image;
+    ft2->putText(debug_img, "depth", cv::Point(20 + 760 + 20, 40), fontHeight, cv::Scalar(255, 255, 255), thickness, linestyle, baseline);
+    cv::resize(raw_depth_img, raw_depth_img, cv::Size(760, 540));
+    raw_depth_img.copyTo(debug_img(cv::Rect(20 + 760 + 20, 60, raw_depth_img.cols, raw_depth_img.rows)));
+    cv::imshow("debug", debug_img);
+    cv::waitKey(1);
+#endif
+
     auto future = traditionalClient->async_send_request(request);
     if (rclcpp::spin_until_future_complete(this->get_node_base_interface(), future) == rclcpp::FutureReturnCode::SUCCESS)
     {
@@ -380,7 +439,7 @@ std::vector<ProcessNode::Trash> ProcessNode::getOneFrameResults()
                     similarest_fixed_result.direction,
                     similarest_fixed_result.min_diameter,
                     false};
-                results.pushback(trash);
+                results.push_back(trash);
                 fixed_results.erase(fixed_results.begin());
             }
         }
@@ -517,7 +576,7 @@ std::pair<float, float> ProcessNode::searchEnd(const Trash &trash, const Type &t
         // 如果有交集就continue
         cv::Mat intersection;
         cv::bitwise_and(trash_img, temp, intersection);
-        if (cv::countNonZero(intersection) < cv::countNonZero(temp) + cv::countNonZero(trash_img) && i!=random_points.size()-1)
+        if (cv::countNonZero(intersection) < cv::countNonZero(temp) + cv::countNonZero(trash_img) && i != random_points.size() - 1)
         {
             continue;
         }
@@ -527,7 +586,7 @@ std::pair<float, float> ProcessNode::searchEnd(const Trash &trash, const Type &t
         cv::bitwise_and(trash_img, mask, mask);
         return std::make_pair(static_cast<float>(point.x), static_cast<float>(point.y));
     }
-
+}
 
 Type ProcessNode::inWhichGimbal(ProcessNode::Trash trash)
 {

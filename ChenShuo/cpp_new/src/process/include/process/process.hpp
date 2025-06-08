@@ -48,10 +48,10 @@ private:
     float min_r;
     float max_r;
     Gimbal gimbals[4]; // 0: recyclable, 1: harmful, 2: kitchen, 3: other
-    using recyclable_gimbal = Gimbal[0];
-    using other_gimbal = Gimbal[1];
-    using kitchen_gimbal = Gimbal[2];
-    using harmful_gimbal = Gimbal[3];
+    Gimbal recyclable_gimbal;
+    Gimbal other_gimbal;
+    Gimbal kitchen_gimbal;
+    Gimbal harmful_gimbal;
 
     std::pair<float, float> startPoint;
 
@@ -65,4 +65,14 @@ private:
     void ProcessNode::minDisGrab(std::vector<ProcessNode::Trash> &trashes_to_send, std::pair<float, float> &start_point, Type type);
     static float calculateIOU(const interface::msg::Trash &a, const interface::msg::Trash &b);
     static float calculateDistance(const interface::msg::Trash &a, const interface::msg::Trash &b);
+
+#ifdef UI_DEBUG
+    cv::Mat debug_img(1820, 980, CV_8UC3);
+    // 中文字体显示的设置
+    int fontHeight = 20;
+    int thickness = -1;
+    int linestyle = 8;
+    int baseline = thickness;
+    cv::Ptr<cv::freetype::FreeType2> ft2 = cv::freetype::createFreeType2();
+#endif
 };

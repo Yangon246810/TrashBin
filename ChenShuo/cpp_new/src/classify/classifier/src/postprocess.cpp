@@ -13,7 +13,7 @@ float Classifier::iou(const Result &A, const Result &B)
     return std::move(area / (area_a + area_b - area));
 }
 
-std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, const float &conf_limit)
+std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, const float &conf_limit,bool is_raw_data)
 {
     std::vector<Result> ret;
     int output_memory = 1 * groupNum * (labelNum + 4);
@@ -24,10 +24,20 @@ std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, 
     {
         Result temp;
         // tensorrt 内部已经自动把占比转成原来的尺寸对应数据(640*640)了，不需要再额外操作
-        temp.x = temp_output[i + 0 * groupNum];
-        temp.y = temp_output[i + 1 * groupNum];
-        temp.w = temp_output[i + 2 * groupNum];
-        temp.h = temp_output[i + 3 * groupNum];
+        if(is_raw_data)
+        {
+            temp.x = temp_output[i + 0 * groupNum] /640 * rawImgW;
+            temp.y = temp_output[i + 1 * groupNum] /640* rawImgH;
+            temp.w = temp_output[i + 2 * groupNum] /640* rawImgW;
+            temp.h = temp_output[i + 3 * groupNum] /640* rawImgH;
+        }
+        else
+        {
+            temp.x = temp_output[i + 0 * groupNum];
+            temp.y = temp_output[i + 1 * groupNum];
+            temp.w = temp_output[i + 2 * groupNum];
+            temp.h = temp_output[i + 3 * groupNum];
+        }
         float classes_conf[labelNum];
         for (int j = 0; j < labelNum; j++)
         {
@@ -60,7 +70,7 @@ std::vector<Classifier::Result> Classifier::postprocess(const float &nms_limit, 
     return ret;
 }
 
-std::vector<Classifier::Result> Classifier::postprocessAll()
+std::vector<Classifier::Result> Classifier::postprocessAll(bool is_raw_data)
 {
     std::vector<Result> ret;
     int output_memory = 1 * groupNum * (labelNum + 4);
@@ -71,10 +81,20 @@ std::vector<Classifier::Result> Classifier::postprocessAll()
     {
         Result temp;
         // tensorrt 内部已经自动把占比转成原来的尺寸对应数据(640*640)了，不需要再额外操作
-        temp.x = temp_output[i + 0 * groupNum];
-        temp.y = temp_output[i + 1 * groupNum];
-        temp.w = temp_output[i + 2 * groupNum];
-        temp.h = temp_output[i + 3 * groupNum];
+        if(is_raw_data)
+        {
+            temp.x = temp_output[i + 0 * groupNum] /640 * rawImgW;
+            temp.y = temp_output[i + 1 * groupNum] /640* rawImgH;
+            temp.w = temp_output[i + 2 * groupNum] /640* rawImgW;
+            temp.h = temp_output[i + 3 * groupNum] /640* rawImgH;
+        }
+        else
+        {
+            temp.x = temp_output[i + 0 * groupNum];
+            temp.y = temp_output[i + 1 * groupNum];
+            temp.w = temp_output[i + 2 * groupNum];
+            temp.h = temp_output[i + 3 * groupNum];
+        }
         float classes_conf[labelNum];
         for (int j = 0; j < labelNum; j++)
         {

@@ -116,7 +116,7 @@ Classifier::~Classifier()
     delete pRuntime;
 }
 
-std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit)
+std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit,bool is_raw_data)
 {
     if (!isInit)
     {
@@ -144,11 +144,11 @@ std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, con
     pContext->enqueueV3(stream);
 #endif
     cudaStreamSynchronize(stream);
-    std::vector<Result> ret = postprocess(nms_limit, conf_limit);
+    std::vector<Result> ret = postprocess(nms_limit, conf_limit,is_raw_data);
     return std::move(ret);
 }
 
-std::vector<Classifier::Result> Classifier::getAllResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit)
+std::vector<Classifier::Result> Classifier::getAllResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit,bool is_raw_data)
 {
     if (!isInit)
     {
@@ -176,7 +176,7 @@ std::vector<Classifier::Result> Classifier::getAllResult(const cv::Mat &RawImg, 
     pContext->enqueueV3(stream);
 #endif
     cudaStreamSynchronize(stream);
-    std::vector<Result> ret = postprocess_all();
+    std::vector<Result> ret = postprocessAll(is_raw_data);
     return std::move(ret);
 }
 

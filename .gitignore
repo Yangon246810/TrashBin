@@ -5,8 +5,9 @@ build
 install
 log
 
-ChenShuo/python原代码（包括训练代码）/train/runs*
-ChenShuo/python原代码（包括训练代码）/train/dataset*
+ChenShuo/python/train/runs*
+ChenShuo/python/train/dataset*
+ChenShuo/python/dataset/package*
 
 .idea
 __pycache__
