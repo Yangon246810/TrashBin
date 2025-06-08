@@ -1,0 +1,6 @@
+trashbin:
+  message:
+    ros__parameters:
+      max_fail_time: 10
+      kill_path: "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/cpp_new/src/message/kill/kill.sh"
+      serial_name: "/dev/ttyUSB0"

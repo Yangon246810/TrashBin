@@ -2,43 +2,39 @@
 #include <opencv2/freetype.hpp>
 #include <cv_bridge/cv_bridge.h>
 
-DisplayNode::DisplayNode() : Node("display_node", rclcpp::NodeOptions().namespace_("trashbin/display"))
+DisplayNode::DisplayNode() : Node("display_node", "trashbin/display")
 {
     RCLCPP_INFO(this->get_logger(), "Display Node started");
-    this->declare_parameter<std::string>("video_path", "default");
+    this->declare_parameter<std::string>("video_path", "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/cpp_new/src/display/config/standby.avi");
     videoPath = this->get_parameter("video_path").as_string();
     // 获取相机信息的服务
     cameraSubscriber = this->create_subscription<realsense2_camera_msgs::msg::RGBD>(
-        "/camera/camera/color/image_raw",
+        "/camera/camera/color/image_rect_raw",
         rclcpp::QoS(10),
         [this](const realsense2_camera_msgs::msg::RGBD::SharedPtr msg)
         {
             // 处理接收到的相机数据
-            rgb = cv_bridge::toCvCopy(msg->rgb, "bgr8")->image;
+            auto rgb = cv_bridge::toCvCopy(msg->rgb, "rgb8")->image;
+            cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
             RCLCPP_INFO(this->get_logger(), "Received RGB image from camera");
         });
 
     // 改变显示器的是否待机状态的服务
-    isStandbyService = this->create_service<std_srvs::srv::SetBool>(
-        "set_display_standby",
-        [this](const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
-               std::shared_ptr<std_srvs::srv::SetBool::Response> response)
+    isRunSubscriber = this->create_subscription<std_msgs::msg::Bool>(
+        "is_run_monitor",
+        rclcpp::QoS(10),
+        [this](const std_msgs::msg::Bool::SharedPtr msg)
         {
-            isStandby = request->data;
-            RCLCPP_INFO(this->get_logger(), "Set is_standby: %s", isStandby ? "true" : "false");
-            response->success = true;
-            response->message = "Standby state updated";
+            isStandby = !msg->data;
         });
+
     // 改变显示器的是否满载状态的服务
-    isFullService = this->create_service<std_srvs::srv::SetBool>(
-        "set_display_full",
-        [this](const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
-               std::shared_ptr<std_srvs::srv::SetBool::Response> response)
+    isFullSubscriber = this->create_subscription<std_msgs::msg::Bool>(
+        "is_full_monitor",
+        rclcpp::QoS(10),
+        [this](const std_msgs::msg::Bool::SharedPtr msg)
         {
-            isFull = request->data;
-            RCLCPP_INFO(this->get_logger(), "Set is_full: %s", isFull ? "true" : "false");
-            response->success = true;
-            response->message = "Full state updated";
+            isFull = msg->data;
         });
     // 更新垃圾列表的服务
     trashListService = this->create_service<interface::srv::Display>(
@@ -46,12 +42,19 @@ DisplayNode::DisplayNode() : Node("display_node", rclcpp::NodeOptions().namespac
         [this](const std::shared_ptr<interface::srv::Display::Request> request,
                std::shared_ptr<interface::srv::Display::Response> response)
         {
+            if (request->is_all_success)
+            {
+                for (auto &trash : trashList)
+                {
+                    trash.is_success = true;
+                }
+                response->success = true;
+                return;
+            }
             trashList.push_back(*request);
             RCLCPP_INFO(this->get_logger(), "Trash list updated via service");
             response->success = true;
         });
-    process = std::thread(&DisplayNode::display, this);
-    process.detach();
 }
 
 void DisplayNode::display()
@@ -84,7 +87,7 @@ void DisplayNode::display()
         else
         {
             cv::Mat data_img(640, 300, CV_8UC3, cv::Scalar(255, 255, 255));
-            cv::resize(rgb, frame, cv::Size(640, 480));
+            cv::resize(bgr, frame, cv::Size(480, 640));
             int start_row = 60;
             // 中文排头
             std::string title = "序号 垃圾种类 数量 分类结果";
@@ -96,14 +99,14 @@ void DisplayNode::display()
                     break;
 
                 std::ostringstream text;
-                text << std::setw(4) << std::left << std::to_string(trash->sendIdx)
-                     << std::setw(8) << std::left << trash.type.data
-                     << std::setw(4) << std::left << std::to_string(trash->num)
-                     << std::setw(4) << std::left << (trash->is_success ? "OK!" : " ");
+                text <<" "<< std::setw(4) << std::left << std::to_string(trash.idx)
+                     << std::setw(14) << std::left << trash.type
+                     << std::setw(6) << std::left << std::to_string(trash.num)
+                     << std::setw(4) << std::left << (trash.is_success ? "OK!" : " ");
                 ft2->putText(data_img, text.str(), cv::Point(10, start_row + trash.idx * 30), fontHeight,
                              cv::Scalar(0, 0, 0), thickness, linestyle, true);
             }
-            cv::hconcat(std::vector<cv::Mat>{rgb, data_img}, frame);
+            cv::hconcat(std::vector<cv::Mat>{frame, data_img}, frame);
         }
         if (isFull)
         {

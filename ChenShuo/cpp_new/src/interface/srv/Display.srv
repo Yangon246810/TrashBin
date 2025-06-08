@@ -3,7 +3,7 @@ int8 idx
 string type
 int8 num
 bool is_success
-
+bool is_all_success
 ---
 # Response
 bool success

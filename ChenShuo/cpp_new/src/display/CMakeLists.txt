@@ -11,7 +11,9 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(interface REQUIRED)
+find_package(realsense2_camera_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
+find_package(OpenCV REQUIRED)
 
 add_executable(display_node
   src/main.cpp
@@ -21,13 +23,21 @@ add_executable(display_node
 target_include_directories(display_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
+  ${OpenCV_INCLUDE_DIRS}
+  ${cv_bridge_INCLUDE_DIRS}
+)
+
+target_link_libraries(display_node
+  ${OpenCV_LIBS}
 )
 
 ament_target_dependencies(display_node
+  cv_bridge
   rclcpp
   std_msgs
   std_srvs
   interface
+  realsense2_camera_msgs
 )
 
 install(TARGETS display_node
@@ -36,6 +46,11 @@ install(TARGETS display_node
 
 install(DIRECTORY include/
   DESTINATION include/
+)
+
+install(
+  DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

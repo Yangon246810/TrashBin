@@ -1,0 +1,5 @@
+trashbin:
+  display:
+    display_node:
+      ros__parameters:
+        video_path: "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/cpp_new/src/display/config/standby.avi"

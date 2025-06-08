@@ -2,17 +2,24 @@
 #include <cstdlib>
 #include "std_msgs/msg/bool.hpp"
 
-MessageNode::MessageNode() : Node("message_node")
+MessageNode::MessageNode() : Node("message_node", "trashbin/message")
 {
+    this->declare_parameter<int>("max_fail_time", 10);
+    this->get_parameter("max_fail_time", this->max_fail_time);
+    this->declare_parameter<std::string>("kill_path", "default");
+    this->get_parameter("kill_path", kill_path);
+    this->declare_parameter<std::string>("serial_name", "/dev/ttyUSB0");
+    this->get_parameter("serial_name", serial_name);
     // 初始化串口
-    serial.init("/dev/ttyUSB0", B115200); // Example TTY name and baud rate
+    while (!serial.init(serial_name, B115200))
+    {
+        rclcpp::sleep_for(std::chrono::milliseconds(500));
+    }
     RCLCPP_INFO(this->get_logger(), "Message Node started");
     // 串口收相关的几个发布者
     isFullMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_full_monitor", 10);
     isRunMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_run_monitor", 10);
-    isFinishMonitorPublisher = this->create_publisher<std_msgs::msg::Bool>("is_finish_monitor", 10);
-    // 发相关的服务者
-    // 创建一个服务者
+    // 发相关的服务者,发送数据
     sendDataServer = this->create_service<interface::srv::Send>(
         "send_data",
         [this](
@@ -21,6 +28,7 @@ MessageNode::MessageNode() : Node("message_node")
         {
             SendDataBag data;
             data.action = static_cast<Action>(request->action);
+            data.depth = request->depth;
             data.direction = request->direction;
             data.type = static_cast<Type>(request->type);
             data.width = request->width;
@@ -30,20 +38,21 @@ MessageNode::MessageNode() : Node("message_node")
             data.end[1] = request->end_y;
             // 发送数据到串口
             int fail_times = 0;
-            int max_fail_time = 10;
-            response->success = true;
             while (!serial.sendDataBag<SendDataBag>(HEAD, TAIL, data))
             {
                 fail_times++;
                 SERIAL_ERROR("Failed to send data over serial.");
-                if (fail_times >= max_fail_time)
+                if (fail_times >= this->max_fail_time)
                 {
                     response->success = false;
                     return;
                 }
                 rclcpp::sleep_for(std::chrono::milliseconds(5));
             }
+            SERIAL_INFO("Data sent successfully over serial.");
             // 这里可以添加服务处理逻辑
+            response->success = false;
+            auto start_time = std::chrono::steady_clock::now();
             while (!response->success)
             {
                 auto receive_results = serial.receiveDataBag<ReceiveDataBag>(HEAD, TAIL);
@@ -59,11 +68,16 @@ MessageNode::MessageNode() : Node("message_node")
                         }
                     }
                 }
+                auto current_time = std::chrono::steady_clock::now();
+                auto elapsed_time = std::chrono::duration_cast<std::chrono::seconds>(current_time - start_time);
+                if (elapsed_time.count() > 5) // 超时5秒
+                {
+                    SERIAL_ERROR("Timeout waiting for feedback.");
+                    response->success = false;
+                    break;
+                }
             }
         });
-    // 收电控信号的循环
-    process = std::thread(&MessageNode::receive, this);
-    process.detach();
 }
 
 void MessageNode::receive()
@@ -83,6 +97,7 @@ void MessageNode::receive()
                     isRunMonitorPublisher->publish(msg);
                     SERIAL_INFO("Feedback: RUN");
                     break;
+                // 在收发阶段处理
                 case FEEDBACK_FINISH:
                     break;
                 case FEEDBACK_FULLYLOADED:
@@ -99,7 +114,7 @@ void MessageNode::receive()
                     SERIAL_INFO("Feedback: STOP");
                     serial.deinit();
                     {
-                        int ret = std::system("source kill.sh");
+                        int ret = std::system((std::string("source ") + kill_path).c_str());
                         if (ret != 0)
                         {
                             SERIAL_ERROR("Failed to execute kill.sh script.");

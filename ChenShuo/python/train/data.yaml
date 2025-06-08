@@ -1,11 +1,14 @@
-train: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset0/images/train  # train images (relative to 'path') 4 images
-val: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset0/images/val  # val images (relative to 'path') 4 images
+train: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset/images/train  # train images (relative to 'path') 4 images
+val: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset/images/val  # val images (relative to 'path') 4 images
 
-train_labels: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset0/labels/train
-val_labels: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset0/labels/val
+train_labels: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset/labels/train
+val_labels: /home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/dataset/labels/val
 
-nc: 13
+nc: 20
 
 # class names
 names: ['battery','medicine','plastic','metal',
-        'potato','carrot','daikon','brick','cobblestone','cup','ceramic','drug_package','carton']
+        'potato','carrot','daikon','brick','cobblestone',
+        'cup','ceramic','drug_package','carton',
+        'timber','glass','plastic_bag','tissue',
+        'vegetable','paperbark','paper']

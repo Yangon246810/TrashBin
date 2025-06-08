@@ -24,6 +24,7 @@ enum Type : char
 struct SendDataBag
 {
     Action action;
+    float depth;
     float direction;
     Type type;
     float width;

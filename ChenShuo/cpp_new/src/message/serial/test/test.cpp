@@ -24,6 +24,7 @@ enum Type : char
 struct SendDataBag
 {
     Action action;
+    float depth;
     float direction;
     Type type;
     float width;
@@ -59,6 +60,7 @@ int main(int argc, char **argv)
 
     SendDataBag test_send_data_bag{
         .action = ACTION_THROW,
+        .depth = 0.2,
         .direction = 0.5,
         .type = TYPE_HARMFUL,
         .width = 0.3,

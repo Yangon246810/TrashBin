@@ -1,5 +1,6 @@
 # Request
 int8 action
+float32 depth
 float32 direction
 int8 type
 float32 width

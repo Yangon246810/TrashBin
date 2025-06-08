@@ -1,5 +1,0 @@
-trashbin:
-  display:
-    display_node:
-      ros__parameters:
-        video_path: "/home/shuo/video.mp4"
