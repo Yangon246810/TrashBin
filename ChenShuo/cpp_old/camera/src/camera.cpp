@@ -51,7 +51,7 @@ cv::Mat Camera::getOneFrame()
         {
             CAMERA_ERROR("相机像素类型错误！");
             cv::Mat ret;
-            return std::move(ret);
+            return ret;
         }
         cv::Mat temp(pstFrame->stFrameInfo.nHeight, pstFrame->stFrameInfo.nWidth,
                      CV_8UC1,
@@ -60,13 +60,13 @@ cv::Mat Camera::getOneFrame()
         cv::cvtColor(temp, ret, cv::COLOR_BayerGB2RGB);
         MV_JUDGE_OK(MV_CC_FreeImageBuffer(camHandle, pstFrame));
         MV_JUDGE_OK(MV_CC_ClearImageBuffer(camHandle));
-        return std::move(ret);
+        return ret;
     }
     else
     {
         CAMERA_ERROR("空指针，相机无法采集图像！" << std::endl);
         cv::Mat ret;
-        return std::move(ret);
+        return ret;
     }
 }
 

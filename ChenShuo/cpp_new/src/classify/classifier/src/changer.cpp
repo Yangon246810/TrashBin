@@ -35,13 +35,16 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pparser)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建parser");
-        delete pnetwork, pbuilder;
+        delete pnetwork;
+        delete pbuilder;
         return false;
     }
     if (!pparser->parseFromFile(OnnxFilePath.c_str(), static_cast<int>(CLogger::Severity::kWARNING)))
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法解析onnx");
-        delete pparser, pnetwork, pbuilder;
+        delete pparser;
+        delete pnetwork;
+        delete pbuilder;
         return false;
     };
 
@@ -49,7 +52,9 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pconfig)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建config");
-        delete pparser, pnetwork, pbuilder;
+        delete pparser;
+        delete pnetwork;
+        delete pbuilder;
         return false;
     }
 
@@ -76,7 +81,10 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pengine)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法创建engine");
-        delete pconfig, pparser, pnetwork, pbuilder;
+        delete pconfig;
+        delete pparser;
+        delete pnetwork;
+        delete pbuilder;
         return false;
     }
     nvinfer1::IHostMemory *pengineData = pengine->serialize();
@@ -86,7 +94,11 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!pengineData)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法序列化engine");
-        delete pconfig, pparser, pnetwork, pbuilder;
+        delete pengineData;
+        delete pconfig;
+        delete pparser;
+        delete pnetwork;
+        delete pbuilder;
         return false;
     }
 
@@ -94,7 +106,11 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
     if (!engine_file)
     {
         temp_logger.log(CLogger::Severity::kERROR, "无法打开engine保存地址");
-        delete pengineData, pconfig, pparser, pnetwork, pbuilder;
+        delete pengineData;
+        delete pconfig;
+        delete pparser;
+        delete pnetwork;
+        delete pbuilder;
         return false;
     }
 
@@ -115,6 +131,10 @@ bool Classifier::buildEngineFromOnnx(const std::string &OnnxFilePath, const std:
         temp_str << "Output " << i << ": " << pnetwork->getOutput(i)->getName();
         temp_logger.log(CLogger::Severity::kINFO, temp_str.str().c_str());
     }
-    delete pengineData, pconfig, pparser, pnetwork, pbuilder;
+    delete pengineData;
+    delete pconfig;
+    delete pparser;
+    delete pnetwork;
+    delete pbuilder;
     return true;
 }

@@ -10,15 +10,16 @@ class Classifier
 public:
     struct alignas(float) Result
     {
-        float x, y, w, h, conf, id;
+        float x, y, w, h, conf;
+        int id;
     };
     Classifier(const char *InputName, const char *OutputName, const int &RawImgW, const int &RawImgH, const std::string &EngineSavePath, const std::string &ClassSavePath);
     ~Classifier();
     bool init(const char *InputName, const char *OutputName);
-    
-    std::vector<Result> getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit,bool is_raw_data = true);
-    std::vector<Classifier::Result> Classifier::getAllResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit, bool is_raw_data = true);
-    std::vector<Classifier::Result> Classifier::pickNormalResults(const std::vector<Classifier::Result> &raw_results, const float &nms_limit, const float &conf_limit);
+
+    std::vector<Result> getResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit, bool is_raw_data = true);
+    std::vector<Result> getAllResults(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit, const bool is_raw_data = true);
+    std::vector<Result> pickNormalResults(const std::vector<Result> &raw_results, const float &nms_limit, const float &conf_limit);
 
     void drawResults(std::vector<Result> Results, cv::Mat &RawImg);
     void showResults(std::vector<Result> Results, const cv::Mat &RawImg);
@@ -51,6 +52,6 @@ private:
     int groupNum;
 
     void preprocess(const cv::Mat &RawImg);
-    std::vector<Result> postprocess(const float &nms_limit, const float &conf_limit,bool is_raw_data = true);
-    std::vector<Classifier::Result> Classifier::postprocessAll(bool is_raw_data = true);
+    std::vector<Result> postprocess(const float &nms_limit, const float &conf_limit, bool is_raw_data = true);
+    std::vector<Result> postprocessAll(bool is_raw_data = true);
 };

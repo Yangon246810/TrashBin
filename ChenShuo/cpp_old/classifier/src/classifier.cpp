@@ -145,7 +145,7 @@ std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, con
 #endif
     cudaStreamSynchronize(stream);
     std::vector<Result> ret = postprocess(nms_limit, conf_limit);
-    return std::move(ret);
+    return ret;
 }
 
 void Classifier::showResults(std::vector<Result> Results, const cv::Mat &RawImg)

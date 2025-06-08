@@ -21,7 +21,7 @@ DisplayNode::DisplayNode() : Node("display_node", "trashbin/display")
 
     // 改变显示器的是否待机状态的服务
     isRunSubscriber = this->create_subscription<std_msgs::msg::Bool>(
-        "is_run_monitor",
+        "trashbin/message/is_run_monitor",
         rclcpp::QoS(10),
         [this](const std_msgs::msg::Bool::SharedPtr msg)
         {
@@ -30,7 +30,7 @@ DisplayNode::DisplayNode() : Node("display_node", "trashbin/display")
 
     // 改变显示器的是否满载状态的服务
     isFullSubscriber = this->create_subscription<std_msgs::msg::Bool>(
-        "is_full_monitor",
+        "trashbin/message/is_full_monitor",
         rclcpp::QoS(10),
         [this](const std_msgs::msg::Bool::SharedPtr msg)
         {

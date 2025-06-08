@@ -13,6 +13,42 @@ find_package(std_srvs REQUIRED)
 find_package(interface REQUIRED)
 find_package(realsense2_camera_msgs REQUIRED)
 
+add_executable(process_node
+  src/main.cpp
+  src/process.cpp
+)
+
+target_include_directories(process_node PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+  ${OpenCV_INCLUDE_DIRS}
+  ${cv_bridge_INCLUDE_DIRS}
+)
+
+target_link_libraries(process_node classifier)
+
+ament_target_dependencies(process_node
+  cv_bridge
+  rclcpp
+  std_msgs
+  std_srvs
+  interface
+  realsense2_camera_msgs
+)
+
+install(TARGETS process_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(DIRECTORY include/
+  DESTINATION include/
+)
+
+install(
+  DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights

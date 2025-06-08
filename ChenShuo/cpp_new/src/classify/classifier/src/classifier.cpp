@@ -145,10 +145,10 @@ std::vector<Classifier::Result> Classifier::getResult(const cv::Mat &RawImg, con
 #endif
     cudaStreamSynchronize(stream);
     std::vector<Result> ret = postprocess(nms_limit, conf_limit,is_raw_data);
-    return std::move(ret);
+    return ret;
 }
 
-std::vector<Classifier::Result> Classifier::getAllResult(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit,bool is_raw_data)
+std::vector<Classifier::Result> Classifier::getAllResults(const cv::Mat &RawImg, const float &nms_limit, const float &conf_limit,const bool is_raw_data) 
 {
     if (!isInit)
     {
@@ -177,10 +177,10 @@ std::vector<Classifier::Result> Classifier::getAllResult(const cv::Mat &RawImg, 
 #endif
     cudaStreamSynchronize(stream);
     std::vector<Result> ret = postprocessAll(is_raw_data);
-    return std::move(ret);
+    return ret;
 }
 
-std::vector<Classifier::Result> Classifier::pickNormalResults(const std::vector<Classifier::Result> &raw_results, const float &nms_limit, const float &conf_limit)
+std::vector<Classifier::Result> Classifier::pickNormalResults(const std::vector<Classifier::Result> &raw_results, const float &nms_limit, const float &conf_limit) 
 {
     std::vector<Result> condidates;
     for (auto &raw_result : raw_results)

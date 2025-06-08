@@ -1,0 +1,13 @@
+battery
+medicine
+plastic
+metal
+potato
+carrot
+daikon
+brick
+cobblestone
+cup
+ceramic
+drug_package
+carton

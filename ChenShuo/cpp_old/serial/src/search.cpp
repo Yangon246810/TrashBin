@@ -17,5 +17,5 @@ std::vector<std::string> Serial::autoSearch(){
         }
     }
     assert(!ret.empty() && "找不到串口！");
-    return std::move(ret);
+    return ret;
 }
