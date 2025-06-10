@@ -163,7 +163,7 @@ int main(void)
 	motor_enable();
 	HAL_TIM_Base_Start_IT(&htim9);
 	buttom_motor_set_angle(4);						//一开始就转到边缘
-	open_the_door();
+	close_the_door();
   while (1)
   {
 

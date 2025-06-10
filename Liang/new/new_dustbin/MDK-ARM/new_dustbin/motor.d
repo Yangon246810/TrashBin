@@ -35,3 +35,4 @@ new_dustbin\motor.o: ../Core/Inc/tim.h
 new_dustbin\motor.o: ../Core/Inc/usart.h
 new_dustbin\motor.o: ..\hardware\motor.h
 new_dustbin\motor.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
+new_dustbin\motor.o: ../Core/Inc/stm32f4xx_it.h

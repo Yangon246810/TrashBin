@@ -22,6 +22,7 @@
 typedef struct __attribute__((packed)) {
 //    uint8_t header;												//包头
     uint8_t action;												//操作
+		float depth;													//深度
     float direction;														//机械夹方向
     uint8_t type;													//分类
     float width;														//面积
@@ -66,6 +67,7 @@ extern uint8_t packet_count;
 extern DataPacket packets[MAX_PACKETS];
 extern int task_count;
 extern TaskRunner_t *now_pack;
+void usart_sendstring(UART_HandleTypeDef *huart,char *str);
 int extract_packets(uint8_t *buffer, size_t *len, DataPacket *packets, int max_packets);
 void Send_Feedback(UART_HandleTypeDef *huart, FeedBack status);
 void action_throw(void);

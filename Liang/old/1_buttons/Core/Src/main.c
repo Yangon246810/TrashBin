@@ -161,7 +161,7 @@ int main(void)
 	motor_setspeed3(500);
 	motor_enable();
 	HAL_TIM_Base_Start_IT(&htim9);
-	open_the_door();
+	close_the_door();
   while (1)
   {
 		

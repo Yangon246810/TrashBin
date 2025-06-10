@@ -4,6 +4,7 @@
 #include "usart.h"
 #include "motor.h"
 #include "string.h"
+#include "stm32f4xx_it.h"
 // 电机：
 // A5-----TIM2_CH1
 // A6-----TIM3_CH1
@@ -46,7 +47,8 @@ void motor_enable(UART_HandleTypeDef * huart)
 	
 }
 
-void motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint8_t speed,uint16_t vel,uint8_t acc,uint8_t abs,uint8_t addr)
+//电机设定点位，发送成功返回1，否则返回0
+int motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint8_t speed,uint16_t vel,uint8_t acc,uint8_t abs,uint8_t addr)
 {
 	 uint8_t send_data[13];
     
@@ -67,20 +69,28 @@ void motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint8_t speed,uint16
     send_data[11] = 0x6B;     // 固定校验字节
 
     HAL_UART_Transmit(huart, send_data, sizeof(send_data), HAL_MAX_DELAY);
+		memset(usart3_buffer,0,256);																					//将接收数组清零，防止误判回传信号
+		if(usart3_buffer[0]==addr&&usart3_buffer[1]==0xFD&&usart3_buffer[2]==0x02&&usart3_buffer[3]==0x6B)
+		{
+			return 1;
+		}
+		else
+			return 0;
 }
 
 //测试速度的
-void motor_speed_test(UART_HandleTypeDef * huart)
+void motor_speed_test(UART_HandleTypeDef * huart,uint8_t addr)
 {
 	
 	uint8_t send_data[] = {0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x31,0x31,0x00,0x00,0x6B};
+	send_data[0]=addr;
 	HAL_UART_Transmit(huart, send_data, sizeof(send_data), HAL_MAX_DELAY);
 	motor_wait_state=0; 				//发送时把到达状态标志位置零
 	
 }
 
 // 等待电机到位的函数
-uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[])
+uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[],uint8_t addr)
 {
 	  if(motor_wait_state==1)		
 		{
@@ -88,6 +98,7 @@ uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[])
 			
 		}
     uint8_t send_data[] = {0x01 ,0x3A ,0x6B};
+		send_data[0]=addr;
     HAL_UART_Transmit(huart, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		
 		if (usart_buffer[0] == 0x01 && usart_buffer[1] == 0x3A)
@@ -102,8 +113,7 @@ uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[])
             return 1; // 到位
 				}
 		}
-								
-					
+												
 		return 0;
    
 }

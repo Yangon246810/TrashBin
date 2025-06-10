@@ -3,7 +3,7 @@
 <title>Static Call Graph - [new_dustbin\new_dustbin.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image new_dustbin\new_dustbin.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Tue Jun 03 23:15:47 2025
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Wed Jun 11 01:07:51 2025
 <BR><P>
 <H3>Maximum Stack Usage =        176 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -1256,7 +1256,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[bf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Receive_DMA
 </UL>
 
-<P><STRONG><a name="[32]"></a>USART1_IRQHandler</STRONG> (Thumb, 152 bytes, Stack size 32 bytes, stm32f4xx_it.o(i.USART1_IRQHandler))
+<P><STRONG><a name="[32]"></a>USART1_IRQHandler</STRONG> (Thumb, 148 bytes, Stack size 32 bytes, stm32f4xx_it.o(i.USART1_IRQHandler))
 <BR><BR>[Stack]<UL><LI>Max Depth = 84<LI>Call Chain = USART1_IRQHandler &rArr; HAL_UART_Transmit_DMA &rArr; HAL_DMA_Start_IT &rArr; DMA_SetConfig
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;extract_packets
@@ -1309,7 +1309,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[d7]"></a>extract_packets</STRONG> (Thumb, 146 bytes, Stack size 32 bytes, vision.o(i.extract_packets))
+<P><STRONG><a name="[d7]"></a>extract_packets</STRONG> (Thumb, 142 bytes, Stack size 32 bytes, vision.o(i.extract_packets))
 <BR><BR>[Stack]<UL><LI>Max Depth = 44<LI>Call Chain = extract_packets &rArr; parse_data_packet
 </UL>
 <BR>[Calls]<UL><LI><a href="#[da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;parse_data_packet
@@ -1350,7 +1350,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[da]"></a>parse_data_packet</STRONG> (Thumb, 74 bytes, Stack size 12 bytes, vision.o(i.parse_data_packet))
+<P><STRONG><a name="[da]"></a>parse_data_packet</STRONG> (Thumb, 82 bytes, Stack size 12 bytes, vision.o(i.parse_data_packet))
 <BR><BR>[Stack]<UL><LI>Max Depth = 12<LI>Call Chain = parse_data_packet
 </UL>
 <BR>[Called By]<UL><LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;extract_packets
