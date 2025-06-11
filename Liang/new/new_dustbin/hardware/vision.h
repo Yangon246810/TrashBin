@@ -49,6 +49,7 @@ typedef struct {
     DataPacket *pkt;
     int step;         // 当前执行到第几步，或用于子状态控制
     uint8_t active;   // 是否该任务在执行中
+		uint16_t first_trig;
 } TaskRunner_t;
 
 typedef enum
@@ -67,6 +68,8 @@ extern uint8_t packet_count;
 extern DataPacket packets[MAX_PACKETS];
 extern int task_count;
 extern TaskRunner_t *now_pack;
+char int_to_str(int num);
+char float_to_str(float num);
 void usart_sendstring(UART_HandleTypeDef *huart,char *str);
 int extract_packets(uint8_t *buffer, size_t *len, DataPacket *packets, int max_packets);
 void Send_Feedback(UART_HandleTypeDef *huart, FeedBack status);

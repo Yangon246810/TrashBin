@@ -36,3 +36,9 @@ new_dustbin\motor.o: ../Core/Inc/usart.h
 new_dustbin\motor.o: ..\hardware\motor.h
 new_dustbin\motor.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
 new_dustbin\motor.o: ../Core/Inc/stm32f4xx_it.h
+new_dustbin\motor.o: ..\hardware\task.h
+new_dustbin\motor.o: ..\hardware\vision.h
+new_dustbin\motor.o: ..\hardware\task.h
+new_dustbin\motor.o: ..\hardware\servo.h
+new_dustbin\motor.o: ../Core/Inc/gpio.h
+new_dustbin\motor.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h

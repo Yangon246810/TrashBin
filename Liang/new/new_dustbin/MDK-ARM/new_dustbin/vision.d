@@ -42,3 +42,4 @@ new_dustbin\vision.o: D:\C51\ARM\ARMCC\Bin\..\include\string.h
 new_dustbin\vision.o: ../Core/Inc/usart.h
 new_dustbin\vision.o: D:\C51\ARM\ARMCC\Bin\..\include\stdio.h
 new_dustbin\vision.o: ..\hardware\motor.h
+new_dustbin\vision.o: ..\hardware\control.h

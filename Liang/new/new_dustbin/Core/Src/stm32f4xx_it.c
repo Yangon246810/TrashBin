@@ -325,14 +325,15 @@ void USART1_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart1);//停止DMA
 			  len1=datalength-__HAL_DMA_GET_COUNTER(huart1.hdmarx);//求数据长度
 			
-			 int packet_count = extract_packets(usart1_buffer, &len1, packets, MAX_PACKETS);		//解析数据包
+			 packet_count = extract_packets(usart1_buffer, &len1, packets, MAX_PACKETS);		//解析数据包
 				task_count = 0;
 				for (int i = 0; i < packet_count && task_count < 10; i++) 												//新建一个任务数组
 			{
 						task_runners[task_count].state = TASK_IDLE;
 						task_runners[task_count].pkt = &packets[i];
-						task_runners[task_count].step = 0;
-						task_runners[task_count].active = 1;
+						task_runners[task_count].step = 1;
+						task_runners[task_count].active = 0;
+						task_runners[task_count].first_trig = 0;
 						task_count++;
 				}
 			
@@ -384,15 +385,15 @@ void USART3_IRQHandler(void)
 			 HAL_UART_DMAStop(&huart3);//停止DMA
 			  len3=datalength-__HAL_DMA_GET_COUNTER(huart3.hdmarx);//求数据长度
 			
-				if (usart3_buffer[0] == 0x01 && usart3_buffer[1] == 0x3A)
-				{
-				// 检查状态标志位
-						if (usart3_buffer[2] & 0x02)
-						{
-							
-							motor_wait_state=1;    // 到位
-						}
-			   }
+//				if (usart3_buffer[0] == 0x01 && usart3_buffer[1] == 0x3A)
+//				{
+//				// 检查状态标志位
+//						if (usart3_buffer[2] & 0x02)
+//						{
+//							
+//							motor_wait_state=1;    // 到位
+//						}
+//			   }
 				
 				
 //				HAL_UART_Transmit_DMA(&huart3,usart3_buffer,len3);//锟截达拷

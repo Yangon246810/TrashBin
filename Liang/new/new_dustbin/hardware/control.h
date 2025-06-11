@@ -16,6 +16,7 @@ void TaskProcess(void);             //任务执行函数
 void Genshin_Start(void);                //系统所有的初始化
 void data_init(void);               //数据的初始化
 void Vofa_data(float data1, float data2, float data3, float data4, float data5, float data6);
+int my_abs(int x);
 /***************************************************************************
  * 任务清单
  * 当前任务量：TASKS_MAX

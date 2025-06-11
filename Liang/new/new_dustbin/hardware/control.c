@@ -125,3 +125,9 @@ void Vofa_data(float data1, float data2, float data3, float data4, float data5, 
     // 通过 UART 发送数据
     HAL_UART_Transmit(&huart2, tempData, sizeof(tempData), HAL_MAX_DELAY);
 }
+
+
+int my_abs(int x)
+{
+    return (x < 0) ? -x : x;
+}

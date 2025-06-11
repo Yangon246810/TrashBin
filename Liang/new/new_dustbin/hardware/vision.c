@@ -2,6 +2,8 @@
 #include "motor.h"
 #include "string.h"
 #include "usart.h"
+#include <stdio.h>
+#include "control.h"
 DataPacket packets[MAX_PACKETS];
 TaskRunner_t task_runners[MAX_PACKETS];//真正要用的是这个
 uint8_t packet_count = 0;
@@ -23,6 +25,19 @@ void usart_sendstring(UART_HandleTypeDef *huart,char *str)
 	 HAL_UART_Transmit(huart, (uint8_t *)str, strlen(str), HAL_MAX_DELAY);
 }
 
+// 整数转换为字符串
+char int_to_str(int num)
+{		 char str_buf;
+    sprintf(&str_buf, "%d", num);
+		return str_buf;
+}
+
+// 浮点数转换为字符串，保留两位小数
+char float_to_str(float num)
+{		char str_buf;
+    sprintf(&str_buf, "%.2f", num);
+		return str_buf;
+}
 
 // ----------------- 解析单个数据包 -------------------
 int parse_data_packet(uint8_t *buf, size_t len, DataPacket *pkt)
@@ -123,95 +138,105 @@ void action_throw(void)
 		if(now_pack->state==TASK_START||now_pack->state==TASK_MOVE_TO_START)		//开始执行任务
 		{
 			now_pack->state=TASK_MOVE_TO_START;																		//置状态为“移动到起点”
-			
-			if(/*int motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint8_t speed,uint16_t vel,uint8_t acc,uint8_t abs,uint8_t addr)==0*/now_pack->active==0)		//未发送成功																						//任务未执行，只发送一次防止持续发送
+//			usart_sendstring(huarts[5],"move to start");
+			if(now_pack->active==0)		//未发送成功																						//任务未执行，只发送一次防止持续发送
 			{
-																																						//这里是机械夹移动到起点,可以顺便调整舵机的方向和夹爪张开程度
-				return;
+				int i=motor_set_point(huarts[3],1,250,1500,0,0,2);																																	//这里是机械夹移动到起点,可以顺便调整舵机的方向和夹爪张开程度
+				usart_sendstring(huarts[5],"move to start-send message");
+				now_pack->active=1;
 				
-				
+
 			}
 			my_delay_task(5);																											//延时，防止信号粘滞
-			if(wait_motor_arrive(huarts[3],usart3_buffer,0x01)&&wait_motor_arrive(huarts[3],usart6_buffer,0x02))
+			if(/*wait_motor_arrive(huarts[3],usart3_buffer,0x01)&&*/wait_motor_arrive(huarts[3],usart3_buffer,0x02))
 			{
-				
+				usart_sendstring(huarts[5],"move to start->adjust direction");
 				now_pack->state=TASK_ADJUST_DIRECTION;															//到达起点，进入下一个状态
-				now_pack->active=0;																									//更新状态为未完成
+				now_pack->active=0;
 			}
 			else 
+			{
+				usart_sendstring(huarts[5],"move to start-waiting for response");
 				return;
+			}
 		
 		}
 		else if(now_pack->state==TASK_ADJUST_DIRECTION)													//伸出，夹取
 		{
-			if(Bus_Servo_Read_Angle(0)!=1232)																			//没有伸出到合适距离
+			if(Bus_Servo_Read_Angle(0)!=600)																			//没有伸出到合适距离
 			{
-					return;
+				usart_sendstring(huarts[5],"adjust direction-waiting for response");	
+				Bus_Servo_Set_Angle(0,600,100);
+				return;
 			}
-			
-			if(Bus_Servo_Read_Angle(0)==1232)																			//舵机已经到达指定角度，表示已经夹到了
-				{
+			else																																	//舵机已经到达指定角度，表示已经夹到了																				
+			{
+				usart_sendstring(huarts[5],"adjust direction->grab or push");
+				now_pack->state=TASK_GRAB_OR_PUSH;
+				
+			}
+				
 					
-					now_pack->state=TASK_GRAB_OR_PUSH;
-					
-				}
-				else
-					return;
 		}
 		else if(now_pack->state==TASK_GRAB_OR_PUSH)															//收缩
 		{
-			if(Bus_Servo_Read_Angle(0)!=1232)																			//没有收缩完成
+			if(Bus_Servo_Read_Angle(1)!=1232)																			//没有收缩完成
 			{
+				usart_sendstring(huarts[5],"grab or push-waiting for response");
+					Bus_Servo_Set_Angle(1,1232,100);
 					return;
 			}
-			
-			if(Bus_Servo_Read_Angle(0)==1232)																			//已经缩了
-				{
-					
-					now_pack->state=TASK_MOVE_TO_END;
-					
-				}
-				else
-					return;
+			else//已经缩了			
+			{
+				usart_sendstring(huarts[5],"grab or push->move to end ");
+				now_pack->state=TASK_MOVE_TO_END;
+				
+			}
+
 		}
 		else if(now_pack->state==TASK_MOVE_TO_END)															//移动到终点
 		{
 			
-			if(/*int motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint8_t speed,uint16_t vel,uint8_t acc,uint8_t abs,uint8_t addr)==0*/now_pack->active==0)		//未发送成功																						//任务未执行，只发送一次防止持续发送
+			if(motor_set_point(huarts[3],0,250,1500,0,0,2)==0||now_pack->active==0)		//未发送成功																						//任务未执行，只发送一次防止持续发送
 			{
 																																						//这里是机械夹移动到终点
+				usart_sendstring(huarts[5],"move to end-sending message");
 				return;				
 			}
 			my_delay_task(5);																											//延时，防止信号粘滞
-			if(wait_motor_arrive(huarts[3],usart3_buffer,0x01)&&wait_motor_arrive(huarts[3],usart6_buffer,0x02))
+			if(/*wait_motor_arrive(huarts[3],usart3_buffer,0x01)&&*/wait_motor_arrive(huarts[3],usart3_buffer,0x02))
 			{				
-				now_pack->state=TASK_RELEASE;																				//到达终点，进入下一个状态																																						
+				now_pack->state=TASK_RELEASE;																				//到达终点，进入下一个状态		
+				usart_sendstring(huarts[5],"move to end->release");
 			}
 			else 
+			{
+				usart_sendstring(huarts[5],"move to end-waiting for response");
 				return;
-		
+			}
 		}
 		else if(now_pack->state==TASK_RELEASE)																	//释放垃圾
 		{
 			if(Bus_Servo_Read_Angle(0)!=1232)											
 			{
-					
-			return;
+				usart_sendstring(huarts[5],"release-waiting for response");
+				Bus_Servo_Set_Angle(0,1232,100);
+				return;
+			}			
+			else//已经缩了
+			{
+				
+				now_pack->state=TASK_FINISH;
+				now_pack->active=0;
+				usart_sendstring(huarts[5],"release->finish");
 			}
-			
-			if(Bus_Servo_Read_Angle(0)==1232)					//已经缩了
-				{
-					
-					now_pack->state=TASK_FINISH;
-					now_pack->active=0;
-				}
-				else return;
+				
 		}
 		else if(now_pack->state==TASK_FINISH)	//结束，发送ok
 		{
 			if(now_pack->active==0)											//任务未执行，只发送一次防止持续发送
 			{
-					
+				usart_sendstring(huarts[5],"have finished");	
 				now_pack->pkt->finish=1;									//这个已经分类结束
 				Send_Feedback(huarts[1], FEEDBACK_FINISH);
 				now_pack->active=1;
