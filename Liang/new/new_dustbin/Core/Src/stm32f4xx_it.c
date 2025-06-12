@@ -26,14 +26,15 @@
 #include "string.h"
 #include "motor.h"
 #include "vision.h"
+#include "servo.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN TD */
 
 uint8_t usart1_buffer[datalength];
-uint8_t usart2_buffer[datalength];
-uint8_t usart3_buffer[datalength];
+uint8_t usart2_buffer[32];
+uint8_t usart3_buffer[32];
 uint8_t usart5_buffer[datalength];
 uint8_t usart6_buffer[datalength];
 size_t len1=0;
@@ -359,10 +360,45 @@ void USART2_IRQHandler(void)
 				
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart2);//Çå³ýÖÐ¶Ï±êÖ¾Î»
 			 HAL_UART_DMAStop(&huart2);//Í£Ö¹DMA
-			  len2=datalength-__HAL_DMA_GET_COUNTER(huart2.hdmarx);//ÇóÊý¾Ý³¤¶È
+			  len2=32-__HAL_DMA_GET_COUNTER(huart2.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
-//				HAL_UART_Transmit_DMA(&huart2,usart2_buffer,len2);//ï¿½Ø´ï¿½
-       HAL_UART_Receive_DMA(&huart2,usart2_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+			 if (usart2_buffer[0]== '#')
+			{
+//				usart_sendstring(&huart1,"usart2_buffer[0]== '#'");
+				switch (usart2_buffer[3])
+				{
+					case '0':now_read_angle=0;break;
+					case '1':now_read_angle=1;break;
+					case '2':now_read_angle=2;break;
+					default: break;
+				}
+				
+			}
+			else	if(usart2_buffer[4]== '!')																											//¿ÉÄÜ½ÓÊÕµ½ÐÅÏ¢Æ¬¶Î
+			{
+//				usart_sendstring(&huart1,"usart2_buffer[4]== '!'");
+				switch (now_read_angle)
+				{
+					case 0:sscanf((char *)&usart2_buffer[0], "%d", &angle_0);break;
+					case 1:sscanf((char *)&usart2_buffer[0], "%d", &angle_1);break;
+					case 2:sscanf((char *)&usart2_buffer[0], "%d", &angle_2);break;
+					default: break;
+				}
+			}
+			else if(usart2_buffer[0]== '#'&&usart2_buffer[4]== 'P')
+			{
+//				usart_sendstring(&huart1,"usart2_buffer[0]== '#'&&usart2_buffer[4]== 'P'");
+				switch (usart2_buffer[3])
+				{
+					case '0':sscanf((char *)&usart2_buffer[5], "%d", &angle_0);break;
+					case '1':sscanf((char *)&usart2_buffer[5], "%d", &angle_1);break;
+					case '2':sscanf((char *)&usart2_buffer[5], "%d", &angle_2);break;
+					default: break;
+				}
+			}
+				HAL_UART_Transmit(&huart1,usart2_buffer,len2,HAL_MAX_DELAY);//ï¿½Ø´ï¿½
+				
+       HAL_UART_Receive_DMA(&huart2,usart2_buffer,32); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART2_IRQn 0 */
   HAL_UART_IRQHandler(&huart2);
@@ -383,7 +419,7 @@ void USART3_IRQHandler(void)
 			 {motor_wait_state=1;}
 			 __HAL_UART_CLEAR_IDLEFLAG(&huart3);//Çå³ýÖÐ¶Ï±êÖ¾Î»
 			 HAL_UART_DMAStop(&huart3);//Í£Ö¹DMA
-			  len3=datalength-__HAL_DMA_GET_COUNTER(huart3.hdmarx);//ÇóÊý¾Ý³¤¶È
+			  len3=32-__HAL_DMA_GET_COUNTER(huart3.hdmarx);//ÇóÊý¾Ý³¤¶È
 			
 //				if (usart3_buffer[0] == 0x01 && usart3_buffer[1] == 0x3A)
 //				{
@@ -398,7 +434,7 @@ void USART3_IRQHandler(void)
 				
 //				HAL_UART_Transmit_DMA(&huart3,usart3_buffer,len3);//ï¿½Ø´ï¿½
 //			memset(usart3_buffer,0x00,sizeof(usart3_buffer));
-       HAL_UART_Receive_DMA(&huart3,usart3_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+       HAL_UART_Receive_DMA(&huart3,usart3_buffer,32); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART3_IRQn 0 */
   HAL_UART_IRQHandler(&huart3);
@@ -524,8 +560,9 @@ void USART6_IRQHandler(void)
 							motor_wait_state=1;    // µ½Î»
 						}
 			   }
-//			HAL_UART_Transmit_DMA(&huart3,usart6_buffer,len6);//ï¿½Ø´ï¿½
-       HAL_UART_Receive_DMA(&huart6,usart6_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+				
+			HAL_UART_Transmit_DMA(&huart1,usart6_buffer,len6);//ï¿½Ø´ï¿½
+      HAL_UART_Receive_DMA(&huart6,usart6_buffer,datalength); //ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     }
   /* USER CODE END USART6_IRQn 0 */
   HAL_UART_IRQHandler(&huart6);

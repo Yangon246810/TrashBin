@@ -81,7 +81,7 @@ int motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint16_t speed,uint32
 		if(usart3_buffer[0]==addr&&usart3_buffer[1]==0xFD&&usart3_buffer[2]==0x02&&usart3_buffer[3]==0x6B)
 		{
 			return 1;
-			memset(usart3_buffer,0,256);																					//将接收数组清零，防止误判回传信号
+			memset(usart3_buffer,0,32);																					//将接收数组清零，防止误判回传信号
 		}
 		else
 			return 0;

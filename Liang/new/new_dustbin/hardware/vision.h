@@ -62,7 +62,7 @@ typedef enum
 }FeedBack;
 
 
-
+extern int now_read_angle;
 extern TaskRunner_t task_runners[MAX_PACKETS];
 extern uint8_t packet_count;
 extern DataPacket packets[MAX_PACKETS];

@@ -17,6 +17,7 @@ void Genshin_Start(void);                //系统所有的初始化
 void data_init(void);               //数据的初始化
 void Vofa_data(float data1, float data2, float data3, float data4, float data5, float data6);
 int my_abs(int x);
+void send_num(UART_HandleTypeDef * huart,uint16_t num);
 /***************************************************************************
  * 任务清单
  * 当前任务量：TASKS_MAX

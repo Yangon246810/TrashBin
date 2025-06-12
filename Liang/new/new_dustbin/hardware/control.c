@@ -5,6 +5,8 @@
 #include "task.h"
 #include "period.h"
 #include <string.h>
+#include <stdio.h>
+
 
 
 //添加或删除任务须修改：
@@ -130,4 +132,14 @@ void Vofa_data(float data1, float data2, float data3, float data4, float data5, 
 int my_abs(int x)
 {
     return (x < 0) ? -x : x;
+}
+
+void send_num(UART_HandleTypeDef * huart,uint16_t num)
+{
+	
+	char buf[8];  // 最多 5 位数 + '\0'，预留到 8 字节更安全
+
+	sprintf(buf, "%u", num);  // 将无符号整数转换为字符串
+	HAL_UART_Transmit(huart, (uint8_t *)buf, strlen(buf), HAL_MAX_DELAY);
+	
 }

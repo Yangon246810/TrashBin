@@ -73,8 +73,8 @@ void DMA2_Stream7_IRQHandler(void);
 void USART6_IRQHandler(void);
 /* USER CODE BEGIN EFP */
 extern uint8_t usart1_buffer[datalength];
-extern uint8_t usart2_buffer[datalength];
-extern uint8_t usart3_buffer[datalength];
+extern uint8_t usart2_buffer[32];
+extern uint8_t usart3_buffer[32];
 extern uint8_t usart5_buffer[datalength];
 extern uint8_t usart6_buffer[datalength];
 extern size_t len1;

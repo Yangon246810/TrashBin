@@ -73,10 +73,10 @@ void task_run(void)
 				
 				if(now_pack->pkt->finish==0)//还没有处理这个包
 				{
-					if(now_pack->first_trig==0)
+					if(now_pack->state ==TASK_IDLE)
 					{
 						now_pack->state=TASK_START;
-						now_pack->first_trig=1;
+						
 					}
 					 switch (now_pack->pkt->action)			//判定动作
 					{
@@ -107,14 +107,23 @@ void task_uart(void)
 	
 //	Bus_Servo_Set_Angle(1,1200,1000);
 //	Bus_Servo_Set_Angle(2,650,1000);
-//	Bus_Servo_Set_Angle(0,1200,1000);
+//	Bus_Servo_Set_Angle(0,600,1000);
 }
 
 //压缩
 void task_oled(void)
 {
-	
-	
+//	Bus_Servo_Read_Angle(0);
+//	usart_sendstring(&huart1,"angle0=");
+//	send_num(&huart1,angle_0);
+	if(now_read_angle==0)
+	{
+	Bus_Servo_Read_Angle(0);
+	}
+	else if (now_read_angle==1)
+	{Bus_Servo_Read_Angle(1);}
+	else if (now_read_angle==2)
+	{Bus_Servo_Read_Angle(2);}
 }
 
 //这个周期慢一点
