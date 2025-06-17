@@ -133,8 +133,8 @@ void task_vision(void)
 //	Send_Feedback(huarts[1], 0);
 //	motor_speed_test(huarts[6],0x02);
 //	motor_set_point(huarts[6],1,250,1500,0,0,2);
-//	motor_speed_test(huarts[3]);
-	
+	motor_speed_test(huarts[3],2);
+	motor_speed_test(huarts[3],1);
 }
 
 //ÂúÔØ¼ì²â

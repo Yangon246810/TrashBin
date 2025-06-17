@@ -77,6 +77,7 @@ int motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint16_t speed,uint32
 		send_data[12] = 0x6B;     // 固定校验字节
 
     HAL_UART_Transmit(huart, send_data, sizeof(send_data), HAL_MAX_DELAY);
+		my_delay_task(1);
 //		memset(usart3_buffer,0,256);																					//将接收数组清零，防止误判回传信号
 		if(usart3_buffer[0]==addr&&usart3_buffer[1]==0xFD&&usart3_buffer[2]==0x02&&usart3_buffer[3]==0x6B)
 		{
@@ -94,6 +95,7 @@ void motor_speed_test(UART_HandleTypeDef * huart,uint8_t addr)
 	uint8_t send_data[] = {0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x31,0x31,0x00,0x00,0x6B};
 	send_data[0]=addr;
 	HAL_UART_Transmit(huart, send_data, sizeof(send_data), HAL_MAX_DELAY);
+	my_delay_task(2);
 	motor_wait_state=0; 				//发送时把到达状态标志位置零
 	
 }
@@ -109,7 +111,7 @@ uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[],uint8
     uint8_t send_data[] = {0x01 ,0x3A ,0x6B};
 		send_data[0]=addr;
     HAL_UART_Transmit(huart, send_data, sizeof(send_data), HAL_MAX_DELAY);
-		my_delay_task(10);																											//加这个是因为在同一函数中判断，避免id号混乱
+		my_delay_task(1);																											//加这个是因为在同一函数中判断，避免id号混乱
 		if (usart_buffer[0] == addr && usart_buffer[1] == 0x3A)
 		{
 			

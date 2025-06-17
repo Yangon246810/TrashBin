@@ -28,12 +28,12 @@ Project File Date:  06/12/2025
 *** Using Compiler 'V5.06 update 5 (build 528)', folder: 'D:\C51\ARM\ARMCC\Bin'
 Build target 'new_dustbin'
 Note: source file '..\SYSTEM\delay\delay.c' - object file renamed from 'new_dustbin\delay.o' to 'new_dustbin\delay_1.o'.
-compiling servo.c...
-..\hardware\servo.c(139): warning:  #1-D: last line of file ends without a newline
-  }
-..\hardware\servo.c: 1 warning, 0 errors
+compiling motor.c...
+..\hardware\motor.c(85): warning:  #111-D: statement is unreachable
+  			memset(usart3_buffer,0,32);																					//将接收数组清零，防止误判回传信号
+..\hardware\motor.c: 1 warning, 0 errors
 linking...
-Program Size: Code=16938 RO-data=746 RW-data=152 ZI-data=4720  
+Program Size: Code=17030 RO-data=746 RW-data=152 ZI-data=4720  
 FromELF: creating hex file...
 "new_dustbin\new_dustbin.axf" - 0 Error(s), 1 Warning(s).
 
