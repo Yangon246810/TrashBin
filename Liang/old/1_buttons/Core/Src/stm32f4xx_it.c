@@ -299,16 +299,16 @@ void USART1_IRQHandler(void)
 						case 'K':enqueue(&head, rubbishnum,'2');rubbishnum++;break;										//厨余垃圾
 						case 'O':enqueue(&head, rubbishnum,'3');rubbishnum++;break;										//其他垃圾
 						case 'R':enqueue(&head, rubbishnum,'4');rubbishnum++;break;										//可回收垃圾
-						case 'w':now_mode=2;									 
+						case 'w':now_mode=2;if(reverse_flag==0)reverse_flag=1;									 
 										 break;																		//警告									 
 						case 'e':dequeue(&head,rubbishnum);rubbishnum--;break;																//错误,存放的上一个垃圾编号应该出队并清零
 						case 'q':if(now_mode!=2)
-										{now_mode=1;}
+										{now_mode=1;if(reverse_flag==0)reverse_flag=1;}
 										 break;																				//正常									 
 						case 'f':now_mode=0;
 										 close_the_door();
 										 break;																	//模式完成									
-						case 'r':HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);	
+						case 'r':HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);			//开始启动
 										 clear_rubbish_queue(&head);
 										 rubbishnum=0;
 										 motor_setangle(0);

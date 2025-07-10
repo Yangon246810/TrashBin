@@ -70,6 +70,8 @@ int full=0;																														// 满载标志位
 int putter_count=0;																										// 用来计算推杆的运行时间的
 
 int issend=0;
+int reverse_flag=0;																										//反转标志位
+
 // 空闲状态下正常跑的任务
 void task_run(void)																										// 串口1收到信号只是将信号入队，对接受数组清空则在这个任务中完成
 {
@@ -129,7 +131,7 @@ void task_uart(void)
 	{HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);return;}
 	
 	
-	Vofa_data(val_red, val_green,val_blue,0,0,0);
+	Vofa_data(val_red, val_green,val_blue,count_red,count_green,count_blue);
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -189,7 +191,7 @@ void task_oled(void)
 			full=0;																																					// 退出满载模式
 			putter_count=0;																																	// 重置计数
 			idle_count=0;
-			motor_setspeed1(500,19999);
+			motor_setspeed1(500,19999,0);
 			motor_setspeed2(500,59999,1);
 			HAL_UART_Transmit(&huart1, (uint8_t *)"u",1, HAL_MAX_DELAY);										// 解除满载发u
 			HAL_UART_Transmit(&huart2, (uint8_t *)"over\n",sizeof("over\n"), HAL_MAX_DELAY);
@@ -261,7 +263,13 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	 if(TIM9 == htim->Instance)
 		{
 			TaskRemarks();			
-		
+			if(reverse_flag>=1)
+			{
+				reverse_flag++;
+				if(reverse_flag>300)
+				{reverse_flag=0;}
+			
+			}
 		__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
 		}
 }

@@ -2,7 +2,7 @@
 #define __motor_H__
 #include "main.h"
 
-void motor_setspeed1(uint16_t speed,uint16_t arr);
+void motor_setspeed1(uint16_t speed,uint16_t arr,int dir);
 void motor_setspeed2(uint16_t speed,uint32_t arr,int dir);
 void motor_setspeed3(uint16_t speed);
 void motor_stop1(void);

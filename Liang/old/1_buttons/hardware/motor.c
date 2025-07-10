@@ -11,14 +11,16 @@
 // B6-----TIM4_CH2					
 void motor_setangle(double angle);
 
-void motor_setspeed1(uint16_t speed,uint16_t arr)// A5
+void motor_setspeed1(uint16_t speed,uint16_t arr,int dir)// A5
 {
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_1);
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"motor_setspeed1",sizeof("motor_setspeed1"), HAL_MAX_DELAY);
 	__HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,speed);
+	HAL_GPIO_WritePin(GPIOC,GPIO_PIN_8,dir);
 	__HAL_TIM_SetAutoreload(&htim2,arr);
 
 }
+
 
 // arr±¾À´ÊÇ19999
 void motor_setspeed2(uint16_t speed,uint32_t arr,int dir)// A6

@@ -7,11 +7,11 @@ unsigned int Blue = 0;
 unsigned int val_red = 0;
 unsigned int val_green = 0;
 unsigned int val_blue = 0;
-//unsigned int count_red = 0;
-//unsigned int count_green = 0;
-//unsigned int count_blue = 0;
-//unsigned int last_color =0;
-//unsigned int now_color =0;
+unsigned int count_red = 0;
+unsigned int count_green = 0;
+unsigned int count_blue = 0;
+unsigned int last_color =0;
+unsigned int now_color =0;
 // 初始化 DWT 计数器（在 main 函数或 IIC 初始化中调用一次）
 void DWT_Init(void)
 {
@@ -199,10 +199,10 @@ void RGB_Config(void)
 	
 }
 
-
+void color_counter(int last_color);
 void ReadColor(void)                 //传感器获取颜色
 {
-//	last_color=now_color;
+	last_color=now_color;
   int index = 0;
   uint32_t ColorData[6] = {0};//存储 RGB 各通道的低8位和高8位共6个字节
 	uint32_t Temp;//临时保存每次读取的 16 位（两个字节）颜色数据
@@ -236,7 +236,7 @@ void ReadColor(void)                 //传感器获取颜色
     val_red = 255;
     val_green = 0;
     val_blue = 0;
-//		now_color=RED;
+		now_color=RED;
   }
   else if (val_green > val_red && val_green > val_blue)
   {
@@ -244,43 +244,43 @@ void ReadColor(void)                 //传感器获取颜色
     val_green = 255;
     val_red = 0;
     val_blue = 0;
-//		now_color=GREEN;
+		now_color=GREEN;
   }
   else if (val_blue > val_red && val_blue >  val_green)
   {
     val_blue = 255;
     val_red = 0;
     val_green = 0;
-//		now_color=BLUE;
+		now_color=BLUE;
   }
-//	color_counter(last_color);
+	color_counter(last_color);
 }
 
-//void color_counter(int last_color)
-//{
-//	if(last_color==now_color)
-//	{
-//		switch(now_color)
-//		{
-//			case RED:count_red++;break;
-//			case GREEN:count_green++;break;
-//			case BLUE:count_blue++;break;
-//			default:break;
-//		}
-//	}
-//	else
-//	{
-//		switch(now_color)
-//		{
-//			case RED:count_red++;count_green=0;count_blue=0;break;
-//			case GREEN:count_green++;count_blue=0;count_red=0;break;
-//			case BLUE:count_blue++;count_red=0;count_green=0;break;
-//			default:break;
-//		}
-//	
-//	}
-//	
-//}
+void color_counter(int last_color)
+{
+	if(last_color==now_color)
+	{
+		switch(now_color)
+		{
+			case RED:count_red++;break;
+			case GREEN:count_green++;break;
+			case BLUE:count_blue++;break;
+			default:break;
+		}
+	}
+	else
+	{
+		switch(now_color)
+		{
+			case RED:count_red++;count_green=0;count_blue=0;break;
+			case GREEN:count_green++;count_blue=0;count_red=0;break;
+			case BLUE:count_blue++;count_red=0;count_green=0;break;
+			default:break;
+		}
+	
+	}
+	
+}
 
 void IIC_GPIO_Init(void)
 {

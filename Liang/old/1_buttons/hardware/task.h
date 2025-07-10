@@ -8,6 +8,7 @@ extern int putter_count;																										// 用来计算推杆的运行时间的
 extern int issend;
 extern float laser_distence;
 extern int now;
+extern int reverse_flag;
 void task_run(void);
 void task_sound(void);
 void task_uart(void);

@@ -131,7 +131,7 @@ int main(void)
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
 	HAL_UART_Receive_DMA(&huart6,usart6_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
-//	#if(USE_COLOR)
+	#if(USE_COLOR)
 	DWT_Init();
 	IIC_GPIO_Init();
 	RGB_Config();
@@ -140,7 +140,7 @@ int main(void)
 	//如果检测不是目标颜色，则顺着一个方向转，直到检测到目标颜色
 	//电机发送停止指令
 	
-//	#endif
+	#endif
 	
 	
 	#if(USE_OLED)
@@ -169,7 +169,7 @@ int main(void)
 //	{
 //		
 //	}
-	motor_setspeed1(500,19999);
+	motor_setspeed1(500,19999,0);
 	motor_setspeed2(500,39999,1);
 	motor_setspeed3(500);
 	motor_enable();

@@ -43,12 +43,12 @@
 extern unsigned int val_red ;
 extern unsigned int val_green;
 extern unsigned int val_blue ;
-//extern unsigned int count_red;
-//extern unsigned int count_green;
-//extern unsigned int count_blue;
-//extern unsigned int last_color;
+extern unsigned int count_red;
+extern unsigned int count_green;
+extern unsigned int count_blue;
+extern unsigned int last_color;
 
-//enum color{RED,GREEN,BLUE};
+enum color{RED,GREEN,BLUE};
 // 引脚初始化结构体
 #define SDA_IN()  do { \
     GPIO_InitTypeDef GPIO_InitStruct = {0}; \
