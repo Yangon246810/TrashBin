@@ -37,6 +37,7 @@
 #include "period.h"
 #include "init.h"
 #include "servo.h"
+#include "color.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -130,6 +131,18 @@ int main(void)
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
 	HAL_UART_Receive_DMA(&huart6,usart6_buffer,20);
 	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
+//	#if(USE_COLOR)
+	DWT_Init();
+	IIC_GPIO_Init();
+	RGB_Config();
+	//
+	//先延时等大齿轮归位
+	//如果检测不是目标颜色，则顺着一个方向转，直到检测到目标颜色
+	//电机发送停止指令
+	
+//	#endif
+	
+	
 	#if(USE_OLED)
 	OLED_Init();
 	OLED_Clear();
@@ -164,7 +177,7 @@ int main(void)
 	close_the_door();
   while (1)
   {
-		
+ 
 		TaskProcess();
 				
 		

@@ -15,6 +15,7 @@
 #include "period.h"
 #include "delay.h"
 #include "fulldetect.h"
+#include "color.h"
 // Òı½ÅÑ¡Ôñ
 // ³¬Éù²¨£º
 // A0-----TIM5_CH1,echo
@@ -74,7 +75,7 @@ void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½
 {
 	if(full==1)
 	{return;}
-	
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"task_run",1, HAL_MAX_DELAY);
 	/*
 	¿ÕÏĞ×´Ì¬£¬µ×²¿À¬»øÍ°×ª¶¯£¬³¬Éù²¨Ä£¿éÒÀ´Î¼ì²âÓĞÃ»ÓĞÂúÔØ
 	¶ÔÓ¦µÚ¶ş¸ö»·½Ú£º¿É²»¾­¹ı·ÖÀà×°ÖÃÖ±½ÓÍ¶ÈëÀ¬»øÍ°£¬²¢ÇÒ¿ÉÒÔÑ¡ÓÃÈÎºÎÒ»¸öÀ¬»øÍ°
@@ -99,7 +100,7 @@ void task_sound(void)
 {
 	if(full==1)
 	{return;}
-
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"task_sound",1, HAL_MAX_DELAY);
 	#if(USE_SOUND)
 		if(distance_Real<MAX_SOUND_DISTANCE)														// ½øÈëÂúÔØÄ£Ê½,ÆäËüËùÓĞÈÎÎñÍ£Ö¹
 		{
@@ -122,9 +123,13 @@ void task_sound(void)
 // Õâ¸öÈÎÎñÊÇÓÃ´®¿Ú2·¢ËÍ²ÎÊıĞÅÏ¢
 void task_uart(void)
 {
+	ReadColor();
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"task_uart",1, HAL_MAX_DELAY);
 	if(full==1)
 	{HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);return;}
-//	Vofa_data(laser_distence, min_laser_distence,0,0,0,0);
+	
+	
+	Vofa_data(val_red, val_green,val_blue,0,0,0);
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -132,7 +137,7 @@ void task_uart(void)
 // Õâ¸öÈÎÎñÊµÏÖµç¶¯ÍÆ¸ËµÄ¹¦ÄÜ
 void task_oled(void)
 {
-	
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"task_oled",1, HAL_MAX_DELAY);
 	// ¼ì²âµ½ÂúÔØ£ºtim9Í£Ö¹¼ÆÊ±£¬ËùÓĞ¹¤×÷Í£Ö¹£¬Ñ¹Ëõ»úÔË¶¯£¬ÔË¶¯Íê³ÉºóÔÙ¼ÌĞø¹¤×÷	
 	// ÕâÀïÒª¼ÓÉÏ°Ñµ±Ç°À¬»øÍ°ÒÆµ½ÍÆ¸ËÏÂ·½µÄ´úÂë
 	// 
@@ -204,7 +209,7 @@ void task_oled(void)
 // ÕâÀïÖØĞÂÆô¶¯µç»ú1£¬²¢ÇÒ½ÓÊÕ¹Ø»úĞÅºÅ
 void task_vision(void)
 {
-		
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"vision",1, HAL_MAX_DELAY);	
 	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)// ¹Ø»úĞÅºÅ
 	{
 		
@@ -232,6 +237,7 @@ void task_vision(void)
 // Õâ¸öÈÎÎñÊÇ¼¤¹âÄ£¿é¼ì²â¾àÀëµÄ
 void task_laser(void)
 {
+//	HAL_UART_Transmit(&huart2, (uint8_t *)"task_laser",1, HAL_MAX_DELAY);
 	if(full==1)
 	{return;}
 	// HAL_UART_Transmit(&huart1, (uint8_t *)"in laser\n",sizeof("in laser\n"), HAL_MAX_DELAY);

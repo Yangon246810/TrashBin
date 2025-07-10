@@ -649,6 +649,16 @@
               <FileType>5</FileType>
               <FilePath>..\hardware\fulldetect.h</FilePath>
             </File>
+            <File>
+              <FileName>color.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\hardware\color.c</FilePath>
+            </File>
+            <File>
+              <FileName>color.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\hardware\color.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
