@@ -1,7 +1,7 @@
 idx,name,
 0,battery,电池
 1,medicine,药
-2,plastic,塑料瓶
+2,plastic_bottle,塑料瓶
 3,metal,金属瓶
 4,potato,土豆
 5,carrot,胡萝卜
@@ -12,3 +12,10 @@ idx,name,
 10,ceramic,瓷片
 11,drug_package,药瓶
 12,carton,药盒
+13,timber,木料
+14,glass,玻璃
+15,plastic_bag,塑料袋
+16,tissue,纸巾
+17,vegetable,菜叶
+18,paperbark,瓦楞纸
+19,paper,废纸

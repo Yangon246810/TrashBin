@@ -1,0 +1,21 @@
+trashbin:
+  classify:
+    classify_node:
+      ros__parameters:
+        raw_w: 1280
+        raw_h: 720
+        engine_save_path: "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/cpp_new/src/classify/config/engine.onnx"
+        class_save_path: "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/cpp_new/src/classify/config/classes.txt"
+        init_num: 5
+        conf_limit: 0.5
+        nms_limit: 0.35
+        rgb_threshold: 35
+        depth_threshold: 0.0003
+        rgb_blur_size: 5
+        depth_blur_size: 5
+        rgb_morphologyEx_size: 5
+        depth_morphologyEx_size: 5
+        rgb_min_area: 100
+        depth_min_area: 100
+        mix_min_area: 100
+

@@ -1,0 +1,14 @@
+# Request
+int8 action
+float32 depth
+float32 direction
+int8 type
+float32 width
+float32 start_x
+float32 start_y
+float32 end_x
+float32 end_y
+
+---
+# Response
+bool success

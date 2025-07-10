@@ -1,0 +1,12 @@
+# Request
+sensor_msgs/Image rgb
+sensor_msgs/Image depth
+
+---
+# Response
+sensor_msgs/Image filtered_rgb
+sensor_msgs/Image filtered_depth
+sensor_msgs/Image filtered_all
+interface/Trash[] rgb_results
+interface/Trash[] depth_results
+interface/Trash[] mixed_results
