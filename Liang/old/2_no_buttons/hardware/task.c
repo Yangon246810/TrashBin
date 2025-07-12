@@ -15,6 +15,7 @@
 #include "period.h"
 #include "delay.h"
 #include "fulldetect.h"
+#include "color.h"
 // 引脚选择
 // 超声波：
 // A0-----TIM5_CH1,echo
@@ -71,6 +72,11 @@ int putter_count=0;																										// 用来计算推杆的运行时间的
 int issend=0;
 int det_cnt=0;																												// 退出垃圾分类模式，进入检测满载模式计数值
 int det_state=0;
+int reverse_flag=0;																										//反转标志位
+int msecond=0;
+int second=0;
+int minute=0;
+int motor_wait_state=0;
 // 空闲状态下正常跑的任务
 void task_run(void)																										// 串口1收到信号只是将信号入队，对接受数组清空则在这个任务中完成
 {
@@ -287,7 +293,26 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	 if(TIM9 == htim->Instance)
 		{
 			TaskRemarks();			
-		
+			if(reverse_flag>=1)
+			{
+				reverse_flag++;
+				if(reverse_flag>300)
+				{reverse_flag=0;}
+			
+			}
 		__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
+		}
+		if(TIM11== htim->Instance)
+		{
+			
+			msecond++;
+			if(msecond>=1000)
+			{
+				second++;
+				msecond=0;
+				if(second>=60)
+				{minute++;}
+			}
+			__HAL_TIM_CLEAR_IT(&htim11, TIM_IT_UPDATE);
 		}
 }

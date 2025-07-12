@@ -111,6 +111,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_USART6_UART_Init();
   MX_TIM10_Init();
+  MX_TIM11_Init();
   /* USER CODE BEGIN 2 */
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim4,TIM_CHANNEL_2);
@@ -119,7 +120,7 @@ int main(void)
 	HAL_TIM_PWM_Start(&htim3,TIM_CHANNEL_2);
 	// 清除定时器初始化过程中的更新中断标志，避免定时器一启动就中断
 	__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
-	
+	__HAL_TIM_CLEAR_IT(&htim11, TIM_IT_UPDATE);
 	
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_1); // 启动输入捕获中断
 //	HAL_TIM_IC_Start_IT(&htim5, TIM_CHANNEL_2); // 启动输入捕获中断
@@ -171,9 +172,10 @@ int main(void)
 //	}
 	motor_setspeed1(500,19999,0);
 	motor_setspeed2(500,39999,1);
-	motor_setspeed3(500);
+//	motor_setspeed3(500);
 	motor_enable();
 	HAL_TIM_Base_Start_IT(&htim9);
+  HAL_TIM_Base_Start_IT(&htim11);
 	close_the_door();
   while (1)
   {

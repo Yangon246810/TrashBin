@@ -7,5 +7,5 @@
 #define USE_USART2				1
 #define USE_USART6				1
 #define USE_OLED					0
-#define USE_COLOR					1
+#define USE_COLOR					0
 #endif

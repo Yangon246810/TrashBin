@@ -2,7 +2,7 @@
 #include "stm32_hal_legacy.h"
 #include "tim.h"
 #include "usart.h"
-
+#include "task.h"
 // 电机：
 // A5-----TIM2_CH1
 // A6-----TIM3_CH1
@@ -11,11 +11,12 @@
 // B6-----TIM4_CH2					
 void motor_setangle(double angle);
 
-void motor_setspeed1(uint16_t speed,uint16_t arr)// A5
+void motor_setspeed1(uint16_t speed,uint16_t arr,int dir)// A5
 {
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_1);
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"motor_setspeed1",sizeof("motor_setspeed1"), HAL_MAX_DELAY);
 	__HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,speed);
+	HAL_GPIO_WritePin(GPIOC,GPIO_PIN_8,dir);
 	__HAL_TIM_SetAutoreload(&htim2,arr);
 
 }
@@ -101,7 +102,7 @@ void motor_setangle(double angle)
 	}
 	
 }
-
+uint8_t wait_motor_arrive(int time,int second);
 //相对位置模式转动垃圾桶,此方法下，只有逆时针90度，顺时针90度和180度
 void motor_setangle_relatively(int now,int next)
 {
@@ -112,10 +113,12 @@ void motor_setangle_relatively(int now,int next)
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		motor_stop2();
 		HAL_TIM_Base_Stop_IT(&htim9);																						// 延时等这个垃圾掉下去,大概2s
-		int i=21474847;
-		i=i*3;
-		while(i)
-		{i--;}
+//		int i=21474847;
+//		i=i*3;
+//		while(i)
+//		{i--;}
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);
 		HAL_TIM_Base_Start_IT(&htim9);		
 
 	}
@@ -126,10 +129,12 @@ void motor_setangle_relatively(int now,int next)
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		motor_stop2();
 		HAL_TIM_Base_Stop_IT(&htim9);																						// 延时等这个垃圾掉下去,大概2s
-		int i=21474847;
-		i=i*2;
-		while(i)
-		{i--;}	
+//		int i=21474847;
+//		i=i*2;
+//		while(i)
+//		{i--;}	
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);
 		HAL_TIM_Base_Start_IT(&htim9);		
 	}
 	else if((next-now)==90||(next-now)==-270)//顺时针旋转90度
@@ -139,10 +144,12 @@ void motor_setangle_relatively(int now,int next)
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		motor_stop2();
 		HAL_TIM_Base_Stop_IT(&htim9);																						// 延时等这个垃圾掉下去,大概2s
-		int i=21474847;
-		i=i*2;
-		while(i)
-		{i--;}	
+//		int i=21474847;
+//		i=i*2;
+//		while(i)
+//		{i--;}	
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);
 		HAL_TIM_Base_Start_IT(&htim9);	
 		
 	}
@@ -176,4 +183,48 @@ void buttom_motor_set_angle(int angletype)
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 		
 	}
+}
+
+int my_abs(int x)
+{
+    return (x < 0) ? -x : x;
+}
+
+//命令功能：读取电机状态标志位
+//命令格式：地址 + 0x3A + 校验字节
+//命令返回：地址 + 0x3A + 状态标志+ 校验字节
+// 状态标志&0x02=true,则电机到位
+uint8_t wait_motor_arrive(int time,int second)
+{
+	  static int last_time=0;
+		static int last_second=0;
+		static int first_call=0;
+	
+		if(first_call==0)
+		{
+			last_time=time;
+			last_second=second;
+			first_call=1;
+		}
+	
+		if(my_abs(time-last_time)>=30)
+		{
+			uint8_t send_data[] = {0x01 ,0x3A ,0x6B};
+			HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
+			last_time=time;
+		}
+   
+		if(my_abs(second-last_second)>=3||motor_wait_state==1)
+		{
+			last_time=time;
+			last_second=second;
+			first_call=0;
+			return 1;
+			
+		}
+		else
+		{	
+			
+			return 0;
+		}
 }

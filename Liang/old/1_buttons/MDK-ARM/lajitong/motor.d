@@ -33,3 +33,4 @@ lajitong\motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 lajitong\motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 lajitong\motor.o: ../Core/Inc/tim.h
 lajitong\motor.o: ../Core/Inc/usart.h
+lajitong\motor.o: ..\hardware\task.h

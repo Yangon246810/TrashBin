@@ -167,7 +167,7 @@ void StandBy(void)
 {
 
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"standby",sizeof("standby"), HAL_MAX_DELAY);
-		motor_setspeed1(500,19999);
+		motor_setspeed1(500,19999,1);
 		motor_setspeed2(500,39999,0);
 //		motor_stop2();
 			
@@ -211,7 +211,7 @@ int first=0;
 int a=0;
 void Full_Detect(void)
 {
-	motor_setspeed1(500,19999);
+	motor_setspeed1(500,19999,1);
 	motor_setspeed2(500,39999,0);
 	if(a<65)
 	{a++;}
@@ -260,7 +260,10 @@ void Full_Detect(void)
 
 void normal(void)
 {
-	motor_stop1();
+	if(reverse_flag>=1)
+	{motor_setspeed1(500,19999,0);}
+	else if(reverse_flag==0)
+	{motor_stop1();}
 	if(det==0)											//正在检测满载
 	{
 		motor_stop2();
@@ -287,6 +290,7 @@ void normal(void)
 		while(i)
 		{i--;}
 		HAL_TIM_Base_Start_IT(&htim9);	
+		
 	motor_setspeed2(900,15999,1);	
 	if(head->detect==0)
 	{
@@ -308,7 +312,11 @@ void normal(void)
 // 注：每隔一段时间会执行这个函数，间隔时间在period.h中
 void warning(void)
 {
-	motor_stop1();
+	if(reverse_flag>=1)
+	{motor_setspeed1(500,19999,0);}
+	else if(reverse_flag==0)
+	{motor_stop1();}
+	
 	if(det==0)											//正在检测满载
 	{
 		motor_stop2();
@@ -332,6 +340,7 @@ void warning(void)
 		{i--;}
 		HAL_TIM_Base_Start_IT(&htim9);	
 	motor_setspeed2(900,25999,1);	
+		
 	if(head->detect==0)
 	{
 		

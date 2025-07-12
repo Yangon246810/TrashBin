@@ -48,3 +48,4 @@ lajitong\task.o: ..\hardware\period.h
 lajitong\task.o: ..\hardware\delay.h
 lajitong\task.o: ..\hardware\fulldetect.h
 lajitong\task.o: ..\hardware\task.h
+lajitong\task.o: ..\hardware\color.h
