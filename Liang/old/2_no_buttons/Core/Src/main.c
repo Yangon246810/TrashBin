@@ -166,10 +166,10 @@ int main(void)
 //		HAL_UART_Transmit(&huart2, (uint8_t*)&now_mode,1, HAL_MAX_DELAY);
 //		HAL_Delay(1000);
 //	}
-//	while(HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_11)==RESET)
-//	{
-//		
-//	}
+	while(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==RESET)
+	{
+		
+	}
 	motor_setspeed1(500,19999,0);
 	motor_setspeed2(500,39999,1);
 	motor_setspeed3(500);

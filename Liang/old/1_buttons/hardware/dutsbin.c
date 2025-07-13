@@ -253,7 +253,7 @@ void normal(void)
 {
 	
 	if(reverse_flag>=1)
-	{motor_setspeed1(500,19999,0);}
+	{motor_setspeed1(500,19999,1);}
 	else if(reverse_flag==0)
 	{motor_stop1();}
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"normal",sizeof("normal"), HAL_MAX_DELAY);
@@ -281,7 +281,7 @@ void normal(void)
 void warning(void)
 {
 	if(reverse_flag>=1)
-	{motor_setspeed1(500,19999,0);}
+	{motor_setspeed1(500,19999,1);}
 	else if(reverse_flag==0)
 	{motor_stop1();}
 	

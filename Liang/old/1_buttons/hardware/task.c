@@ -215,7 +215,7 @@ void task_oled(void)
 void task_vision(void)
 {
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"vision",1, HAL_MAX_DELAY);	
-	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)// 关机信号
+	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET&&second>6)// 关机信号
 	{
 		
 //		 HAL_UART_Transmit(&huart1, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
@@ -230,11 +230,11 @@ void task_vision(void)
 	{
 		
 		 
-		 full=1;//这句代码是按下这个按键，就压缩了
+//		 full=1;//这句代码是按下这个按键，就压缩了
 //---------------------------------------------------------------		这三行是按下这个按键，开启满载检测功能
-//		motor_setangle_relatively(now,Recyclable);
-//		now=Recyclable;
-//			now_mode=3;
+		motor_setangle_relatively(now,Recyclable);
+		now=Recyclable;
+		now_mode=3;
 //---------------------------------------------------------------				
 	}	
 }

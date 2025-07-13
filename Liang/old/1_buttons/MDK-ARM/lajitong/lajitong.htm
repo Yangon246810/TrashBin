@@ -3,7 +3,7 @@
 <title>Static Call Graph - [lajitong\lajitong.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image lajitong\lajitong.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Sat Jul 12 14:03:02 2025
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Sun Jul 13 15:41:11 2025
 <BR><P>
 <H3>Maximum Stack Usage =        176 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -707,8 +707,9 @@ Global Symbols
 <LI><a href="#[c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_GPIO_Init
 </UL>
 
-<P><STRONG><a name="[f3]"></a>HAL_GPIO_ReadPin</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, stm32f4xx_hal_gpio.o(i.HAL_GPIO_ReadPin))
-<BR><BR>[Called By]<UL><LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_vision
+<P><STRONG><a name="[e7]"></a>HAL_GPIO_ReadPin</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, stm32f4xx_hal_gpio.o(i.HAL_GPIO_ReadPin))
+<BR><BR>[Called By]<UL><LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
+<LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_vision
 </UL>
 
 <P><STRONG><a name="[c3]"></a>HAL_GPIO_WritePin</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, stm32f4xx_hal_gpio.o(i.HAL_GPIO_WritePin))
@@ -861,14 +862,14 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[8f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Init
 </UL>
 
-<P><STRONG><a name="[e8]"></a>HAL_TIM_Base_Start_IT</STRONG> (Thumb, 88 bytes, Stack size 0 bytes, stm32f4xx_hal_tim.o(i.HAL_TIM_Base_Start_IT))
+<P><STRONG><a name="[e9]"></a>HAL_TIM_Base_Start_IT</STRONG> (Thumb, 88 bytes, Stack size 0 bytes, stm32f4xx_hal_tim.o(i.HAL_TIM_Base_Start_IT))
 <BR><BR>[Called By]<UL><LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
-<LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
 
-<P><STRONG><a name="[ed]"></a>HAL_TIM_Base_Stop_IT</STRONG> (Thumb, 48 bytes, Stack size 0 bytes, stm32f4xx_hal_tim.o(i.HAL_TIM_Base_Stop_IT))
-<BR><BR>[Called By]<UL><LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<P><STRONG><a name="[ee]"></a>HAL_TIM_Base_Stop_IT</STRONG> (Thumb, 48 bytes, Stack size 0 bytes, stm32f4xx_hal_tim.o(i.HAL_TIM_Base_Stop_IT))
+<BR><BR>[Called By]<UL><LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
 
@@ -983,8 +984,8 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[9b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TIM_CCxChannelCmd
 </UL>
-<BR>[Called By]<UL><LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop2
-<LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
+<BR>[Called By]<UL><LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop2
+<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
 </UL>
 
 <P><STRONG><a name="[9f]"></a>HAL_TIM_PeriodElapsedCallback</STRONG> (Thumb, 96 bytes, Stack size 24 bytes, task.o(i.HAL_TIM_PeriodElapsedCallback))
@@ -1102,9 +1103,9 @@ Global Symbols
 <LI><a href="#[b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MemManage_Handler
 <LI><a href="#[a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HardFault_Handler
 <LI><a href="#[c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;BusFault_Handler
-<LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_enable
-<LI><a href="#[ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wait_motor_arrive
-<LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_enable
+<LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wait_motor_arrive
+<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 <LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;buttom_motor_set_angle
 <LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Vofa_data
 <LI><a href="#[54]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_uart
@@ -1291,7 +1292,7 @@ Global Symbols
 </UL>
 <P><STRONG><a name="[e3]"></a>Servo_SetAngle1</STRONG> (Thumb, 36 bytes, Stack size 0 bytes, servo.o(i.Servo_SetAngle1))
 <BR><BR>[Called By]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close_the_door
-<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;open_the_door
+<LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;open_the_door
 </UL>
 
 <P><STRONG><a name="[cf]"></a>StandBy</STRONG> (Thumb, 34 bytes, Stack size 8 bytes, dutsbin.o(i.StandBy))
@@ -1308,8 +1309,8 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed2
 </UL>
-<BR>[Called By]<UL><LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<BR>[Called By]<UL><LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
 </UL>
 
 <P><STRONG><a name="[11]"></a>SysTick_Handler</STRONG> (Thumb, 4 bytes, Stack size 0 bytes, stm32f4xx_it.o(i.SysTick_Handler))
@@ -1385,7 +1386,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[a6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_ConfigChannel
 </UL>
 
-<P><STRONG><a name="[e9]"></a>TaskProcess</STRONG> (Thumb, 46 bytes, Stack size 24 bytes, control.o(i.TaskProcess))
+<P><STRONG><a name="[ea]"></a>TaskProcess</STRONG> (Thumb, 46 bytes, Stack size 24 bytes, control.o(i.TaskProcess))
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = TaskProcess
 </UL>
 <BR>[Called By]<UL><LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
@@ -1515,15 +1516,15 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[33]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USART1_IRQHandler
 </UL>
 
-<P><STRONG><a name="[66]"></a>main</STRONG> (Thumb, 246 bytes, Stack size 0 bytes, main.o(i.main))
+<P><STRONG><a name="[66]"></a>main</STRONG> (Thumb, 262 bytes, Stack size 0 bytes, main.o(i.main))
 <BR><BR>[Stack]<UL><LI>Max Depth = 176<LI>Call Chain = main &rArr; SystemClock_Config &rArr; HAL_RCC_ClockConfig &rArr; HAL_RCC_GetSysClockFreq &rArr; __aeabi_uldivmod
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed2
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed1
-<LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_enable
+<LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_enable
 <LI><a href="#[e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;data_init
 <LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;close_the_door
-<LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TaskProcess
+<LI><a href="#[ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TaskProcess
 <LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_USART6_UART_Init
 <LI><a href="#[cd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_USART2_UART_Init
 <LI><a href="#[cc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_USART1_UART_Init
@@ -1539,14 +1540,15 @@ Global Symbols
 <LI><a href="#[e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Init
 <LI><a href="#[bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Receive_DMA
 <LI><a href="#[ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_Start
-<LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start_IT
+<LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start_IT
 <LI><a href="#[84]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Init
+<LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_ReadPin
 <LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SystemClock_Config
 </UL>
 <BR>[Called By]<UL><LI><a href="#[65]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_entry_main
 </UL>
 
-<P><STRONG><a name="[e7]"></a>motor_enable</STRONG> (Thumb, 36 bytes, Stack size 16 bytes, motor.o(i.motor_enable))
+<P><STRONG><a name="[e8]"></a>motor_enable</STRONG> (Thumb, 36 bytes, Stack size 16 bytes, motor.o(i.motor_enable))
 <BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = motor_enable &rArr; motor_setangle &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle
@@ -1559,24 +1561,25 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = motor_setangle &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
-<LI><a href="#[ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_cdcmpeq
+<LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_cdcmpeq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[33]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USART1_IRQHandler
-<LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_enable
+<LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_enable
 <LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_vision
 </UL>
 
-<P><STRONG><a name="[eb]"></a>motor_setangle_relatively</STRONG> (Thumb, 194 bytes, Stack size 40 bytes, motor.o(i.motor_setangle_relatively))
+<P><STRONG><a name="[ec]"></a>motor_setangle_relatively</STRONG> (Thumb, 194 bytes, Stack size 40 bytes, motor.o(i.motor_setangle_relatively))
 <BR><BR>[Stack]<UL><LI>Max Depth = 128<LI>Call Chain = motor_setangle_relatively &rArr; wait_motor_arrive &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
-<LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start_IT
-<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Stop_IT
-<LI><a href="#[ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wait_motor_arrive
-<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop2
+<LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start_IT
+<LI><a href="#[ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Stop_IT
+<LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wait_motor_arrive
+<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop2
 </UL>
-<BR>[Called By]<UL><LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<BR>[Called By]<UL><LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_vision
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
 
@@ -1587,8 +1590,8 @@ Global Symbols
 <LI><a href="#[ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_Start
 </UL>
 <BR>[Called By]<UL><LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
-<LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;StandBy
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
@@ -1602,49 +1605,49 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;dequeue
 <LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 <LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Start
-<LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;StandBy
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
 
-<P><STRONG><a name="[ef]"></a>motor_stop1</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, motor.o(i.motor_stop1))
+<P><STRONG><a name="[f0]"></a>motor_stop1</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, motor.o(i.motor_stop1))
 <BR><BR>[Stack]<UL><LI>Max Depth = 20<LI>Call Chain = motor_stop1 &rArr; HAL_TIM_PWM_Stop &rArr; TIM_CCxChannelCmd
 </UL>
 <BR>[Calls]<UL><LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_Stop
 </UL>
-<BR>[Called By]<UL><LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<BR>[Called By]<UL><LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
 
-<P><STRONG><a name="[ec]"></a>motor_stop2</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, motor.o(i.motor_stop2))
+<P><STRONG><a name="[ed]"></a>motor_stop2</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, motor.o(i.motor_stop2))
 <BR><BR>[Stack]<UL><LI>Max Depth = 20<LI>Call Chain = motor_stop2 &rArr; HAL_TIM_PWM_Stop &rArr; TIM_CCxChannelCmd
 </UL>
 <BR>[Calls]<UL><LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_Stop
 </UL>
-<BR>[Called By]<UL><LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<BR>[Called By]<UL><LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 <LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_oled
 </UL>
 
-<P><STRONG><a name="[f0]"></a>normal</STRONG> (Thumb, 218 bytes, Stack size 32 bytes, dutsbin.o(i.normal))
+<P><STRONG><a name="[f1]"></a>normal</STRONG> (Thumb, 218 bytes, Stack size 32 bytes, dutsbin.o(i.normal))
 <BR><BR>[Stack]<UL><LI>Max Depth = 160<LI>Call Chain = normal &rArr; motor_setangle_relatively &rArr; wait_motor_arrive &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed2
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed1
 <LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Start
-<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;open_the_door
-<LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
-<LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;open_the_door
+<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
+<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 </UL>
 <BR>[Called By]<UL><LI><a href="#[52]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_run
 </UL>
 
-<P><STRONG><a name="[f1]"></a>open_the_door</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, servo.o(i.open_the_door))
+<P><STRONG><a name="[f2]"></a>open_the_door</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, servo.o(i.open_the_door))
 <BR><BR>[Calls]<UL><LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Servo_SetAngle1
 </UL>
-<BR>[Called By]<UL><LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<BR>[Called By]<UL><LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
 </UL>
 
 <P><STRONG><a name="[57]"></a>task_laser</STRONG> (Thumb, 2 bytes, Stack size 0 bytes, task.o(i.task_laser))
@@ -1657,11 +1660,11 @@ Global Symbols
 <LI><a href="#[c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
 <LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed2
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed1
-<LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start_IT
-<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Stop_IT
-<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop2
-<LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
-<LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start_IT
+<LI><a href="#[ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Stop_IT
+<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop2
+<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
+<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 <LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;buttom_motor_set_angle
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> control.o(.data)
@@ -1669,8 +1672,8 @@ Global Symbols
 <P><STRONG><a name="[52]"></a>task_run</STRONG> (Thumb, 34 bytes, Stack size 0 bytes, task.o(i.task_run))
 <BR><BR>[Stack]<UL><LI>Max Depth = 160<LI>Call Chain = task_run &rArr; normal &rArr; motor_setangle_relatively &rArr; wait_motor_arrive &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
+<BR>[Calls]<UL><LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;warning
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;normal
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;StandBy
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> control.o(.data)
@@ -1686,31 +1689,32 @@ Global Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> control.o(.data)
 </UL>
-<P><STRONG><a name="[56]"></a>task_vision</STRONG> (Thumb, 46 bytes, Stack size 8 bytes, task.o(i.task_vision))
-<BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = task_vision &rArr; motor_setangle &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
+<P><STRONG><a name="[56]"></a>task_vision</STRONG> (Thumb, 64 bytes, Stack size 16 bytes, task.o(i.task_vision))
+<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = task_vision &rArr; motor_setangle_relatively &rArr; wait_motor_arrive &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle
-<LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_ReadPin
+<LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_ReadPin
+<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> control.o(.data)
 </UL>
-<P><STRONG><a name="[ee]"></a>wait_motor_arrive</STRONG> (Thumb, 90 bytes, Stack size 24 bytes, motor.o(i.wait_motor_arrive))
+<P><STRONG><a name="[ef]"></a>wait_motor_arrive</STRONG> (Thumb, 90 bytes, Stack size 24 bytes, motor.o(i.wait_motor_arrive))
 <BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = wait_motor_arrive &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
 </UL>
-<BR>[Called By]<UL><LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<BR>[Called By]<UL><LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 </UL>
 
-<P><STRONG><a name="[f2]"></a>warning</STRONG> (Thumb, 174 bytes, Stack size 24 bytes, dutsbin.o(i.warning))
+<P><STRONG><a name="[f3]"></a>warning</STRONG> (Thumb, 174 bytes, Stack size 24 bytes, dutsbin.o(i.warning))
 <BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = warning &rArr; motor_setangle_relatively &rArr; wait_motor_arrive &rArr; HAL_UART_Transmit &rArr; UART_WaitOnFlagUntilTimeout
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed2
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setspeed1
 <LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Start
-<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;open_the_door
-<LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
-<LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
+<LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;open_the_door
+<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_stop1
+<LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle_relatively
 </UL>
 <BR>[Called By]<UL><LI><a href="#[52]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;task_run
 </UL>
@@ -1719,7 +1723,7 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_dcmpeq
 </UL>
 
-<P><STRONG><a name="[ea]"></a>__aeabi_cdcmpeq</STRONG> (Thumb, 0 bytes, Stack size 32 bytes, deqf.o(x$fpl$deqf))
+<P><STRONG><a name="[eb]"></a>__aeabi_cdcmpeq</STRONG> (Thumb, 0 bytes, Stack size 32 bytes, deqf.o(x$fpl$deqf))
 <BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = __aeabi_cdcmpeq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor_setangle

@@ -167,7 +167,7 @@ void StandBy(void)
 {
 
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"standby",sizeof("standby"), HAL_MAX_DELAY);
-		motor_setspeed1(500,19999,1);
+		motor_setspeed1(500,19999,0);
 		motor_setspeed2(500,39999,0);
 //		motor_stop2();
 			
@@ -211,7 +211,7 @@ int first=0;
 int a=0;
 void Full_Detect(void)
 {
-	motor_setspeed1(500,19999,1);
+	motor_setspeed1(500,19999,0);
 	motor_setspeed2(500,39999,0);
 	if(a<65)
 	{a++;}
@@ -261,7 +261,7 @@ void Full_Detect(void)
 void normal(void)
 {
 	if(reverse_flag>=1)
-	{motor_setspeed1(500,19999,0);}
+	{motor_setspeed1(500,19999,1);}
 	else if(reverse_flag==0)
 	{motor_stop1();}
 	if(det==0)											//正在检测满载
@@ -292,7 +292,7 @@ void normal(void)
 		HAL_TIM_Base_Start_IT(&htim9);	
 		
 	motor_setspeed2(900,15999,1);	
-	if(head->detect==0)
+	if(head->detect==0)																				// 没有分类的垃圾
 	{
 		
 		switch (head->type)
@@ -313,7 +313,7 @@ void normal(void)
 void warning(void)
 {
 	if(reverse_flag>=1)
-	{motor_setspeed1(500,19999,0);}
+	{motor_setspeed1(500,19999,1);}
 	else if(reverse_flag==0)
 	{motor_stop1();}
 	

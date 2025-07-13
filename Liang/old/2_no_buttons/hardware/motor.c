@@ -160,6 +160,7 @@ void motor_setangle_relatively(int now,int next)
 	
 }
 
+// 满载模式检测垃圾桶移动位置
 void buttom_motor_set_angle(int angletype)
 {
 	if(angletype==1)

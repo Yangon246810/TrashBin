@@ -231,7 +231,7 @@ void task_oled(void)
 void task_vision(void)
 {
 		
-	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)// 关机信号
+	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET&&second>6)// 复位信号
 	{
 		
 //		 HAL_UART_Transmit(&huart1, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);

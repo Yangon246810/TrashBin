@@ -21,7 +21,7 @@ void Servo_SetAngle2(float Angle)
 void close_the_door(void)
 {
 	
-	Servo_SetAngle1(73);
+	Servo_SetAngle1(75);
 	
 }
 
