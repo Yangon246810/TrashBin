@@ -37,18 +37,18 @@ I (../Core/Inc/dma.h)(0x686FDE14)
 I (../Core/Inc/tim.h)(0x6871F14C)
 I (../Core/Inc/usart.h)(0x686FDE14)
 I (../Core/Inc/gpio.h)(0x686FDE14)
-I (../hardware/task.h)(0x6871ED26)
+I (../hardware/task.h)(0x687377E2)
 I (../hardware/oled.h)(0x686FDE15)
 I (../hardware/sound.h)(0x686FDE15)
 I (../hardware/low_fliter.h)(0x686FDE15)
 I (../hardware/control.h)(0x686FDE15)
-I (../hardware/dutsbin.h)(0x686FDE15)
+I (../hardware/dutsbin.h)(0x68737585)
 I (D:\C51\ARM\ARMCC\include\stdbool.h)(0x588B8344)
-I (../hardware/motor.h)(0x686FDE15)
+I (../hardware/motor.h)(0x687364A6)
 I (../hardware/laser.h)(0x686FDE15)
 I (../hardware/delay.h)(0x686FDE15)
 I (../hardware/period.h)(0x686FDE15)
-I (../hardware/init.h)(0x6871E497)
+I (../hardware/init.h)(0x687366E8)
 I (../hardware/servo.h)(0x686FDE15)
 I (../hardware/color.h)(0x686FDE15)
 F (../Core/Src/gpio.c)(0x686FDE14)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\gpio.o --omf_browse lajitong\gpio.crf --depend lajitong\gpio.d)
@@ -220,10 +220,10 @@ I (../Core/Inc/usart.h)(0x686FDE14)
 I (../hardware/sound.h)(0x686FDE15)
 I (../hardware/low_fliter.h)(0x686FDE15)
 I (../hardware/oled.h)(0x686FDE15)
-I (../hardware/dutsbin.h)(0x686FDE15)
+I (../hardware/dutsbin.h)(0x68737585)
 I (D:\C51\ARM\ARMCC\include\stdbool.h)(0x588B8344)
-I (../hardware/task.h)(0x6871ED26)
-I (../hardware/motor.h)(0x686FDE15)
+I (../hardware/task.h)(0x687377E2)
+I (../hardware/motor.h)(0x687364A6)
 I (../hardware/servo.h)(0x686FDE15)
 F (../Core/Src/stm32f4xx_hal_msp.c)(0x686FDE14)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\stm32f4xx_hal_msp.o --omf_browse lajitong\stm32f4xx_hal_msp.crf --depend lajitong\stm32f4xx_hal_msp.d)
 I (../Core/Inc/main.h)(0x686FDE14)
@@ -784,7 +784,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
-F (..\hardware\task.c)(0x687362A2)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\task.o --omf_browse lajitong\task.crf --depend lajitong\task.d)
+F (..\hardware\task.c)(0x6873773A)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\task.o --omf_browse lajitong\task.crf --depend lajitong\task.d)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x686FDE14)
@@ -817,7 +817,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
 I (..\hardware\servo.h)(0x686FDE15)
-I (..\hardware\motor.h)(0x686FDE15)
+I (..\hardware\motor.h)(0x687364A6)
 I (..\hardware\oled.h)(0x686FDE15)
 I (..\hardware\sound.h)(0x686FDE15)
 I (..\hardware\low_fliter.h)(0x686FDE15)
@@ -825,16 +825,16 @@ I (../Core/Inc/usart.h)(0x686FDE14)
 I (D:\C51\ARM\ARMCC\include\stdio.h)(0x588B8344)
 I (..\hardware\control.h)(0x686FDE15)
 I (../Core/Inc/tim.h)(0x6871F14C)
-I (..\hardware\dutsbin.h)(0x686FDE15)
+I (..\hardware\dutsbin.h)(0x68737585)
 I (D:\C51\ARM\ARMCC\include\stdbool.h)(0x588B8344)
 I (..\hardware\laser.h)(0x686FDE15)
-I (..\hardware\init.h)(0x6871E497)
+I (..\hardware\init.h)(0x687366E8)
 I (..\hardware\period.h)(0x686FDE15)
 I (..\hardware\delay.h)(0x686FDE15)
 I (..\hardware\fulldetect.h)(0x686FDE15)
-I (..\hardware\task.h)(0x6871ED26)
+I (..\hardware\task.h)(0x687377E2)
 I (..\hardware\color.h)(0x686FDE15)
-F (..\hardware\task.h)(0x6871ED26)()
+F (..\hardware\task.h)(0x687377E2)()
 F (..\hardware\servo.c)(0x68734ADC)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\servo.o --omf_browse lajitong\servo.crf --depend lajitong\servo.d)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
@@ -909,7 +909,7 @@ I (../Core/Inc/usart.h)(0x686FDE14)
 I (..\hardware\control.h)(0x686FDE15)
 I (..\hardware\low_fliter.h)(0x686FDE15)
 F (..\hardware\sound.h)(0x686FDE15)()
-F (..\hardware\motor.c)(0x6871FA94)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\motor.o --omf_browse lajitong\motor.crf --depend lajitong\motor.d)
+F (..\hardware\motor.c)(0x687379E8)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\motor.o --omf_browse lajitong\motor.crf --depend lajitong\motor.d)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x686FDE14)
@@ -943,8 +943,15 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
 I (../Core/Inc/tim.h)(0x6871F14C)
 I (../Core/Inc/usart.h)(0x686FDE14)
-I (..\hardware\task.h)(0x6871ED26)
-F (..\hardware\motor.h)(0x686FDE15)()
+I (..\hardware\task.h)(0x687377E2)
+I (..\hardware\laser.h)(0x686FDE15)
+I (..\hardware\fulldetect.h)(0x686FDE15)
+I (..\hardware\motor.h)(0x687364A6)
+I (..\hardware\control.h)(0x686FDE15)
+I (..\hardware\dutsbin.h)(0x68737585)
+I (D:\C51\ARM\ARMCC\include\stdbool.h)(0x588B8344)
+I (..\hardware\init.h)(0x687366E8)
+F (..\hardware\motor.h)(0x687364A6)()
 F (..\hardware\OLED.c)(0x686FDE15)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\oled.o --omf_browse lajitong\oled.crf --depend lajitong\oled.d)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
@@ -1017,14 +1024,14 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
 I (../Core/Inc/tim.h)(0x6871F14C)
 I (..\hardware\control.h)(0x686FDE15)
 I (../Core/Inc/usart.h)(0x686FDE14)
-I (..\hardware\task.h)(0x6871ED26)
+I (..\hardware\task.h)(0x687377E2)
 I (..\hardware\period.h)(0x686FDE15)
 I (D:\C51\ARM\ARMCC\include\string.h)(0x588B8344)
 F (..\hardware\control.h)(0x686FDE15)()
 F (..\hardware\low_fliter.c)(0x686FDE15)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\low_fliter.o --omf_browse lajitong\low_fliter.crf --depend lajitong\low_fliter.d)
 I (..\hardware\low_fliter.h)(0x686FDE15)
 F (..\hardware\low_fliter.h)(0x686FDE15)()
-F (..\hardware\dutsbin.c)(0x68735E9C)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\dutsbin.o --omf_browse lajitong\dutsbin.crf --depend lajitong\dutsbin.d)
+F (..\hardware\dutsbin.c)(0x68737585)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\dutsbin.o --omf_browse lajitong\dutsbin.crf --depend lajitong\dutsbin.d)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
 I (../Core/Inc/stm32f4xx_hal_conf.h)(0x686FDE14)
@@ -1056,13 +1063,13 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
-I (..\hardware\motor.h)(0x686FDE15)
+I (..\hardware\motor.h)(0x687364A6)
 I (../Core/Inc/usart.h)(0x686FDE14)
-I (..\hardware\dutsbin.h)(0x686FDE15)
+I (..\hardware\dutsbin.h)(0x68737585)
 I (D:\C51\ARM\ARMCC\include\stdbool.h)(0x588B8344)
 I (..\hardware\delay.h)(0x686FDE15)
 I (../Core/Inc/tim.h)(0x6871F14C)
-I (..\hardware\task.h)(0x6871ED26)
+I (..\hardware\task.h)(0x687377E2)
 I (..\hardware\laser.h)(0x686FDE15)
 I (..\hardware\sound.h)(0x686FDE15)
 I (..\hardware\low_fliter.h)(0x686FDE15)
@@ -1071,7 +1078,7 @@ I (D:\C51\ARM\ARMCC\include\stdlib.h)(0x588B8344)
 I (..\hardware\fulldetect.h)(0x686FDE15)
 I (..\hardware\control.h)(0x686FDE15)
 I (..\hardware\servo.h)(0x686FDE15)
-F (..\hardware\dutsbin.h)(0x686FDE15)()
+F (..\hardware\dutsbin.h)(0x68737585)()
 F (..\hardware\laser.c)(0x686FDE15)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\laser.o --omf_browse lajitong\laser.crf --depend lajitong\laser.d)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
@@ -1121,7 +1128,7 @@ I (../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc/vl53l0x_i2c_platform.h)(0x686FD
 I (D:\C51\ARM\ARMCC\include\stdarg.h)(0x588B8344)
 I (../Core/Inc/usart.h)(0x686FDE14)
 I (..\hardware\delay.h)(0x686FDE15)
-I (..\hardware\task.h)(0x6871ED26)
+I (..\hardware\task.h)(0x687377E2)
 F (..\hardware\laser.h)(0x686FDE15)()
 F (..\hardware\init.c)(0x686FDE15)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\init.o --omf_browse lajitong\init.crf --depend lajitong\init.d)
 I (../Core/Inc/main.h)(0x686FDE14)
@@ -1155,9 +1162,9 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
-I (..\hardware\init.h)(0x6871E497)
-F (..\hardware\init.h)(0x6871E497)()
-F (..\hardware\fulldetect.c)(0x686FDE15)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\fulldetect.o --omf_browse lajitong\fulldetect.crf --depend lajitong\fulldetect.d)
+I (..\hardware\init.h)(0x687366E8)
+F (..\hardware\init.h)(0x687366E8)()
+F (..\hardware\fulldetect.c)(0x687365AA)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\fulldetect.o --omf_browse lajitong\fulldetect.crf --depend lajitong\fulldetect.d)
 I (..\hardware\fulldetect.h)(0x686FDE15)
 I (../Core/Inc/main.h)(0x686FDE14)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x671E4105)
@@ -1191,10 +1198,10 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x671E4105)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x671E4105)
 I (..\hardware\laser.h)(0x686FDE15)
-I (..\hardware\motor.h)(0x686FDE15)
-I (..\hardware\task.h)(0x6871ED26)
+I (..\hardware\motor.h)(0x687364A6)
+I (..\hardware\task.h)(0x687377E2)
 I (../Core/Inc/usart.h)(0x686FDE14)
-I (..\hardware\dutsbin.h)(0x686FDE15)
+I (..\hardware\dutsbin.h)(0x68737585)
 I (D:\C51\ARM\ARMCC\include\stdbool.h)(0x588B8344)
 F (..\hardware\fulldetect.h)(0x686FDE15)()
 F (..\hardware\color.c)(0x6871F276)(--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../hardware -I ../ATK_MS53L0M -I ../SYSTEM -I ../SYSTEM/sys -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/core/src -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/inc -I ../ATK_MS53L0M/VL53L0X_1.0.4/Api/platform/src -I ../SYSTEM/delay-I.\RTE\_lajitong-ID:\C51\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include-ID:\C51\ARM\PACK\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="541" -DSTM32F401xC -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F401xC-o lajitong\color.o --omf_browse lajitong\color.crf --depend lajitong\color.d)

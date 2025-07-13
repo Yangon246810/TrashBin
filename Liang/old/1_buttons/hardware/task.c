@@ -92,7 +92,7 @@ void task_run(void)																										// ´®¿Ú1ÊÕµ½ĞÅºÅÖ»ÊÇ½«ĞÅºÅÈë¶Ó£¬¶Ô½
 		case 0:StandBy();;break;
 		case 1:normal();;break;
 		case 2:warning();break;
-		//case 3:Full_Detect();break;
+		case 3:Full_Detect();break;
 		default:break;
 	}
 		
@@ -134,7 +134,7 @@ void task_uart(void)
 	{HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);return;}
 	
 	
-	Vofa_data(val_red, val_green,val_blue,count_red,count_green,count_blue);
+	Vofa_data(laser_distence, val_green,val_blue,count_red,count_green,count_blue);
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -155,13 +155,21 @@ void task_oled(void)
 		{HAL_UART_Transmit(&huart1, (uint8_t *)"m",1, HAL_MAX_DELAY);
 			
 		
-		motor_setangle_relatively(now,Other);
+//		motor_setangle_relatively(now,Other);
+			while(det==0)																// Èç¹ûÕıÔÚ¼ì²âÂúÔØ£¬ËµÃ÷»¹Òª×ªÒ»´ÎÍ°µÄ±ßÔµ
+		{
+			
+			mydetect();
+		
+		}
 		buttom_motor_set_angle(2);	
 		HAL_TIM_Base_Stop_IT(&htim9);																										// µÈµ×²¿µç»ú×ª¹ıÈ¥																		
-		int i=21474847;
-		i=i*2;
-		while(i)
-		{i--;}
+//		int i=21474847;
+//		i=i*2;
+//		while(i)
+//		{i--;}
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);	
 		HAL_TIM_Base_Start_IT(&htim9);
 			
 		HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);
@@ -218,6 +226,7 @@ void task_vision(void)
 	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET&&second>6)// ¹Ø»úĞÅºÅ
 	{
 		
+		
 //		 HAL_UART_Transmit(&huart1, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
 		 motor_setangle(0);
 //		motor_setangle_relatively(now,Recyclable);
@@ -232,11 +241,28 @@ void task_vision(void)
 		 
 //		 full=1;//Õâ¾ä´úÂëÊÇ°´ÏÂÕâ¸ö°´¼ü£¬¾ÍÑ¹ËõÁË
 //---------------------------------------------------------------		ÕâÈıĞĞÊÇ°´ÏÂÕâ¸ö°´¼ü£¬¿ªÆôÂúÔØ¼ì²â¹¦ÄÜ
-		motor_setangle_relatively(now,Recyclable);
-		now=Recyclable;
-		now_mode=3;
+		if(now_mode!=3)
+		{
+			motor_setangle_relatively(now,Recyclable);
+			now=Recyclable;
+			now_mode=3;
+			first=0;
+		}
 //---------------------------------------------------------------				
 	}	
+	else																				// ºóÆÚ¿ÉÄÜÒª¼ÓÉÏ²»°´ÏÂ°´¼ü£¬»Øµ½Õı³£Ä£Ê½
+	{
+		if(now_mode==3)
+		now_mode=0;
+		while(det==0)																// Èç¹ûÕıÔÚ¼ì²âÂúÔØ£¬ËµÃ÷»¹Òª×ªÒ»´ÎÍ°µÄ±ßÔµ
+		{
+			
+			mydetect();
+		
+		}
+	
+	
+	}
 }
 
 // Õâ¸öÈÎÎñÊÇ¼¤¹âÄ£¿é¼ì²â¾àÀëµÄ
@@ -269,7 +295,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			if(reverse_flag>=1)
 			{
 				reverse_flag++;
-				if(reverse_flag>300)
+				if(reverse_flag>100)
 				{reverse_flag=0;}
 			
 			}

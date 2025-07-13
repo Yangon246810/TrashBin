@@ -12,4 +12,5 @@ void motor_setangle(double angle);
 void motor_setangle_relatively(int now,int next);
 void motor_buttom_test(void);
 void buttom_motor_set_angle(int angletype);
+uint8_t wait_motor_arrive(int time,int second);
 #endif

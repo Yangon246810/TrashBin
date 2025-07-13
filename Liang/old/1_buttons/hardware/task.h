@@ -13,6 +13,7 @@ extern int motor_wait_state;
 extern int msecond;
 extern int second;
 extern int minute;
+extern uint16_t min_laser_distence;
 void task_run(void);
 void task_sound(void);
 void task_uart(void);

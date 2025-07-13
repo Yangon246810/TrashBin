@@ -3,6 +3,11 @@
 #include "tim.h"
 #include "usart.h"
 #include "task.h"
+#include "laser.h"
+#include "fulldetect.h"
+#include "control.h"
+#include "dutsbin.h"
+#include "init.h"
 // 电机：
 // A5-----TIM2_CH1
 // A6-----TIM3_CH1
@@ -170,20 +175,59 @@ void buttom_motor_set_angle(int angletype)
 {
 	if(angletype==1)
 	{
-		uint8_t send_data[]={0x01,0xFD,0x00,0x00,0x28,0x00,0x00,0x00,0x04,0xE7,0x00,0x00,0x6B};
+		uint8_t send_data[]={0x01,0xFD,0x00,0x00,0x28,0x00,0x00,0x00,0x06,0x7D,0x00,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 	}
 	else if(angletype==2)
 	{
-		uint8_t send_data[]={0x01,0xFD,0x01,0x00,0x64,0x00,0x00,0x00,0x01,0xA1,0x00,0x00,0x6B};
+		uint8_t send_data[]={0x01,0xFD,0x00,0x00,0x64,0x00,0x00,0x00,0x01,0x3D,0x00,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 	}
 	else if(angletype==3)
 	{
-		uint8_t send_data[]={0x01,0xFD,0x01,0x00,0x32,0x00,0x00,0x00,0x00,0xC8,0x00,0x00,0x6B};
+		uint8_t send_data[]={0x01,0xFD,0x00,0x00,0x32,0x00,0x00,0x00,0x00,0x32,0x00,0x00,0x6B};
 		HAL_UART_Transmit(&huart6, send_data, sizeof(send_data), HAL_MAX_DELAY);
 	}
 	
+	HAL_TIM_Base_Stop_IT(&htim9);																						// 延时等这个垃圾掉下去,大概2s
+		
+//		int i=21474847;
+//		i=i*2;
+//		while(i)
+//		{i--;}	
+	motor_wait_state=0;
+	while(wait_motor_arrive(msecond,second)==0)
+	{
+		if(det==0)																					//正在检测满载
+		{
+			#if(USE_LASER)
+			laser_run();
+		if(laser_distence<min_laser_distence&&laser_distence!=0)
+		{min_laser_distence=laser_distence;}
+		#endif
+//				 HAL_UART_Transmit(&huart2, (uint8_t *)"detect",sizeof("detect"), HAL_MAX_DELAY);
+		Vofa_data(laser_distence, below_threshold_count,0,0,0,MAX_LASER_DISTENCE);
+		if(laser_distence<MAX_LASER_DISTENCE)														// 进入满载模式,其它所有任务停止
+		{
+				below_threshold_count++;
+				if (below_threshold_count >= SAMPLE_COUNT)									//检测距离小于正常值的次数超过一定值
+				{full=1;putter_count=0;below_threshold_count = 0;HAL_TIM_Base_Start_IT(&htim9);return;} 				  // 重置计数器
+					
+		}
+		else 
+		{below_threshold_count = 0;}  				
+		
+	}
+	else
+	{Vofa_data(300,0,0,0,0,MAX_LASER_DISTENCE);}
+		
+		
+		
+	}
+	int i=21474847;
+		while(i)
+		{i--;}	
+	HAL_TIM_Base_Start_IT(&htim9);	
 }
 
 int my_abs(int x)

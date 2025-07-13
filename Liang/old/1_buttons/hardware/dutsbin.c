@@ -21,13 +21,14 @@
 // 掉下去后，激光模块检测到没有垃圾，发送‘f’，然后停止一段时间，再出队一个垃圾，先让垃圾桶转过去，再开始运行第二层
 // 直到再次被遮挡，重复上述操作，直到存放的数组为空且激光测距为正常，退出该模式
 // 
-#define 	SAMPLE_COUNT 					25 																		// 激光模块连续采样次数	
+
 uint8_t below_threshold_count = 0;  																	// 超声波模块记录连续小于阈值的次数
 uint16_t idle_count=0;																								// 空闲任务计数，用于计算超声波检测运行的时间
 char garbage='0';									// 代表当前垃圾的字符
 uint8_t rubbishnum=0;
 rubbish_num *head = NULL;  // 链表头
 rubbish_num *now_rubbish;
+int first=0;																													// 检测满载时，某些只做一次操作的标志位
 // 入队操作，将新垃圾添加到链表尾部
 void enqueue(rubbish_num **head, int number,uint8_t type)
 {
@@ -207,46 +208,30 @@ void StandBy(void)
 	
 }
 
-int first=0;
+
 void Full_Detect(void)
 {
 	if(first==0)
 	{
-		motor_setangle(0);
-		now=Recyclable;
-		HAL_TIM_Base_Stop_IT(&htim9);
-		int i=21474847;				
-			i=i*2;				
-			while(i)				
-			{i--;}		
+//		motor_setangle(0);
+//		now=Recyclable;
+//		HAL_TIM_Base_Stop_IT(&htim9);
+////		int i=21474847;				
+////			i=i*2;				
+////			while(i)				
+////			{i--;}		
+		buttom_motor_set_angle(3);
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);
 		HAL_TIM_Base_Start_IT(&htim9);
 		first=1;
 	}
 	
-	if(a==65)
-	{	mydetect();a=1;}
-	else if(a>0&&a<65)
-	{
-		a++;
-	}
+//	if(wait_motor_arrive(msecond,second)==1)
+//	{	mydetect();}
+	mydetect();
 	
-	if(det==0)																					//正在检测满载
-	{
-//				 HAL_UART_Transmit(&huart2, (uint8_t *)"detect",sizeof("detect"), HAL_MAX_DELAY);
-		Vofa_data(laser_distence, below_threshold_count,0,0,0,MAX_LASER_DISTENCE);
-		if(laser_distence<MAX_LASER_DISTENCE)														// 进入满载模式,其它所有任务停止
-		{
-				below_threshold_count++;
-				if (below_threshold_count >= SAMPLE_COUNT)									//检测距离小于正常值的次数超过一定值
-				{full=1;putter_count=0;below_threshold_count = 0;return;} 				  // 重置计数器
-					
-		}
-		else 
-		{below_threshold_count = 0;}  				
-		
-	}
-	else
-	{Vofa_data(300,0,0,0,0,MAX_LASER_DISTENCE);}
+	
 }
 
 void normal(void)
