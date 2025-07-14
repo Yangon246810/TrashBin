@@ -166,14 +166,23 @@ int main(void)
 //		HAL_UART_Transmit(&huart2, (uint8_t*)&now_mode,1, HAL_MAX_DELAY);
 //		HAL_Delay(1000);
 //	}
+	motor_enable();
+	HAL_Delay(500);
+	set_val();
+	HAL_Delay(500);
 	while(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==RESET)					// 一键启动
 	{
-		
+		#if(USE_COLOR)
+		ReadColor();
+		if(count_red>=6)
+		{ send_stop_command();}			
+		Vofa_data(val_red, val_green,val_blue,count_red,count_green,count_blue);
+		#endif
 	}
 	motor_setspeed1(500,19999,0);// 0是正，1是反转
 	motor_setspeed2(500,39999,1);
 //	motor_setspeed3(500);
-	motor_enable();
+	
 	HAL_TIM_Base_Start_IT(&htim9);
   HAL_TIM_Base_Start_IT(&htim11);
 	close_the_door();

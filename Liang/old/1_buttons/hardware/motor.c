@@ -224,7 +224,7 @@ void buttom_motor_set_angle(int angletype)
 		
 		
 	}
-	int i=21474847;
+	int i=21474847/2;
 		while(i)
 		{i--;}	
 	HAL_TIM_Base_Start_IT(&htim9);	
@@ -272,4 +272,35 @@ uint8_t wait_motor_arrive(int time,int second)
 			
 			return 0;
 		}
+}
+
+
+// 命令功能：速度模式控制
+//命令格式：地址 + 0xF6 + 方向 + 速度 + 加速度 + 多机同步标志 + 校验字节
+//命令返回：地址 + 0xF6 + 命令状态 + 校验字节
+//命令示例：发送01 F6 01 05 DC 0A 00 6B，命令正确返回01 F6 02 6B，条件不满
+//足返回01 F6 E2 6B，错误命令返回01 00 EE 6B
+//（条件不满足情况：触发了堵转保护、电机没使能）
+//数据解析：01表示旋转方向为CCW（00表示CW），05 DC表示速度为0x05DC =
+// 1500(RPM)，0A 表示加速度档位为0x0A=10，00表示不启用多机同步（01表示启用），
+//如果需要多个电机同步开始运动，请参考“多机通讯及同步控制”章节；
+void set_val()
+{
+    uint8_t stop_cmd[] = { 0x01, 0xF6, 0x01, 0x05, 0xDC,0x0A,0x00,0x6B }; 
+    HAL_UART_Transmit(&huart6, stop_cmd, sizeof(stop_cmd), HAL_MAX_DELAY);
+}
+
+
+// 命令功能：立即停止
+//命令格式：地址 + 0xFE + 0x98 + 多机同步标志 + 校验字节
+//命令返回：地址 + 0xFE + 命令状态 + 校验字节
+//命令示例：发送01 FE 98 00 6B，正确返回01 FE 02 6B，条件不满足返回01 FE E2
+// 6B，错误命令返回01 00 EE 6B
+// 37
+//（条件不满足情况：触发了堵转保护、电机没使能）
+//数据解析：让电机立即停止转动（紧急刹车），可用于速度模式和位置模式都可以。
+void send_stop_command()
+{
+    uint8_t stop_cmd[] = { 0x01, 0xFE, 0x98, 0x00, 0x6B };  // 立即停止命令
+    HAL_UART_Transmit(&huart6, stop_cmd, sizeof(stop_cmd), HAL_MAX_DELAY);  // 发送命令
 }

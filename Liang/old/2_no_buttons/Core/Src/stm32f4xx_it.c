@@ -317,6 +317,7 @@ void USART1_IRQHandler(void)
 						case 'w':now_mode=2;
 										 det_state=0;
 										 det_cnt=0;	
+										 motor_stop1();
 											if(reverse_flag==0)reverse_flag=1;						
 										 break;																		//警告									 
 						case 'e':dequeue(&head,rubbishnum);rubbishnum--;break;																//错误,存放的上一个垃圾编号应该出队并清零
@@ -324,6 +325,7 @@ void USART1_IRQHandler(void)
 										{now_mode=1;}
 										det_state=0;
 										 det_cnt=0;
+										 motor_stop1();
                      if(reverse_flag==0)reverse_flag=1;
 										 break;																				//正常									 
 						case 'f':now_mode=0;

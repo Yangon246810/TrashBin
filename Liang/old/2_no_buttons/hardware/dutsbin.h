@@ -10,7 +10,7 @@ extern int isfinish;
 #define Hazardous  	90				//  有害垃圾
 #define Food  		 	180				//  有害垃圾
 #define Other			 	270				//  有害垃圾
-
+#define 	SAMPLE_COUNT 					25 
 //  队列结构体
 typedef struct
 {

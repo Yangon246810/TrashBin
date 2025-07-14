@@ -21,7 +21,7 @@
 // 掉下去后，激光模块检测到没有垃圾，发送‘f’，然后停止一段时间，再出队一个垃圾，先让垃圾桶转过去，再开始运行第二层
 // 直到再次被遮挡，重复上述操作，直到存放的数组为空且激光测距为正常，退出该模式
 // 
-#define 	SAMPLE_COUNT 					25 																		// 激光模块连续采样次数	
+																		// 激光模块连续采样次数	
 uint8_t below_threshold_count = 0;  																	// 超声波模块记录连续小于阈值的次数
 uint16_t idle_count=0;																								// 空闲任务计数，用于计算超声波检测运行的时间
 char garbage='0';									// 代表当前垃圾的字符
@@ -211,85 +211,45 @@ int first=0;
 int a=0;
 void Full_Detect(void)
 {
-	motor_setspeed1(500,19999,0);
-	motor_setspeed2(500,39999,0);
-	if(a<65)
-	{a++;}
-	else
+	if(first==0)
 	{
-		HAL_UART_Transmit(&huart2, (uint8_t *)"detect1",sizeof("detect1"), HAL_MAX_DELAY);
-		if(detstate==2)//表示下一步应该是转过边缘
-		{
-			det=1;															//关闭检测
-			buttom_motor_set_angle(2);					//转过边缘
-			now-=90;														//当前桶位变化
-			if(now<0)
-			now=270;
-			detstate=1;													//标志位转换
-		}
-		else if(detstate==1)									//表示下一步准备检测
-		{
-			det=0;															//开启检测
-			buttom_motor_set_angle(1);					//转过桶
-			below_threshold_count=0;						//阈值清零
-			detstate=2;													//标志位转换
-		}
-		a=0;
+//		motor_setangle(0);
+//		now=Recyclable;
+//		HAL_TIM_Base_Stop_IT(&htim9);
+////		int i=21474847;				
+////			i=i*2;				
+////			while(i)				
+////			{i--;}		
+		buttom_motor_set_angle(3);
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);
+		HAL_TIM_Base_Start_IT(&htim9);
+		first=1;
 	}
 	
-	if(det==0)																					//正在检测满载
-	{
-//				 HAL_UART_Transmit(&huart2, (uint8_t *)"detect",sizeof("detect"), HAL_MAX_DELAY);
-//		Vofa_data(laser_distence, below_threshold_count,0,0,0,MAX_LASER_DISTENCE);
-		if(laser_distence<MAX_LASER_DISTENCE)																		// 进入满载模式,其它所有任务停止
-		{
-				below_threshold_count++;
-				if (below_threshold_count >= SAMPLE_COUNT)													//检测距离小于正常值的次数超过一定值
-				{full=1;putter_count=0;below_threshold_count = 0;return;} 				  // 重置计数器
-//					
-		}
-		else 
-		{below_threshold_count = 0;}  				
-		
-	}
-	else
-	{
-//	Vofa_data(300,0,0,0,0,MAX_LASER_DISTENCE);
-	}
+//	if(wait_motor_arrive(msecond,second)==1)
+//	{	mydetect();}
+	mydetect();
 }
 
 void normal(void)
 {
-	if(reverse_flag>=1)
-	{motor_setspeed1(500,19999,1);}
-	else if(reverse_flag==0)
-	{motor_stop1();}
-	if(det==0)											//正在检测满载
+	
+	motor_stop1();
+	
+	while(det==0)																// 如果正在检测满载，说明还要转一次桶的边缘
 	{
-		motor_stop2();
-		det=1;
 		
-		HAL_TIM_Base_Stop_IT(&htim9);				//等转过桶																	
-		int i=21474847;
-		i=i*2;
-		while(i)
-		{i--;}
-		HAL_TIM_Base_Start_IT(&htim9);	
-		
-		buttom_motor_set_angle(2);					//转回边缘准备分类
-		now-=90;														//当前桶位变化
-		if(now<0)
-		now=270;
-		detstate=1;													//标志位转换
+		mydetect();
+//		if(reverse_flag>=1)
+//		{motor_setspeed1(500,19999,1);}
+//		else if(reverse_flag==0)
+//		{motor_stop1();}
+	
 	}
+	
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"normal",sizeof("normal"), HAL_MAX_DELAY);
 //	HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
-		HAL_TIM_Base_Stop_IT(&htim9);			
-		int i=21474847;
-		i=i;
-		while(i)
-		{i--;}
-		HAL_TIM_Base_Start_IT(&htim9);	
 		
 	motor_setspeed2(900,15999,1);	
 	if(head->detect==0)																				// 没有分类的垃圾
@@ -312,33 +272,17 @@ void normal(void)
 // 注：每隔一段时间会执行这个函数，间隔时间在period.h中
 void warning(void)
 {
-	if(reverse_flag>=1)
-	{motor_setspeed1(500,19999,1);}
-	else if(reverse_flag==0)
-	{motor_stop1();}
-	
-	if(det==0)											//正在检测满载
-	{
-		motor_stop2();
-		det=1;
-		HAL_TIM_Base_Stop_IT(&htim9);																					
-		int i=21474847;
-		i=i*2;
-		while(i)
-		{i--;}
-		HAL_TIM_Base_Start_IT(&htim9);	
-		buttom_motor_set_angle(2);					//转回边缘准备分类
-		now-=90;														//当前桶位变化
-		if(now<0)
-		now=270;
-		detstate=1;													//标志位转换
-	}
-		HAL_TIM_Base_Stop_IT(&htim9);			
-		int i=21474847;
-		i=i;
-		while(i)
-		{i--;}
-		HAL_TIM_Base_Start_IT(&htim9);	
+//	if(reverse_flag>=1)
+//	{motor_setspeed1(500,19999,1);}
+//	else if(reverse_flag==0)
+//	{motor_stop1();}
+	motor_stop1();
+	while(det==0)																// 如果正在检测满载，说明还要转一次桶的边缘
+		{
+			
+			mydetect();
+		
+		}
 	motor_setspeed2(900,25999,1);	
 		
 	if(head->detect==0)

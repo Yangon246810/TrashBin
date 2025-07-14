@@ -128,13 +128,13 @@ void task_sound(void)
 // 这个任务是用串口2发送参数信息
 void task_uart(void)
 {
-//	ReadColor();
+
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"task_uart",1, HAL_MAX_DELAY);
 	if(full==1)
 	{HAL_UART_Transmit(&huart2, (uint8_t *)"m",1, HAL_MAX_DELAY);return;}
 	
 	
-	Vofa_data(laser_distence, val_green,val_blue,count_red,count_green,count_blue);
+	
 // 	HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);HAL_UART_Transmit(&huart1, (uint8_t *)"s",1, HAL_MAX_DELAY);
 	
 }
@@ -228,8 +228,8 @@ void task_vision(void)
 		
 		
 //		 HAL_UART_Transmit(&huart1, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
-		 motor_setangle(0);
-//		motor_setangle_relatively(now,Recyclable);
+//		 motor_setangle(0);
+		motor_setangle_relatively(now,Recyclable);
 		now=Recyclable;
 		
 		
