@@ -464,7 +464,7 @@ void TrashBin::match()
         lock1.unlock();
         // 帧链表
         std::unique_lock<std::shared_mutex> lock2(frameListMutex);
-        for (auto to_decide_frame = frameList.begin(); to_decide_frame != frameList.end(); ++to_decide_frame)
+        for (auto to_decide_frame = frameList.begin(); to_decide_frame != frameList.end();)
         {
             if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
             {
@@ -478,6 +478,7 @@ void TrashBin::match()
             }
             else
             {
+                ++to_decide_frame;
                 // 如果没有下一有效且已分类处理的帧，卡死，1ms检查一次
                 if (std::next(processed_frame) != frameList.end())
                 {
@@ -492,9 +493,9 @@ void TrashBin::match()
                 }
                 lock2.unlock();
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                lock2.lock();
             }
         }
+        lock2.lock();
 
 #ifdef TRASHBIN_DEBUG
         auto end = std::chrono::high_resolution_clock::now();
@@ -781,6 +782,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
                     lock1.lock();
                 }
+                lock1.lock();
                 for (auto discarded_frame = frameList.rbegin(); discarded_frame != frameList.rend(); ++discarded_frame)
                 {
                     // 获得最后的已处理帧
@@ -979,11 +981,11 @@ void TrashBin::display(const std::string &DisplayVideoPath)
 void TrashBin::run()
 {
     std::thread thread_classify(std::bind(&TrashBin::classify, this, std::placeholders::_1, std::placeholders::_2),
-                                "./src/model.engine",
+                                "./src/best_run5.engine",
                                 "./src/labels.txt");
     std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, this));
     std::thread thread_match(std::bind(&TrashBin::match, this));
-    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyCH341USB0", B115200);
+    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyCH341USB1", B115200);
     std::thread thread_display(std::bind(&TrashBin::display, this, std::placeholders::_1),
                                "./src/standby.avi");
     thread_fetchImg.join();
