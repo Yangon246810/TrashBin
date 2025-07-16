@@ -57,6 +57,7 @@ cv::Mat Camera::getOneFrame()
                      CV_8UC1,
                      pstFrame->pBufAddr);
         cv::Mat ret;
+        //! 非常唐，这里虽然转rgb，但无论是ros2还是tensorrt都认为是bgr
         cv::cvtColor(temp, ret, cv::COLOR_BayerGB2RGB);
         MV_JUDGE_OK(MV_CC_FreeImageBuffer(camHandle, pstFrame));
         MV_JUDGE_OK(MV_CC_ClearImageBuffer(camHandle));

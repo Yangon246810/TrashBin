@@ -6,6 +6,8 @@
 #include <cv_bridge/cv_bridge.h>
 #include <opencv2/freetype.hpp>
 
+// TODO: UI没写完，发给display的部分没有写，没有更新发送信息里的depth信息
+//! 注意命名空间，貌似没有斜杠开头也能跑得过
 ProcessNode::ProcessNode() : Node("process_node")
 {
     this->declare_parameter<float>("grab_offset_x", 0.0);
@@ -20,9 +22,10 @@ ProcessNode::ProcessNode() : Node("process_node")
     cv::ellipse(init, center_pt, cv::Size(max_r, max_r), 0, 0, 360, cv::Scalar(255), -1);
     cv::ellipse(init, center_pt, cv::Size(min_r, min_r), 0, 0, 360, cv::Scalar(0), -1);
 
-    traditionalClient = this->create_client<interface::srv::ClassifyFixed>("traditional_service");
-    NNClient = this->create_client<interface::srv::ClassifyNormal>("nn_service");
-    sendClient = this->create_client<interface::srv::Send>("send_data");
+    displayClient = this->create_client<interface::srv::Display>("/trashbin/display/update_trash_list");
+    traditionalClient = this->create_client<interface::srv::ClassifyFixed>("/trashbin/classify/traditional_service");
+    NNClient = this->create_client<interface::srv::ClassifyNormal>("/trashbin/classify/nn_service");
+    sendClient = this->create_client<interface::srv::Send>("/trashbin/message/send_data");
     rgbdSubscriber = this->create_subscription<realsense2_camera_msgs::msg::RGBD>(
         "rgbd", 10, [this](const realsense2_camera_msgs::msg::RGBD::SharedPtr msg)
         {
@@ -56,8 +59,7 @@ Type ProcessNode::strType2charType(std::string type)
              type == "glass" ||
              type == "plastic_bag" ||
              type == "paperbark" ||
-             type == "paper" ||
-             type == "unknown")
+             type == "paper")
     {
         return Type::TYPE_RECYCLABLE;
     }
@@ -74,6 +76,9 @@ Type ProcessNode::strType2charType(std::string type)
              type == "tissue")
     {
         return Type::TYPE_OTHER;
+    }
+    else{
+        return Type::TYPE_UNKNOWN;
     }
 }
 
@@ -242,7 +247,7 @@ bool ProcessNode::hasTrash()
 {
     auto request = std::make_shared<interface::srv::ClassifyFixed::Request>();
     std::shared_lock<std::mutex> rgbd_lock(rgbd_mutex, std::defer_lock);
-    while (!received_rgb || !received_depth)
+    while (!received_rgb && !received_depth)
     {
         rgbd_lock.unlock();
         std::this_thread::sleep_for(std::chrono::milliseconds(50));

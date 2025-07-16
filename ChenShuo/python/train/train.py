@@ -62,9 +62,9 @@ from onnxsim import simplify
 
 # 导出
 
-# # 将模型导出为 ONNX 格式
-# model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/runs6/train/exp/weights/best.pt')
-# path = model.export(format="onnx")  # 返回导出模型的路径
+# 将模型导出为 ONNX 格式
+model = YOLO('/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/train/best.pt')
+path = model.export(format="onnx")  # 返回导出模型的路径
 
 # # 剪枝
 
@@ -72,3 +72,5 @@ from onnxsim import simplify
 # model_simp, check = simplify(model)
 # assert check, "Simplified ONNX model could not be validated"
 # onnx.save(model_simp, "simplified.onnx")
+
+# ovc best.onnx --output_model openvino_model/best.xml --compress_to_fp16

@@ -1,3 +1,4 @@
+#include "interface/srv/display.hpp"
 #include "interface/srv/classify_fixed.hpp"
 #include "interface/srv/classify_normal.hpp"
 #include "interface/srv/send.hpp"
@@ -26,6 +27,7 @@ public:
     };
 
 private:
+    rclcpp::Client<interface::srv::Display>::SharedPtr displayClient;
     rclcpp::Client<interface::srv::ClassifyNormal>::SharedPtr NNClient;
     rclcpp::Client<interface::srv::ClassifyFixed>::SharedPtr traditionalClient;
     rclcpp::Client<interface::srv::Send>::SharedPtr sendClient;
