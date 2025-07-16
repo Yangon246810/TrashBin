@@ -5,18 +5,18 @@
 #include <cstring>
 #include <chrono>
 
-extern char ERROR = 'e';
-extern char WARNING = 'w';
-extern char FINISH = 'f';
-extern char FULLYLOADED = 'm';
-extern char UNLOADED = 'u';
-extern char STOP = 's';
-extern char SINGLE = 'q';
-extern char READY = 'r';
-extern char HARMFUL = 'H';
-extern char KITCHEN = 'K';
-extern char OTHER = 'O';
-extern char RECYCLABLE = 'R';
+#define ERROR "e"
+#define WARNING "w"
+#define FINISH "f"
+#define FULLYLOADED "m"
+#define UNLOADED "u"
+#define STOP "s"
+#define SINGLE "q"
+#define READY "r"
+#define HARMFUL "H"
+#define KITCHEN "K"
+#define OTHER "O"
+#define RECYCLABLE "R"
 
 class Serial
 {

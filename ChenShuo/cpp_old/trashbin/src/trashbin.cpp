@@ -523,8 +523,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
-    char send_data = READY;
-    serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
+    serial.blockSendStr(READY, 1, std::chrono::milliseconds(1000));
     isRun.store(true, std::memory_order_release);
     while (isRun.load(std::memory_order_acquire))
     {
@@ -557,8 +556,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         if (mode.load(std::memory_order_acquire) == 2 && lastMode.load(std::memory_order_acquire) != 2)
         {
             SERIAL_INFO("发送：多垃圾");
-            char send_data = WARNING;
-            bool ret = serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
+            bool ret = serial.blockSendStr(WARNING, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("多垃圾回传成功！");
@@ -572,8 +570,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         else if (mode.load(std::memory_order_acquire) == 1 && lastMode.load(std::memory_order_acquire) != 1)
         {
             SERIAL_INFO("发送：单垃圾");
-            char send_data = SINGLE;
-            bool ret = serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
+            bool ret = serial.blockSendStr(SINGLE, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("单垃圾回传成功！");
@@ -587,8 +584,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
         else if (mode.load(std::memory_order_acquire) == 0 && lastMode.load(std::memory_order_acquire) != 0)
         {
             SERIAL_INFO("发送：返回初始状态");
-            char send_data = FINISH;
-            bool ret = serial.blockSendStr(&send_data, 1, std::chrono::milliseconds(1000));
+            bool ret = serial.blockSendStr(FINISH, 1, std::chrono::milliseconds(1000));
             if (ret)
             {
                 SERIAL_INFO("初始状态回传成功！");
@@ -664,8 +660,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 10:
                     serial.sendData(&OTHER, 1);
 #ifdef FEEDBACK
-                    wh
-                    ile (!serial.receiveData(ret, 1))
+                    while (!serial.receiveData(ret, 1))
                     {
                         SERIAL_ERROR("没有收到回传");
                         std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -967,7 +962,7 @@ void TrashBin::display(const std::string &DisplayVideoPath)
             cv::waitKey(10);
             // std::this_thread::sleep_for(std::chrono::milliseconds(10));
 #ifdef SHOW_DETAILS
-            trashList.show();
+            show();
 #endif
             displaying_frame->isDisplayed;
 #ifdef TRASHBIN_DEBUG
