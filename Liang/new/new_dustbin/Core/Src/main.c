@@ -118,13 +118,13 @@ int main(void)
 	HAL_UART_Receive_DMA(&huart1,usart1_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 	
-	HAL_UART_Receive_DMA(&huart2,usart2_buffer,256);
+	HAL_UART_Receive_DMA(&huart2,usart2_buffer,32);
 	__HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
 	
 	HAL_UART_Receive_DMA(&huart6,usart6_buffer,256);
 	__HAL_UART_ENABLE_IT(&huart6, UART_IT_IDLE);
 	
-	HAL_UART_Receive_DMA(&huart3,usart3_buffer,256);
+	HAL_UART_Receive_DMA(&huart3,usart3_buffer,32);
 	__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
 	
 	HAL_UART_Receive_DMA(&huart5,usart5_buffer,256);

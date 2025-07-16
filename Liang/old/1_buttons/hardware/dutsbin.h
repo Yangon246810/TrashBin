@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 extern int isfinish;
+#define 	SAMPLE_COUNT 					25 																		// 激光模块连续采样次数	
 #define MAX_SIZE 		100  			//  队列的最大容量
 
 #define Recyclable 	0				//  可回收垃圾
@@ -33,6 +34,8 @@ extern rubbish_num *head;
 extern uint8_t rubbishnum;
 extern char garbage;
 extern uint16_t idle_count;
+extern uint8_t below_threshold_count;
+extern int first;
 extern uint8_t below_threshold_count;
 void enqueue(rubbish_num **head, int number,uint8_t type);
 void dequeue(rubbish_num **head, int number);

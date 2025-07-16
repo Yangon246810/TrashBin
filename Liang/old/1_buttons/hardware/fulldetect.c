@@ -5,7 +5,7 @@ int det=1;
 int detstate=3;
 void mydetect(void)
 {
-	
+	motor_wait_state=0;
 	if(detstate==3)
 	{
 //		buttom_motor_set_angle(detstate);//电机往回转到垃圾桶边缘

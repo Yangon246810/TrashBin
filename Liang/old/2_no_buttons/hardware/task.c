@@ -15,6 +15,7 @@
 #include "period.h"
 #include "delay.h"
 #include "fulldetect.h"
+#include "color.h"
 // 引脚选择
 // 超声波：
 // A0-----TIM5_CH1,echo
@@ -71,6 +72,11 @@ int putter_count=0;																										// 用来计算推杆的运行时间的
 int issend=0;
 int det_cnt=0;																												// 退出垃圾分类模式，进入检测满载模式计数值
 int det_state=0;
+int reverse_flag=0;																										//反转标志位
+int msecond=0;
+int second=0;
+int minute=0;
+int motor_wait_state=0;
 // 空闲状态下正常跑的任务
 void task_run(void)																										// 串口1收到信号只是将信号入队，对接受数组清空则在这个任务中完成
 {
@@ -149,29 +155,21 @@ void task_oled(void)
 		
 		if(putter_count==1)
 		{HAL_UART_Transmit(&huart1, (uint8_t *)"m",1, HAL_MAX_DELAY);
-			HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
+			while(det==0)																// 如果正在检测满载，说明还要转一次桶的边缘
+		{
 			
-			i=i*2;
-			while(i)
-			{i--;}
-			HAL_TIM_Base_Start_IT(&htim9);
-			
+			mydetect();
 		
-//		motor_setangle_relatively(now,Other);																					//这个调用表示压缩的始终是可回收垃圾
-			buttom_motor_set_angle(2);																											//转到压缩杆正下方
-			
-			//这里写延时等待和垃圾桶相对位置调整
-			now-=90;														//当前桶位变化
-			if(now<0)
-			now=270;
-			detstate=1;													//标志位转换
-			
-			motor_stop2();
-			HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
-			i=i*3;
-			while(i)
-			{i--;}
-			HAL_TIM_Base_Start_IT(&htim9);
+		}
+		buttom_motor_set_angle(2);	
+		HAL_TIM_Base_Stop_IT(&htim9);																										// 等底部电机转过去																		
+//		int i=21474847;
+//		i=i*2;
+//		while(i)
+//		{i--;}
+		motor_wait_state=0;
+		while(wait_motor_arrive(msecond,second)==0);	
+		HAL_TIM_Base_Start_IT(&htim9);
 			
 		HAL_UART_Transmit(&huart2, (uint8_t *)"p",1, HAL_MAX_DELAY);
 		}									// 满载发m
@@ -225,13 +223,13 @@ void task_oled(void)
 void task_vision(void)
 {
 		
-	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET)// 关机信号
+	if(HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_4)==SET&&second>6)// 复位信号
 	{
 		
 //		 HAL_UART_Transmit(&huart1, (uint8_t *)"s",sizeof("s"), HAL_MAX_DELAY);
 //		 motor_setangle(0);
-//		motor_setangle_relatively(now,Recyclable);
-		buttom_motor_set_angle(4);
+		motor_setangle_relatively(now,Recyclable);
+//		buttom_motor_set_angle(4);
 		now=Recyclable;
 		now_mode=0;
 		
@@ -287,7 +285,28 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	 if(TIM9 == htim->Instance)
 		{
 			TaskRemarks();			
-		
+			
 		__HAL_TIM_CLEAR_IT(&htim9, TIM_IT_UPDATE);
+		}
+		if(TIM11== htim->Instance)
+		{
+			
+			msecond++;
+			if(msecond>=1000)
+			{
+				second++;
+				msecond=0;
+				if(second>=60)
+				{minute++;}
+			}
+			
+			if(reverse_flag>=1)
+			{
+				reverse_flag++;
+				if(reverse_flag>300)
+				{reverse_flag=0;}
+			
+			}
+			__HAL_TIM_CLEAR_IT(&htim11, TIM_IT_UPDATE);
 		}
 }

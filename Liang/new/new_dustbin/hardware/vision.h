@@ -22,6 +22,7 @@
 typedef struct __attribute__((packed)) {
 //    uint8_t header;												//包头
     uint8_t action;												//操作
+		float depth;													//深度
     float direction;														//机械夹方向
     uint8_t type;													//分类
     float width;														//面积
@@ -48,6 +49,7 @@ typedef struct {
     DataPacket *pkt;
     int step;         // 当前执行到第几步，或用于子状态控制
     uint8_t active;   // 是否该任务在执行中
+		uint16_t first_trig;
 } TaskRunner_t;
 
 typedef enum
@@ -60,12 +62,15 @@ typedef enum
 }FeedBack;
 
 
-
+extern int now_read_angle;
 extern TaskRunner_t task_runners[MAX_PACKETS];
 extern uint8_t packet_count;
 extern DataPacket packets[MAX_PACKETS];
 extern int task_count;
 extern TaskRunner_t *now_pack;
+char int_to_str(int num);
+char float_to_str(float num);
+void usart_sendstring(UART_HandleTypeDef *huart,char *str);
 int extract_packets(uint8_t *buffer, size_t *len, DataPacket *packets, int max_packets);
 void Send_Feedback(UART_HandleTypeDef *huart, FeedBack status);
 void action_throw(void);

@@ -57,22 +57,34 @@ int now_rubbish=0;
 //正常跑的
 void task_run(void)																									
 {
-		packet_count = extract_packets(usart1_buffer, &len1, packets, MAX_PACKETS);
-		task_count = packet_count;
+		
 		if(packet_count>0)																															// 有垃圾要处理了
 		{		
-				
+			
 				now_pack = &task_runners[now_rubbish];
+				if(now_pack->step==0)																												//表示这里没有垃圾，即垃圾已经处理完成
+				{
+					
+					now_rubbish=0;
+					packet_count=0;
+					Send_Feedback(huarts[1], 1);
+					return;
+				}
+				
 				if(now_pack->pkt->finish==0)//还没有处理这个包
 				{
-					now_pack->state=TASK_START;
+					if(now_pack->state ==TASK_IDLE)
+					{
+						now_pack->state=TASK_START;
+						
+					}
 					 switch (now_pack->pkt->action)			//判定动作
 					{
-						case ACTION_THROW:break;// 控制云台旋转到指定分类区域
+						case ACTION_THROW:action_throw();break;// 控制云台旋转到指定分类区域
 						case ACTION_GRAB: break;//夹取
 						case ACTION_PUSH: break;//推
 						default:break;
-				 }
+					}
 				
 			   }
 				else												//这个包已经处理完了
@@ -95,25 +107,34 @@ void task_uart(void)
 	
 //	Bus_Servo_Set_Angle(1,1200,1000);
 //	Bus_Servo_Set_Angle(2,650,1000);
-//	Bus_Servo_Set_Angle(0,1200,1000);
+//	Bus_Servo_Set_Angle(0,600,1000);
 }
 
 //压缩
 void task_oled(void)
 {
-	
-	
+//	Bus_Servo_Read_Angle(0);
+//	usart_sendstring(&huart1,"angle0=");
+//	send_num(&huart1,angle_0);
+	if(now_read_angle==0)
+	{
+	Bus_Servo_Read_Angle(0);
+	}
+	else if (now_read_angle==1)
+	{Bus_Servo_Read_Angle(1);}
+	else if (now_read_angle==2)
+	{Bus_Servo_Read_Angle(2);}
 }
 
 //这个周期慢一点
 void task_vision(void)
 {
 		
-	Send_Feedback(huarts[1], 0);
-//	motor_speed_test(huarts[1]);
- 
-//	motor_speed_test(huarts[3]);
-	
+//	Send_Feedback(huarts[1], 0);
+//	motor_speed_test(huarts[6],0x02);
+//	motor_set_point(huarts[6],1,250,1500,0,0,2);
+	motor_speed_test(huarts[3],2);
+	motor_speed_test(huarts[3],1);
 }
 
 //满载检测

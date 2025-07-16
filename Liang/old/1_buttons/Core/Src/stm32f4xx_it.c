@@ -67,6 +67,7 @@
 extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim5;
 extern TIM_HandleTypeDef htim9;
+extern TIM_HandleTypeDef htim11;
 extern DMA_HandleTypeDef hdma_usart1_tx;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart2_rx;
@@ -264,6 +265,20 @@ void TIM1_BRK_TIM9_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles TIM1 trigger and commutation interrupts and TIM11 global interrupt.
+  */
+void TIM1_TRG_COM_TIM11_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM1_TRG_COM_TIM11_IRQn 0 */
+
+  /* USER CODE END TIM1_TRG_COM_TIM11_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim11);
+  /* USER CODE BEGIN TIM1_TRG_COM_TIM11_IRQn 1 */
+
+  /* USER CODE END TIM1_TRG_COM_TIM11_IRQn 1 */
+}
+
+/**
   * @brief This function handles TIM4 global interrupt.
   */
 void TIM4_IRQHandler(void)
@@ -299,16 +314,16 @@ void USART1_IRQHandler(void)
 						case 'K':enqueue(&head, rubbishnum,'2');rubbishnum++;break;										//厨余垃圾
 						case 'O':enqueue(&head, rubbishnum,'3');rubbishnum++;break;										//其他垃圾
 						case 'R':enqueue(&head, rubbishnum,'4');rubbishnum++;break;										//可回收垃圾
-						case 'w':now_mode=2;									 
+						case 'w':now_mode=2;if(reverse_flag==0)reverse_flag=1;									 
 										 break;																		//警告									 
 						case 'e':dequeue(&head,rubbishnum);rubbishnum--;break;																//错误,存放的上一个垃圾编号应该出队并清零
 						case 'q':if(now_mode!=2)
-										{now_mode=1;}
+										{now_mode=1;if(reverse_flag==0)reverse_flag=1;}
 										 break;																				//正常									 
 						case 'f':now_mode=0;
 										 close_the_door();
 										 break;																	//模式完成									
-						case 'r':HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);	
+						case 'r':HAL_UART_Transmit(&huart2, (uint8_t *)"r\n",2, HAL_MAX_DELAY);			//开始启动
 										 clear_rubbish_queue(&head);
 										 rubbishnum=0;
 										 motor_setangle(0);
@@ -481,7 +496,15 @@ if (__HAL_UART_GET_FLAG(&huart6,UART_FLAG_IDLE)!=RESET)
 			 HAL_UART_DMAStop(&huart6);//停止DMA
 			  len6=20-__HAL_DMA_GET_COUNTER(huart6.hdmarx);//求数据长度
 				
-	
+				if (usart6_buffer[0] == 0x01 && usart6_buffer[1] == 0x3A)
+				{
+				
+						if (usart6_buffer[2] & 0x02)
+						{
+							
+							motor_wait_state=1;    
+						}
+			   }
 			
 //			 HAL_UART_Transmit_DMA(&huart6,usart6_buffer,len6);//发送收到的数据
        HAL_UART_Receive_DMA(&huart6,usart6_buffer,20); //重新开启，继续接收

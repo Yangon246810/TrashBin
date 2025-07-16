@@ -13,7 +13,7 @@ typedef struct
 
 extern volatile uint8_t motor_wait_state;
 void motor_enable(UART_HandleTypeDef * huart);
-void motor_speed_test(UART_HandleTypeDef * huart);
-void motor_point_arrive(UART_HandleTypeDef * huart);
-uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[]);
+void motor_speed_test(UART_HandleTypeDef * huart,uint8_t addr);
+uint8_t wait_motor_arrive(UART_HandleTypeDef *huart,uint8_t usart_buffer[],uint8_t addr);
+int motor_set_point(UART_HandleTypeDef * huart,uint8_t dir,uint16_t speed,uint32_t vel,uint8_t acc,uint8_t abs,uint8_t addr);
 #endif
