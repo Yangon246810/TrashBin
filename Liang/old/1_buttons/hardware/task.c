@@ -105,6 +105,7 @@ void task_sound(void)
 {
 	if(full==1)
 	{return;}
+	;
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"task_sound",1, HAL_MAX_DELAY);
 	#if(USE_SOUND)
 		if(distance_Real<MAX_SOUND_DISTANCE)														// 进入满载模式,其它所有任务停止

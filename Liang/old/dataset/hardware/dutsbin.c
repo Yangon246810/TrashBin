@@ -167,7 +167,7 @@ void StandBy(void)
 
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"standby",sizeof("standby"), HAL_MAX_DELAY);
 		motor_setspeed1(500,19999);
-		motor_setspeed2(500,29999,1);
+		motor_setspeed2(500,23999,1);
 //		motor_stop2();
 			
 	

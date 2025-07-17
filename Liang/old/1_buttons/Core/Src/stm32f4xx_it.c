@@ -506,7 +506,7 @@ if (__HAL_UART_GET_FLAG(&huart6,UART_FLAG_IDLE)!=RESET)
 						}
 			   }
 			
-//			 HAL_UART_Transmit_DMA(&huart6,usart6_buffer,len6);//发送收到的数据
+			 HAL_UART_Transmit_DMA(&huart2,usart6_buffer,len6);//发送收到的数据
        HAL_UART_Receive_DMA(&huart6,usart6_buffer,20); //重新开启，继续接收
     }
   /* USER CODE END USART6_IRQn 0 */

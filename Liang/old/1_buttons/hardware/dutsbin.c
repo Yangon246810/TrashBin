@@ -220,6 +220,7 @@ void Full_Detect(void)
 ////			i=i*2;				
 ////			while(i)				
 ////			{i--;}		
+		
 		buttom_motor_set_angle(3);
 		motor_wait_state=0;
 		while(wait_motor_arrive(msecond,second)==0);
@@ -244,7 +245,7 @@ void normal(void)
 //	HAL_UART_Transmit(&huart2, (uint8_t *)"normal",sizeof("normal"), HAL_MAX_DELAY);
 //	HAL_UART_Transmit(&huart2, &garbage,1, HAL_MAX_DELAY);
 
-	motor_setspeed2(900,15999,1);	
+	motor_setspeed2(900,10999,1);	
 	if(head->detect==0)
 	{
 		
@@ -270,7 +271,7 @@ void warning(void)
 	else if(reverse_flag==0)
 	{motor_stop1();}
 	
-	motor_setspeed2(900,25999,1);	
+	motor_setspeed2(900,15999,1);	
 	if(head->detect==0)
 	{
 		

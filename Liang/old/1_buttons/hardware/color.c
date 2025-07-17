@@ -10,8 +10,8 @@ unsigned int val_blue = 0;
 unsigned int count_red = 0;
 unsigned int count_green = 0;
 unsigned int count_blue = 0;
-unsigned int last_color =0;
-unsigned int now_color =0;
+unsigned int last_color =4;
+unsigned int now_color =4;
 // 初始化 DWT 计数器（在 main 函数或 IIC 初始化中调用一次）
 void DWT_Init(void)
 {
