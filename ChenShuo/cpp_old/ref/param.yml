@@ -8,7 +8,7 @@ Gain: 10
 Gamma: 0.4
 # 识别相关参数
 nmsLimit: 0.5
-confLimit: 0.5
+confLimit: 0.25
 minResultArea: 100
 maxResultArea: 368640
 # 模式匹配参数
@@ -23,12 +23,10 @@ MatchMinAreaPro: 0.8
 # 决策相关参数
 # 可发送
 SendValidResultNum: 18
-SendBoundaryPos: 610
-# 已完成
-LostBoundaryPos: 700
+SendMinDuration: 50
 # padding长度
-SingleModePaddingDis: 12
-MultiModePaddingDis: 6
+SingleModePaddingDis: 10
+MultiModePaddingDis: 5
 # 已消失
-SingleModeMaxLostNum: 120
-MultiModeMaxLostNum: 120
+SingleModeMaxLostNum: 400
+MultiModeMaxLostNum: 400

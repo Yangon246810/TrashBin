@@ -16,31 +16,32 @@ public:
     {
         std::vector<Classifier::Result> result;
         // 有效垃圾个数
-        // 在每次确定被update的时候都会重新计算这个值，结果是除了-1（填充）之外的最大次数类别
         int validResultSize;
+        // 在每次确定被update的时候都会重新计算这个值，结果是除了-1（填充）之外的最大次数类别
         int c;
         // 检测到的垃圾序号，包括了误识别的
         int idx;
         // 发送的垃圾序号，也是显示的
         int sendIdx;
-        // 快掉落区域专用的消失数
+        // 快掉落区域专用的消失数，用来强制取消更新，
         int lostNum;
-        // 已经完成的且已经跟丢的，判为消失
+        // 已经完成的且已经跟丢的，判为消失，已弃用
         bool isVanish;
-        // 消失超过一段时间，判为跟丢
+        // 消失超过一段时间，判为跟丢，用来强制取消更新，
         bool isLost;
-        // 放一个新的有效垃圾时会被置true
+        // 放一个新的有效垃圾时会被置true,
         bool isUpdate;
-        // 次数够多且已经到传送带中后端的，判为可以发送
+        // 次数够多且已经到传送带中后端的，判为可以发送,
         bool canSend;
-        // 能够发送，串口发完的置已经发送
+        // 能够发送，串口发完的置已经发送,
         bool isSend;
-        // 已经完成的且已经跟丢的，判为消失
+        // 已经完成的且已经跟丢的，判为消失, 改为用时间计量 ，完成的垃圾就退出垃圾更新的行列了，
         bool isFinish;
-        // 已经完成，且串口发完的置发送完成
+        // 已经完成，且串口发完的置发送完成, 完成的垃圾就退出垃圾更新的行列了，
         bool sentFinish;
         // 最新的有效垃圾
         Classifier::Result lastValidTrash;
+        int sendStamp;
     };
 
     struct Frame
@@ -105,9 +106,8 @@ private:
     // 决策相关参数
     // 可发送
     int SendValidResultNum = 8;
-    int SendBoundaryPos = 610;
     // 已完成
-    int LostBoundaryPos = 660;
+    int SendMinDuration = 50;
     // padding长度
     int SingleModePaddingDis = 8;
     int MultiModePaddingDis = 4;
