@@ -11,3 +11,11 @@ cup
 ceramic
 drug_package
 carton
+timber
+glass
+plastic_bag
+tissue
+vegetable
+paperbark
+paper
+white_waste

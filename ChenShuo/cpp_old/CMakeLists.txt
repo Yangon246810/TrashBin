@@ -87,8 +87,6 @@ target_link_libraries(main PUBLIC trashbin)
 install(TARGETS main DESTINATION ${CMAKE_SOURCE_DIR}/install/exe)
 
 message("build add_executable main succeed!")
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/ref/model.engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/ref/labels.txt
-    ${CMAKE_CURRENT_SOURCE_DIR}/ref/standby.avi
-    ${CMAKE_CURRENT_SOURCE_DIR}/ref/param.yml
-    DESTINATION ${CMAKE_SOURCE_DIR}/install/src)
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ref/
+    DESTINATION ${CMAKE_SOURCE_DIR}/install/src
+)

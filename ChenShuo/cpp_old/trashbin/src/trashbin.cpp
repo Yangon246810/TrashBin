@@ -171,7 +171,8 @@ void TrashBin::classify(const std::string &EngineSavePath,
         auto raw_results = classifier.getResult(processed_frame->img, nmsLimit, confLimit);
         // 首轮过滤：过大过小都不是真垃圾
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
-                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea || x.w > RawW*0.95 || x.w < 15; }),
+                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea ||
+                                                  x.y > 600 || ((x.x - x.w / 2 > 600 || x.x + x.w / 2 < 140) && x.h > 550); }),
                           raw_results.end());
         std::unique_lock<std::shared_mutex> lock(frameListMutex);
         cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
@@ -326,8 +327,6 @@ void TrashBin::match()
                 {
                     // // 过滤掉太靠后的垃圾
                     // 新改的逻辑会自动填充假垃圾，应该不会再出现在后面的垃圾列表被误匹配的状况了
-                    if (result.y > 600 || result.x + result.w / 2 > 650)
-                        continue;
                     // 重新置零
                     bool is_matched = false;
                     std::unique_lock<std::shared_mutex> lock(trashListMutex);
@@ -433,11 +432,14 @@ void TrashBin::match()
                     auto padding = to_decide_trash->result.back();
                     padding.id = -1;
                     padding.conf = 0;
-                    if (mode.load(std::memory_order_acquire) != 2)
-                        padding.x += SingleModePaddingDis;
-                    if (mode.load(std::memory_order_acquire) == 2)
-                        padding.x += MultiModePaddingDis;
-                    to_decide_trash->result.push_back(padding);
+                    if (padding.x < 580)
+                    {
+                        if (mode.load(std::memory_order_acquire) != 2)
+                            padding.x += SingleModePaddingDis;
+                        if (mode.load(std::memory_order_acquire) == 2)
+                            padding.x += MultiModePaddingDis;
+                        to_decide_trash->result.push_back(padding);
+                    }
                 }
             }
             // 识别不到太多次数，判已经跟丢的
@@ -639,6 +641,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 4:
                 case 5:
                 case 6:
+                case 17:
                     serial.sendData(&KITCHEN, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
@@ -660,6 +663,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 7:
                 case 8:
                 case 10:
+                case 15:
+                case 16:
                     serial.sendData(&OTHER, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
@@ -682,6 +687,11 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                 case 3:
                 case 9:
                 case 11:
+                case 13:
+                case 14:
+                case 18:
+                case 19:
+                case 20:
                     serial.sendData(&RECYCLABLE, 1);
 #ifdef FEEDBACK
                     while (!serial.receiveData(ret, 1))
@@ -878,17 +888,25 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     case 4:
                     case 5:
                     case 6:
+                    case 17:
                         c_string = "厨余垃圾  ";
                         break;
                     case 7:
                     case 8:
                     case 10:
+                    case 15:
+                    case 16:
                         c_string = "其他垃圾  ";
                         break;
                     case 2:
                     case 3:
                     case 9:
                     case 11:
+                    case 13:
+                    case 14:
+                    case 18:
+                    case 19:
+                    case 20:
                         c_string = "可回收垃圾";
                         break;
                     default:
@@ -938,7 +956,30 @@ void TrashBin::display(const std::string &DisplayVideoPath)
                     case 12:
                         c_string = "药盒      ";
                         break;
-
+                    case 13:
+                        c_string = "木块      ";
+                        break;
+                    case 14:
+                        c_string = "玻璃      ";
+                        break;
+                    case 15:
+                        c_string = "塑料袋    ";
+                        break;
+                    case 16:
+                        c_string = "纸巾      ";
+                        break;
+                    case 17:
+                        c_string = "蔬菜      ";
+                        break;
+                    case 18:
+                        c_string = "瓦楞纸    ";
+                        break;
+                    case 19:
+                        c_string = "纸张      ";
+                        break;
+                    case 20:
+                        c_string = "棉花泡沫   ";
+                        break;
                     default:
                         break;
                     }

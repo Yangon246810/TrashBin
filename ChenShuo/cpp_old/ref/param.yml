@@ -4,8 +4,8 @@
 RawW: 1280
 RawH: 1024
 ExposureTime: 25000
-Gain: 6
-Gamma: 0.6
+Gain: 10
+Gamma: 0.4
 # 识别相关参数
 nmsLimit: 0.5
 confLimit: 0.5
@@ -17,7 +17,7 @@ singleTrashTimesTh: 5
 noTrashTimesTh: 25
 # 匹配相关参数
 MatchIouLimit: 0.5
-MatchDistanceLimit: 80
+MatchDistanceLimit: 300
 MatchMaxAreaPro: 1.25
 MatchMinAreaPro: 0.8
 # 决策相关参数
