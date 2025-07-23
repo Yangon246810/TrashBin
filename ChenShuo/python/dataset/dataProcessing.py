@@ -643,6 +643,7 @@ def sumer(output_path, *input_paths):
     @param dataset2_path: 第二个数据集路径
     @param output_path: 合并后的输出路径
     @note 记得先备份！！！没有自动备份（理由是有风险爆内存，真爆了就连备份都废了）
+            且数据集不能同名
     """
 
     file_pairs = {"images": [], "labels": []}
@@ -686,8 +687,12 @@ def sumer(output_path, *input_paths):
 
 if __name__ == "__main__":
     pass
-    sumer(
-        "/ChenShuo/python/train/dataset",
-        "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/train/dataset0",
-        "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/train/dataset1",
-    )
+    # packager("/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/dataset（第七版，加上多采的）",
+    #          "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/dataset6")
+    # sumer(
+    #     "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/sum",
+    #     "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/dataset6",
+    #     "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/dataset5",
+    #     "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/dataset7",
+    #     "/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/dataset/dataset4"
+    # )

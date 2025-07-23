@@ -5,14 +5,14 @@ from onnxsim import simplify
 
 # 训练
 
-# model = YOLO('/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/runs5/train/exp/weights/last.pt')
-# model.train(data=r'/home/shuo/Desktop/test/trash_classification/ChenShuo/python/train/data.yaml',
+# model = YOLO('/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/train/yolo11m.pt')
+# model.train(data=r'/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/train/data.yaml',
 #             imgsz=640,
 #             epochs=100,
-#             batch=12,
-#             workers=14,
+#             batch=4,
+#             workers=8,
 #             device='cuda',
-#             optimizer='SGD',
+#             optimizer='Adam',
 #             close_mosaic=3,
 #             # mixup = 0.0,
 #             # mosaic = 0.1,
@@ -20,16 +20,16 @@ from onnxsim import simplify
 #             # scale = 0.2,
 #             # flipud = 0.5,
 #             # resume=True,
-#             project='runs6/train',
+#             project='runs1/train',
 #             name='exp',
 #             single_cls=False,
 #             cache=True,
 #             exist_ok = True,
-#             lr0 = 0.0005,
+#             lr0 = 0.01,
 #             lrf = 0.001,
 #             cls=3,
 #             augment=True,
-#             pretrained=True,
+#             # pretrained=True,
 #             amp=True
 # )
 
@@ -63,7 +63,7 @@ from onnxsim import simplify
 # 导出
 
 # 将模型导出为 ONNX 格式
-model = YOLO('/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/python/train/best.pt')
+model = YOLO('/home/shuo/Desktop/trashbin/trash_classification/ChenShuo/cpp_old/ref/best.pt')
 path = model.export(format="onnx")  # 返回导出模型的路径
 
 # # 剪枝
@@ -72,5 +72,3 @@ path = model.export(format="onnx")  # 返回导出模型的路径
 # model_simp, check = simplify(model)
 # assert check, "Simplified ONNX model could not be validated"
 # onnx.save(model_simp, "simplified.onnx")
-
-# ovc best.onnx --output_model openvino_model/best.xml --compress_to_fp16

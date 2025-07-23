@@ -103,6 +103,7 @@ void TrashBin::fetchImg()
         temp->isDecided = false;
         std::unique_lock<std::shared_mutex> lock(frameListMutex);
         frameList.push_back(*temp);
+        delete temp;
         lock.unlock();
 
         frame_idx++;
@@ -112,7 +113,7 @@ void TrashBin::fetchImg()
         CAMERA_INFO("采集帧" + std::to_string(frame_idx) + "所需时间（ms）：" + std::to_string(duration.count()));
 #endif
         lock.lock();
-        while (frameList.back().idx - frameList.front().idx >= 3)
+        while (frameList.back().idx - frameList.front().idx >= 5)
         {
             lock.unlock();
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -170,7 +171,7 @@ void TrashBin::classify(const std::string &EngineSavePath,
         auto raw_results = classifier.getResult(processed_frame->img, nmsLimit, confLimit);
         // 首轮过滤：过大过小都不是真垃圾
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
-                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea; }),
+                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea || x.w > RawW*0.95 || x.w < 15; }),
                           raw_results.end());
         std::unique_lock<std::shared_mutex> lock(frameListMutex);
         cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
@@ -311,6 +312,7 @@ void TrashBin::match()
                     temp->idx = trashList.empty() ? trashList.back().idx + 1 : 0;
                     std::unique_lock<std::shared_mutex> lock(frameListMutex);
                     trashList.push_back(*temp);
+                    delete temp;
                     lock.unlock();
 #ifdef TRASHBIN_DEBUG
                     std::cout << "初始化垃圾链表，匹配器：新增一个垃圾 序号 " << temp->idx << " 类别 " << temp->c << std::endl;
@@ -376,6 +378,7 @@ void TrashBin::match()
                         lock.lock();
                         temp->idx = trashList.back().idx + 1;
                         trashList.push_back(*temp);
+                        delete temp;
                         lock.unlock();
 #ifdef TRASHBIN_DEBUG
                         std::cout << "匹配器：帧" << processed_frame->idx << "找不到匹配项，新增一个垃圾 序号 " << temp->idx << " 类别 " << temp->c << std::endl;
@@ -464,38 +467,36 @@ void TrashBin::match()
         lock1.unlock();
         // 帧链表
         std::unique_lock<std::shared_mutex> lock2(frameListMutex);
-        for (auto to_decide_frame = frameList.begin(); to_decide_frame != frameList.end();)
+
+        while (true)
         {
-            if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
+            if (std::next(processed_frame) != frameList.end())
             {
-                assert(to_decide_frame->isProcessed && "已经展示的图片还未分类，不能pop");
-#ifdef TRASHBIN_DEBUG
-                std::cout << "匹配、决策删除:" + std::to_string(to_decide_frame->idx) << std::endl;
-#endif
-                frameList.pop_front();
-                to_decide_frame = frameList.erase(to_decide_frame);
-                continue;
+                if (std::next(processed_frame)->isProcessed)
+                {
+                    // 防止决策器删掉在决策的图片导致指针悬挂
+                    processed_frame->isDecided = true;
+                    ++processed_frame;
+                    lock2.unlock();
+                    break;
+                }
             }
             else
             {
-                ++to_decide_frame;
-                // 如果没有下一有效且已分类处理的帧，卡死，1ms检查一次
-                if (std::next(processed_frame) != frameList.end())
+                auto to_decide_frame = frameList.begin();
+                if (to_decide_frame->isDisplayed && to_decide_frame->isDecided)
                 {
-                    if (std::next(processed_frame)->isProcessed)
-                    {
-                        // 防止决策器删掉在决策的图片导致指针悬挂
-                        processed_frame->isDecided = true;
-                        ++processed_frame;
-                        lock2.unlock();
-                        break;
-                    }
+                    assert(to_decide_frame->isProcessed && "已经展示的图片还未分类，不能pop");
+#ifdef TRASHBIN_DEBUG
+                    std::cout << "匹配、决策删除:" + std::to_string(to_decide_frame->idx) << std::endl;
+#endif
+                    frameList.pop_front();
                 }
-                lock2.unlock();
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
             }
+            lock2.unlock();
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            lock2.lock();
         }
-        lock2.lock();
 
 #ifdef TRASHBIN_DEBUG
         auto end = std::chrono::high_resolution_clock::now();
@@ -717,6 +718,7 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
 
 void TrashBin::display(const std::string &DisplayVideoPath)
 {
+    Frame *displaying_frame = new Frame();
     cv::Mat result_img;
     cv::VideoCapture displayVideo(DisplayVideoPath);
     int w = displayVideo.get(cv::CAP_PROP_FRAME_WIDTH);
@@ -810,10 +812,10 @@ void TrashBin::display(const std::string &DisplayVideoPath)
         }
         else
         {
-            Frame *displaying_frame = new Frame();
             cv::Mat raw_img;
             int displaying_idx = 0;
             std::shared_lock<std::shared_mutex> lock1(frameListMutex, std::defer_lock);
+            lock1.lock();
             // 确保获得有效尾帧
             while (frameList.empty())
             {
@@ -980,12 +982,14 @@ void TrashBin::display(const std::string &DisplayVideoPath)
 
 void TrashBin::run()
 {
+    auto tty_names = Serial::autoSearch();
     std::thread thread_classify(std::bind(&TrashBin::classify, this, std::placeholders::_1, std::placeholders::_2),
-                                "./src/best_run5.engine",
+                                "./src/model.engine",
                                 "./src/labels.txt");
     std::thread thread_fetchImg(std::bind(&TrashBin::fetchImg, this));
     std::thread thread_match(std::bind(&TrashBin::match, this));
-    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), "/dev/ttyCH341USB1", B115200);
+    SERIAL_INFO("打开串口：" + tty_names[0]);
+    std::thread thread_message(std::bind(&TrashBin::message, this, std::placeholders::_1, std::placeholders::_2), tty_names[0], B115200);
     std::thread thread_display(std::bind(&TrashBin::display, this, std::placeholders::_1),
                                "./src/standby.avi");
     thread_fetchImg.join();

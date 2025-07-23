@@ -2,9 +2,11 @@
 #include <fcntl.h>  // 文件控制选项
 #include <unistd.h> // POSIX标准函数
 #include <thread>
+#include <cstdlib>
 
 bool Serial::init(const std::string &TtyName, const speed_t &BaudRate)
 {
+    // system(("echo   | sudo chmod 666 " + TtyName).c_str());
     fd = open(TtyName.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
     if (fd == -1)
     {
