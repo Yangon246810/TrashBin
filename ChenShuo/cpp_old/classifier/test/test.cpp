@@ -16,7 +16,7 @@ int main(int argc, char **argv)
     // //! 用绝对路径！！！
     // cv::Mat test_img = cv::imread("/home/shuo/Desktop/trashbin/trash_classification/temp/img.png");
     // Classifier myclassifier = Classifier("images","output0",test_img.cols,test_img.rows,"/home/shuo/Desktop/trashbin/trash_classification/temp/best.engine",
-    // "/home/shuo/Desktop/trashbin/trash_classification/temp/labels.txt");
+    // "/home/shuo/Desktop/trashbin/trash_classification/temp/labels.txt");su
     // std::vector< Classifier::Result> results =  myclassifier.getResult(test_img,0.5,0.1);
     // myclassifier.drawResults(results,test_img);
 }
