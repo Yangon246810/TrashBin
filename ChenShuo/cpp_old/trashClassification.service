@@ -3,8 +3,8 @@ Description=Trash Classification
 After=default.target
 
 [Service]
-ExecStart=/home/nano/Desktop/trash-classification/ChenShuo/c++/trashClassification.sh
-WorkingDirectory=/home/nano/Desktop/trash-classification/ChenShuo/c++/install
+ExecStart=/home/nano/Desktop/trash-classification/ChenShuo/cpp_old/trashClassification.sh
+WorkingDirectory=/home/nano/Desktop/trash-classification/ChenShuo/cpp_old/install
 User=nano
 Restart=on-failure
 RestartSec=5s

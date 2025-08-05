@@ -8,6 +8,8 @@ TrashBin::TrashBin(const std::string &param_file)
     if (params.isOpened())
     {
         // 相机相关参数
+        readParam(params["RawX"], RawX);
+        readParam(params["RawY"], RawY);
         readParam(params["RawW"], RawW);
         readParam(params["RawH"], RawH);
         readParam(params["ExposureTime"], ExposureTime);
@@ -30,7 +32,8 @@ TrashBin::TrashBin(const std::string &param_file)
         // 决策相关参数
         // 可发送
         readParam(params["SendValidResultNum"], SendValidResultNum);
-        readParam(params["SendMinDuration"], SendMinDuration);
+        readParam(params["SendDurationK"], SendDurationK);
+        readParam(params["SendDurationB;"], SendDurationB);
         // 已完成
         // readParam(params["LostBoundaryPos"], LostBoundaryPos);
         // padding长度
@@ -98,7 +101,7 @@ void TrashBin::fetchImg()
 
         auto temp = new Frame();
         temp->idx = frame_idx;
-        temp->img = fetch_img.clone();
+        temp->img = fetch_img.clone()(cv::Range(RawY, RawY + RawH), cv::Range(RawX, RawX + RawW));
         temp->isDisplayed = false;
         temp->isProcessed = false;
         temp->isDecided = false;
@@ -172,8 +175,9 @@ void TrashBin::classify(const std::string &EngineSavePath,
         auto raw_results = classifier.getResult(processed_frame->img, nmsLimit, confLimit);
         // 首轮过滤：过大过小都不是真垃圾
         raw_results.erase(std::remove_if(raw_results.begin(), raw_results.end(), [this](Classifier::Result x)
-                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea ||
-                                                  x.y > 600 || ((x.x + x.w / 2 > 600 || x.x - x.w / 2 < 80) && x.h > 250); }),
+                                         { return x.w * x.h < minResultArea || x.w * x.h > maxResultArea 
+                                            // || ((x.x + x.w / 2) > 640 - 20 || (x.x - x.w / 2) < 0 + 20 || (x.y + x.h / 2) > 640 - 20 || (x.y - x.h / 2) < 0 + 20)
+                                            ; }),
                           raw_results.end());
         std::unique_lock<std::shared_mutex> lock(frameListMutex);
         cv::resize(processed_frame->img, processed_frame->img, cv::Size(640, 640));
@@ -632,7 +636,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
                         // 获取当前时间点（系统时钟）
-                        sent_trash->sendStamp = SendMinDuration;
+                        auto last = sent_trash->result.back();
+                        sent_trash->sendStamp = SendDurationK * (640 - (last.x - last.w / 2)) + SendDurationB;
                         send_num++;
                     }
                     break;
@@ -656,7 +661,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
                         // 获取当前时间点（系统时钟）
-                        sent_trash->sendStamp = SendMinDuration;
+                        auto last = sent_trash->result.back();
+                        sent_trash->sendStamp = SendDurationK * (640 - (last.x - last.w / 2)) + SendDurationB;
                         send_num++;
                     }
                     break;
@@ -681,7 +687,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
                         // 获取当前时间点（系统时钟）
-                        sent_trash->sendStamp = SendMinDuration;
+                        auto last = sent_trash->result.back();
+                        sent_trash->sendStamp = SendDurationK * (640 - (last.x - last.w / 2)) + SendDurationB;
                         send_num++;
                     }
                     break;
@@ -710,7 +717,8 @@ void TrashBin::message(const std::string &TtyName, const speed_t &BaudRate)
                         sent_trash->isSend = true;
                         sent_trash->sendIdx = send_num;
                         // 获取当前时间点（系统时钟）
-                        sent_trash->sendStamp = SendMinDuration;
+                        auto last = sent_trash->result.back();
+                        sent_trash->sendStamp = SendDurationK * (640 - (last.x - last.w / 2)) + SendDurationB;
                         send_num++;
                     }
                     break;

@@ -41,6 +41,7 @@ public:
         bool sentFinish;
         // 最新的有效垃圾
         Classifier::Result lastValidTrash;
+        // 已发送时间戳，用于计算显示“OK！”的时间
         int sendStamp;
     };
 
@@ -84,8 +85,10 @@ private:
     Camera *camera;
     cv::VideoCapture testVideo;
     // 相机相关参数
-    int RawW = 1024;
-    int RawH = 1280;
+    int RawX = 0;
+    int RawY = 0;
+    int RawW = 960;
+    int RawH = 960;
     float ExposureTime = 35000;
     float Gain = 6;
     float Gamma = 0.6;
@@ -107,7 +110,8 @@ private:
     // 可发送
     int SendValidResultNum = 8;
     // 已完成
-    int SendMinDuration = 50;
+    double SendDurationK = 1.2;
+    double SendDurationB = 50;
     // padding长度
     int SingleModePaddingDis = 8;
     int MultiModePaddingDis = 4;
